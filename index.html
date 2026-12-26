@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TEMPO GRID 3D — Multi-Layer Spatial Movement Logic Puzzle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #13223b 0%, #091122 55%, #040710 100%);
+      color: #f8fafc;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #webgl-container.dragging {
+      cursor: grabbing;
+    }
+
+    #webgl-container.hover-target {
+      cursor: pointer;
+    }
+
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+    }
+
+    .hud-interactive {
+      pointer-events: auto;
+    }
+
+    .glass-panel {
+      background: linear-gradient(180deg, rgba(20, 32, 54, 0.84) 0%, rgba(9, 16, 30, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .stride-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .stride-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.55) 100%);
+    }
+
+    .stride-line.right {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, transparent 100%);
+    }
+
+    .stride-banner {
+      background: linear-gradient(180deg, rgba(16, 30, 50, 0.88) 0%, rgba(8, 16, 30, 0.94) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.22), inset 0 1px 0 rgba(103, 232, 249, 0.25);
+      backdrop-filter: blur(10px);
+    }
+
+    .stride-active {
+      color: #67e8f9;
+      text-shadow: 0 0 10px rgba(103, 232, 249, 0.9);
+      font-weight: 900;
+    }
+
+    .hud-btn {
+      background: linear-gradient(180deg, rgba(26, 39, 62, 0.88) 0%, rgba(12, 20, 36, 0.94) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.15s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      border-color: rgba(103, 232, 249, 0.8);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .hud-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-emerald-active {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.32) 0%, rgba(6, 95, 70, 0.55) 100%);
+      border-color: rgba(52, 211, 153, 0.85);
+      color: #6ee7b7;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.38);
+    }
+
+    .btn-emerald-active:hover:not(:disabled) {
+      border-color: #a7f3d0;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.65);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #facc15 0%, #b45309 100%);
+      border: 1px solid #fef08a;
+      color: #090e1a;
+      box-shadow: 0 4px 16px rgba(234, 179, 8, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-gold:hover {
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .palette-btn.active {
+      border-color: #67e8f9;
+      background: rgba(6, 182, 212, 0.28);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+
+    .layer-pill {
+      transition: all 0.16s ease;
+    }
+
+    .layer-pill.active-player {
+      border-color: #67e8f9;
+      background: rgba(14, 165, 233, 0.28);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+    }
+
+    .layer-pill.active-edit {
+      border-color: #facc15;
+      background: rgba(234, 179, 8, 0.25);
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+    }
+
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Right-side 3D Spatial Dock */
+    .spatial-dock {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 540px) {
+      .spatial-dock {
+        right: 8px;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== FULLSCREEN 3D WEBGL CANVAS ==================== -->
+  <div id="webgl-container"></div>
+
+  <!-- ==================== RIGHT-SIDE 3D SPATIAL DOCK ==================== -->
+  <aside class="spatial-dock">
+    <!-- Vertical Move UP Button (Play Mode) -->
+    <button id="btn-move-up" title="Ascend Layer (E / Space)" class="hud-btn w-12 sm:w-14 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-300">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+      </svg>
+      <span class="font-display text-[9px] font-extrabold tracking-wider">UP</span>
+      <span id="up-stride-tag" class="text-[8px] font-bold opacity-75">E</span>
+    </button>
+
+    <!-- Layer Ladder Indicator -->
+    <div id="layer-ladder" class="glass-panel rounded-2xl p-1.5 flex flex-col gap-1 items-center">
+      <!-- Dynamic L3, L2, L1, L0 pills -->
+    </div>
+
+    <!-- Vertical Move DOWN Button (Play Mode) -->
+    <button id="btn-move-down" title="Descend Layer (Q / Shift)" class="hud-btn w-12 sm:w-14 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-300">
+      <span id="down-stride-tag" class="text-[8px] font-bold opacity-75">Q</span>
+      <span class="font-display text-[9px] font-extrabold tracking-wider">DN</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+
+    <!-- Camera & X-Ray Controls -->
+    <div class="glass-panel rounded-2xl p-1 flex flex-col gap-1 mt-1">
+      <button id="btn-xray" title="Cycle Layer Transparency (X)" class="hud-btn w-10 h-10 rounded-xl flex flex-col items-center justify-center text-cyan-300">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 4.5 9-4.5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5L12 21l9-4.5" />
+        </svg>
+        <span id="xray-label" class="font-display text-[7px] font-bold mt-0.5">SMART</span>
+      </button>
+      <button id="btn-reset-cam" title="Reset 3D Camera (V)" class="hud-btn w-10 h-10 rounded-xl flex flex-col items-center justify-center text-slate-300 hover:text-cyan-300">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span class="font-display text-[7px] font-bold mt-0.5">VIEW</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== HUD OVERLAY ==================== -->
+  <div class="hud-layer">
+    <!-- TOP SECTION -->
+    <div class="space-y-2">
+      <!-- Top Header -->
+      <header class="flex items-start justify-between gap-2 hud-interactive">
+        <div>
+          <div class="flex items-center gap-1 font-display text-lg sm:text-xl font-black tracking-[0.14em] text-cyan-200 drop-shadow-[0_0_12px_rgba(56,189,248,0.6)]">
+            <span>TEMP</span>
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300 -mx-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#38bdf8" stroke-width="1.8" />
+              <line x1="12" y1="22" x2="12" y2="12" stroke="#67e8f9" stroke-width="1.5" />
+              <line x1="21" y1="7" x2="12" y2="12" stroke="#67e8f9" stroke-width="1.5" />
+              <line x1="3" y1="7" x2="12" y2="12" stroke="#67e8f9" stroke-width="1.5" />
+            </svg>
+            <span class="ml-1">GRID</span>
+            <span class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] tracking-widest">3D</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1">
+            <div id="level-pill" class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-900/85 border border-cyan-500/35 text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-200 uppercase">
+              LEVEL 1: FIRST ASCENT
+            </div>
+            <div id="dims-pill" class="inline-block px-2 py-0.5 rounded-lg bg-slate-900/75 border border-emerald-500/30 text-[10px] font-display font-bold text-emerald-300">
+              4×4×2
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Controls & Moves Counter -->
+        <div class="flex flex-col items-end">
+          <div class="flex items-center gap-1.5">
+            <button id="btn-help" title="How to Play 3D" class="hud-btn rounded-xl p-2 text-slate-200 hover:text-cyan-300">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </button>
+            <button id="btn-mute" title="Toggle Sound" class="hud-btn rounded-xl p-2 text-slate-200 hover:text-cyan-300">
+              <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+              <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+              </svg>
+            </button>
+            <button id="btn-editor-toggle" title="3D Voxel Level Editor" class="hud-btn rounded-xl p-2 text-cyan-300 hover:text-white">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </button>
+          </div>
+          <div id="moves-readout" class="mt-1.5 text-[11px] sm:text-xs font-bold tracking-wider text-slate-300">
+            MOVES: <span id="move-count" class="text-white">0</span> / <span id="par-count" class="text-cyan-300">4</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Custom Test Play Banner -->
+      <div id="test-play-banner" class="hidden hud-interactive flex items-center justify-between bg-amber-500/20 border border-amber-400/50 rounded-xl px-3 py-1.5 text-xs text-amber-200 backdrop-blur-md">
+        <span class="font-semibold">3D Custom Test Play</span>
+        <button id="btn-back-to-editor" class="font-bold text-amber-300 hover:text-white underline">Return to Editor</button>
+      </div>
+
+      <!-- Stride Banner (Play Mode) -->
+      <div id="stride-section" class="stride-wrapper">
+        <div class="stride-line"></div>
+        <div class="stride-banner rounded-2xl px-5 py-1.5 text-center mx-2">
+          <div class="font-display text-sm sm:text-base font-extrabold tracking-widest text-cyan-200">
+            STRIDE: <span id="stride-value" class="text-white">1</span> <span id="stride-unit">SPACE</span>
+          </div>
+          <div id="tempo-bar" class="flex items-center justify-center gap-2 mt-0.5 font-display text-xs font-semibold text-slate-400"></div>
+        </div>
+        <div class="stride-line right"></div>
+      </div>
+
+      <!-- Editor Controls (Editor Mode) -->
+      <div id="editor-controls" class="hidden hud-interactive glass-panel rounded-2xl p-2.5 space-y-2">
+        <div class="flex items-center justify-between flex-wrap gap-1.5">
+          <span class="font-display text-[11px] font-bold text-cyan-300 tracking-wider">3D VOXEL EDITOR</span>
+          <div class="flex items-center gap-1">
+            <button data-preset="4x4x3" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">4×4×3</button>
+            <button data-preset="5x5x3" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">5×5×3</button>
+            <button data-preset="5x5x4" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">5×5×4</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-8 gap-1">
+          <button data-tile="S" class="palette-btn active hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-cyan-300"><span>◆</span><span>Start</span></button>
+          <button data-tile="E" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-amber-300"><span>◎</span><span>Exit</span></button>
+          <button data-tile="." class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-slate-200"><span>▢</span><span>Pad</span></button>
+          <button data-tile="#" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-slate-400"><span>■</span><span>Wall</span></button>
+          <button data-tile="P" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-slate-500"><span>◌</span><span>Void</span></button>
+          <button data-tile="A" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-amber-400"><span>⚓</span><span>Anchor</span></button>
+          <button data-tile="C" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-purple-300"><span>❖</span><span>Crack</span></button>
+          <button data-tile="T" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-yellow-300"><span>↱</span><span>Turn</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER FLOATING TOAST & LOCKOUT -->
+    <div class="relative flex flex-col items-center justify-end my-auto pointer-events-none">
+      <div id="toast" class="opacity-0 translate-y-2 mb-3 bg-slate-900/95 border border-cyan-400/60 text-cyan-200 text-xs font-semibold px-4 py-1.5 rounded-full shadow-2xl">
+        Notification
+      </div>
+
+      <div id="lockout-banner" class="hidden hud-interactive w-full max-w-sm bg-rose-950/92 border border-rose-500/75 rounded-2xl px-4 py-3 flex items-center justify-between shadow-2xl backdrop-blur-md">
+        <div>
+          <div class="font-display text-xs font-extrabold text-rose-300 tracking-wider">LOCKED OUT</div>
+          <div class="text-[11px] text-rose-200/85">No legal 3D moves for Stride <span id="lockout-stride">1</span></div>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-lockout-undo" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white">Undo</button>
+          <button id="btn-lockout-restart" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white">Restart</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM SECTION (Play Mode) -->
+    <footer id="play-footer" class="space-y-1.5 hud-interactive">
+      <div class="flex items-center justify-center gap-2">
+        <button id="btn-undo" class="hud-btn relative flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-slate-200" title="Undo (Z)">
+          <span id="undo-badge" class="hidden absolute -top-2 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-cyan-400 text-slate-950 font-display text-[10px] font-black flex items-center justify-center shadow-lg">0</span>
+          <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+          </svg>
+          <span class="font-display text-[11px] font-bold tracking-wider">UNDO</span>
+        </button>
+
+        <button id="btn-restart" class="hud-btn flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-slate-200" title="Restart (R)">
+          <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="font-display text-[11px] font-bold tracking-wider">RESTART</span>
+        </button>
+
+        <button id="btn-hint" class="hud-btn flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-amber-300" title="3D BFS Hint (H)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+          <span class="font-display text-[11px] font-bold tracking-wider">HINT</span>
+        </button>
+
+        <button id="btn-levels" class="hud-btn rounded-xl py-2.5 px-3.5 flex items-center justify-center text-slate-200 hover:text-cyan-300" title="Campaign Levels">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="glass-panel rounded-xl px-3 py-1.5 text-center text-[10px] sm:text-[11px] text-slate-300">
+        <span class="text-cyan-300 font-bold">Drag</span> to orbit 360° • <span class="text-cyan-300 font-bold">Click targets</span> or <span class="text-white font-semibold">WASD + E/Q</span> (Up/Down) • <span class="text-amber-300 font-bold">⚓ Anchor</span> resets Stride to 1
+      </div>
+      <div id="bottom-prompt" class="text-center font-display text-[10px] sm:text-xs font-extrabold tracking-widest text-slate-200 pb-0.5">
+        SELECT A GLOWING 3D TARGET TO MOVE 1 SPACE
+      </div>
+    </footer>
+
+    <!-- BOTTOM SECTION (Editor Mode) -->
+    <footer id="editor-footer" class="hidden space-y-2 hud-interactive">
+      <div id="editor-verify-status" class="glass-panel rounded-xl px-3 py-1.5 text-center text-xs font-semibold text-slate-200">
+        Pick a layer on the right dock, then click any blueprint slot to sculpt in 3D.
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-editor-verify" class="hud-btn rounded-xl py-2.5 font-display text-xs font-bold text-cyan-300">VERIFY 3D BFS</button>
+        <button id="btn-editor-test" class="btn-gold rounded-xl py-2.5 font-display text-xs font-black">3D TEST PLAY</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-editor-share" class="hud-btn rounded-xl py-2 text-xs font-bold text-slate-200">Import / Export JSON</button>
+        <button id="btn-editor-exit" class="hud-btn rounded-xl py-2 text-xs font-bold text-rose-300">Exit Editor</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== LEVEL COMPLETE MODAL ==================== -->
+  <div id="win-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center border-amber-400/50 shadow-2xl">
+      <div class="font-display text-xs font-bold tracking-widest text-amber-400 uppercase">3D Sector Cleared</div>
+      <h2 id="win-title" class="font-display text-2xl font-black text-white mt-1">LEVEL COMPLETE</h2>
+      <div id="win-stars" class="flex items-center justify-center gap-2 my-4 text-3xl"></div>
+      <div class="grid grid-cols-2 gap-3 my-4">
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Your Moves</div>
+          <div id="win-moves" class="font-display text-xl font-black text-cyan-300 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
+          <div class="text-[10px] font-bold uppercase text-slate-400">Optimal Par</div>
+          <div id="win-par" class="font-display text-xl font-black text-amber-300 mt-0.5">0</div>
+        </div>
+      </div>
+      <div class="flex gap-2.5 mt-5">
+        <button id="btn-win-replay" class="hud-btn flex-1 rounded-xl py-3 font-display text-xs font-bold text-slate-200">REPLAY</button>
+        <button id="btn-win-next" class="btn-gold flex-1 rounded-xl py-3 font-display text-xs font-black">NEXT LEVEL →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LEVEL SELECT MODAL ==================== -->
+  <div id="levels-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 border-cyan-500/40 shadow-2xl max-h-[86vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="font-display text-lg font-black text-white tracking-wider">3D CAMPAIGN</h2>
+          <p class="text-xs text-slate-400">10 BFS-verified multi-layer 3D puzzles</p>
+        </div>
+        <button id="btn-close-levels" class="hud-btn rounded-xl p-2 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="levels-grid" class="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1"></div>
+      <div class="mt-3 pt-3 border-t border-slate-700/60 grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+        <div><span class="text-emerald-300 font-bold">▲▼ Shafts:</span> Move Up/Down layers</div>
+        <div><span class="text-amber-400 font-bold">⚓ Anchor:</span> Resets Stride to 1</div>
+        <div><span class="text-purple-300 font-bold">❖ Cracked:</span> Shatters when left</div>
+        <div><span class="text-yellow-300 font-bold">↱ Bumper:</span> 90° CW mid-stride</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HOW TO PLAY 3D MODAL ==================== -->
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 border-cyan-500/40 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display text-base font-black text-cyan-200 tracking-wider">HOW TO PLAY TEMPO GRID 3D</h2>
+        <button id="btn-close-help" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
+        <p><strong class="text-white">6-Direction 3D Movement:</strong> Move North, South, East, West (<span class="text-cyan-300 font-semibold">cyan targets</span>) or climb <strong class="text-emerald-300">UP / DOWN</strong> through stacked energy-rail shafts (<span class="text-emerald-300 font-semibold">emerald targets</span>).</p>
+        <p><strong class="text-white">Accelerating Tempo:</strong> Your Stride starts at <strong>1</strong> and grows by <strong>+1</strong> after every move (1 → 2 → 3 → 4…). Stride 2 leaps across 2 floors at once; Stride 3 leaps 3 floors!</p>
+        <p><strong class="text-amber-300">⚓ Anchors:</strong> Land on a golden Anchor pad to reset your Stride back to <strong>1</strong> so you can step cleanly between single layers.</p>
+        <p><strong class="text-purple-300">❖ Cracked Glass:</strong> Shatters into falling 3D shards the moment you leave it, severing horizontal and vertical routes through that cell.</p>
+        <p><strong class="text-yellow-300">↱ Turn Bumpers:</strong> Passing through horizontally mid-stride rotates your path <strong>90° clockwise</strong>. You cannot land directly on a bumper or pass vertically through it.</p>
+        <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/60 text-[11px] space-y-1">
+          <div><span class="text-cyan-300 font-bold">Mouse / Touch:</span> Drag anywhere to orbit 360° • Scroll to zoom • Click glowing 3D targets to move.</div>
+          <div><span class="text-cyan-300 font-bold">Keyboard:</span> <kbd class="px-1 bg-slate-800 rounded">WASD</kbd>/<kbd class="px-1 bg-slate-800 rounded">Arrows</kbd> move relative to camera • <kbd class="px-1 bg-slate-800 rounded">E</kbd>/<kbd class="px-1 bg-slate-800 rounded">Space</kbd> Up • <kbd class="px-1 bg-slate-800 rounded">Q</kbd>/<kbd class="px-1 bg-slate-800 rounded">Shift</kbd> Down • <kbd class="px-1 bg-slate-800 rounded">X</kbd> Layer X-Ray • <kbd class="px-1 bg-slate-800 rounded">V</kbd> Reset View • <kbd class="px-1 bg-slate-800 rounded">Z</kbd> Undo • <kbd class="px-1 bg-slate-800 rounded">R</kbd> Restart • <kbd class="px-1 bg-slate-800 rounded">H</kbd> Hint.</div>
+        </div>
+      </div>
+      <button id="btn-help-ok" class="btn-gold w-full rounded-xl py-2.5 font-display text-xs font-black">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ==================== SHARE / IMPORT MODAL ==================== -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-5 border-cyan-500/40 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-base font-black text-white tracking-wider">IMPORT / EXPORT 3D LEVEL</h2>
+        <button id="btn-close-share" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <textarea id="share-textarea" rows="6" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs font-mono text-cyan-200 focus:outline-none focus:border-cyan-400"></textarea>
+      <div class="flex gap-2 mt-3">
+        <button id="btn-copy-code" class="hud-btn flex-1 rounded-xl py-2.5 text-xs font-bold text-cyan-300">Copy JSON</button>
+        <button id="btn-import-code" class="btn-gold flex-1 rounded-xl py-2.5 text-xs font-black">Import 3D Level</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * TEMPO GRID 3D — True Multi-Layer X/Y/Z Three.js Spatial Logic Puzzle
+     * ============================================================================
+     */
+
+    const TILE = {
+      FLOOR: '.',
+      WALL: '#',
+      VOID: 'P',
+      EXIT: 'E',
+      ANCHOR: 'A',
+      CRUMBLE: 'C',
+      TURN: 'T'
+    };
+
+    // 6 True 3D Directions:
+    // 0=NORTH(-Z), 1=EAST(+X), 2=SOUTH(+Z), 3=WEST(-X), 4=UP(+Y), 5=DOWN(-Y)
+    const DIRS = [
+      { dl: 0, dr: -1, dc: 0, name: 'NORTH', arrow: '↑' },
+      { dl: 0, dr: 0, dc: 1, name: 'EAST', arrow: '→' },
+      { dl: 0, dr: 1, dc: 0, name: 'SOUTH', arrow: '↓' },
+      { dl: 0, dr: 0, dc: -1, name: 'WEST', arrow: '←' },
+      { dl: 1, dr: 0, dc: 0, name: 'UP', arrow: '▲' },
+      { dl: -1, dr: 0, dc: 0, name: 'DOWN', arrow: '▼' }
+    ];
+
+    /**
+     * ============================================================================
+     * 1. PURE 3D MOVE SIMULATION & 3D BFS SOLVER
+     * ============================================================================
+     */
+    function simulateMove3D(grid, crumbledSet, l, r, c, stride, dirIndex) {
+      const layers = grid.length;
+      const rows = grid[0].length;
+      const cols = grid[0][0].length;
+      let nl = l, nr = r, nc = c;
+      let curDir = dirIndex;
+      const path = [];
+
+      for (let i = 1; i <= stride; i++) {
+        nl += DIRS[curDir].dl;
+        nr += DIRS[curDir].dr;
+        nc += DIRS[curDir].dc;
+
+        if (nl < 0 || nl >= layers || nr < 0 || nr >= rows || nc < 0 || nc >= cols) return null;
+        const t = grid[nl][nr][nc];
+        if (t === TILE.WALL || t === TILE.VOID || crumbledSet.has(`${nl},${nr},${nc}`)) return null;
+
+        if (t === TILE.TURN) {
+          if (curDir >= 4) return null; // Turn bumpers only deflect horizontal motion
+          if (i === stride) return null; // Cannot end move on a Turn bumper
+          path.push({ l: nl, r: nr, c: nc, isTurn: true });
+          curDir = (curDir + 1) % 4; // Rotate 90° clockwise horizontally
+        } else {
+          path.push({ l: nl, r: nr, c: nc, isTurn: false });
+        }
+      }
+
+      const newCrumbled = new Set(crumbledSet);
+      if (grid[l][r][c] === TILE.CRUMBLE) {
+        newCrumbled.add(`${l},${r},${c}`);
+      }
+
+      const landing = grid[nl][nr][nc];
+      const nextStride = (landing === TILE.ANCHOR) ? 1 : stride + 1;
+
+      return {
+        l: nl,
+        r: nr,
+        c: nc,
+        nextStride,
+        crumbledSet: newCrumbled,
+        path,
+        won: landing === TILE.EXIT,
+        hitAnchor: landing === TILE.ANCHOR,
+        crumbledStart: grid[l][r][c] === TILE.CRUMBLE,
+        isVertical: dirIndex >= 4
+      };
+    }
+
+    function solveLevel3D(grid, startL, startR, startC, startStride = 1, startCrumbled = new Set(), maxStates = 45000) {
+      if (grid[startL]?.[startR]?.[startC] === TILE.EXIT) {
+        return { solvable: true, moves: [], par: 0 };
+      }
+
+      const makeKey = (l, r, c, s, cSet) => {
+        if (cSet.size === 0) return `${l},${r},${c},${s}`;
+        return `${l},${r},${c},${s}|${Array.from(cSet).sort().join(';')}`;
+      };
+
+      const visited = new Set([makeKey(startL, startR, startC, startStride, startCrumbled)]);
+      const queue = [{ l: startL, r: startR, c: startC, stride: startStride, crumbled: startCrumbled, moves: [] }];
+      let head = 0;
+
+      while (head < queue.length && visited.size < maxStates) {
+        const cur = queue[head++];
+        for (let d = 0; d < 6; d++) {
+          const res = simulateMove3D(grid, cur.crumbled, cur.l, cur.r, cur.c, cur.stride, d);
+          if (!res) continue;
+          const nextMoves = cur.moves.concat(d);
+          if (res.won) {
+            return { solvable: true, moves: nextMoves, par: nextMoves.length };
+          }
+          const key = makeKey(res.l, res.r, res.c, res.nextStride, res.crumbledSet);
+          if (!visited.has(key)) {
+            visited.add(key);
+            queue.push({ l: res.l, r: res.r, c: res.c, stride: res.nextStride, crumbled: res.crumbledSet, moves: nextMoves });
+          }
+        }
+      }
+      return { solvable: false, moves: [], par: null };
+    }
+
+    /**
+     * ============================================================================
+     * 2. 10 HANDCRAFTED, BFS-VERIFIED 3D MULTI-LAYER CAMPAIGN LEVELS
+     * ============================================================================
+     */
+    const CAMPAIGN_3D_DATA = [
+      {
+        name: "First Ascent",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "P..P", "P..P", ".A.P"],
+          ["PPPE", "PP#.", "PP..", "P..."]
+        ]
+      },
+      {
+        name: "Skybridge Leap",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "PPPP", ".#PP", "..PP"],
+          ["PPPP", "PPPP", ".PPP", "PPPP"],
+          ["PP#P", "PE..", "...A", "PPPP"]
+        ]
+      },
+      {
+        name: "Anchor Spire",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "PP#P", "P..P", "...A"],
+          ["PPPP", "A...", "P#..", "PPP."],
+          ["PP#P", "..EP", "PPPP", "PPPP"]
+        ]
+      },
+      {
+        name: "Shattered Atrium",
+        start: [0, 3, 1],
+        layers: [
+          ["E...", "PP#.", "PC.P", "P..P"],
+          ["PPP.", "PP#P", "P.PP", "PPPP"],
+          ["PPP.", "PC.A", "PA.P", "PPPP"]
+        ]
+      },
+      {
+        name: "Helix Turn",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "PP#P", "PTAP", "...P"],
+          ["PPPP", "P.PP", "PA.T", "PT.."],
+          ["PPPP", "PTEP", "P.PP", "PPPP"]
+        ]
+      },
+      {
+        name: "Twin Towers",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", ".#PPP", "A...P", ".PPPP", "..PPP"],
+          ["PPPPP", ".PPPP", "PPP.P", ".PPPP", "PPPPP"],
+          ["PPPPP", "...EP", "PP#CP", "...AP", "PPPPP"]
+        ]
+      },
+      {
+        name: "Gravity Well",
+        start: [0, 3, 2],
+        layers: [
+          [".PPP", "..PP", "..PP", "P..P"],
+          [".PPP", "P..P", "A.TP", "PPPP"],
+          [".PPP", "P..P", "PPPP", "PPPP"],
+          ["EPPP", "PA.P", "PPPP", "PPPP"]
+        ]
+      },
+      {
+        name: "Glass Labyrinth",
+        start: [0, 4, 2],
+        layers: [
+          ["PPPPP", "PP#PP", "PACPP", "P.PPP", "PC.PP"],
+          ["PPPPP", "PPPPP", "A..CP", "PPP.P", "PPPCP"],
+          ["EPPPP", ".PPPP", ".PCTP", "PPP.P", "PPPAP"]
+        ]
+      },
+      {
+        name: "Ricochet Cube",
+        start: [0, 4, 1],
+        layers: [
+          ["PPPPP", "PP#.P", "PPPPP", "P.TPP", "P..PP"],
+          ["PPPPP", "PPPAP", "PPP.P", "PPP.P", "PP..P"],
+          ["PPPPP", "PPA.P", "PPTTP", "PP#PP", "PP..P"],
+          ["PPPPP", "E..PP", "PP#PP", "PP#PP", "PPA.P"]
+        ]
+      },
+      {
+        name: "Apex Tempo",
+        start: [0, 4, 0],
+        layers: [
+          ["..CA.", "PP#PP", "PPPPP", "CTPPP", ".ACPP"],
+          [".PP.P", "PPPPP", "PPPPP", "PPPPP", "PP.PP"],
+          [".PP.P", "PPPPP", "PPTAP", "PP.PP", "PP.PP"],
+          ["EPP.P", "PPP.P", "PPPC.", "PPPPP", "PPPPP"]
+        ]
+      }
+    ];
+
+    const LEVELS = CAMPAIGN_3D_DATA.map((lvl, idx) => {
+      const grid = lvl.layers.map(layer => layer.map(row => row.split('')));
+      const sol = solveLevel3D(grid, lvl.start[0], lvl.start[1], lvl.start[2]);
+      if (!sol.solvable) {
+        console.error(`3D Level ${idx + 1} (${lvl.name}) is NOT solvable!`);
+      }
+      return {
+        id: idx,
+        name: lvl.name,
+        start: lvl.start,
+        grid,
+        par: sol.par || 5
+      };
+    });
+
+    /**
+     * ============================================================================
+     * 3. WEB AUDIO SYNTHESIZER
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playTone(freq, duration, type = 'sine', vol = 0.1, delay = 0, slideTo = null) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      step(i = 0) { this.playTone(440 + i * 58, 0.09, 'triangle', 0.075); }
+      ascend(i = 0) { this.playTone(390 + i * 90, 0.14, 'sine', 0.09, 0, 580 + i * 110); }
+      descend(i = 0) { this.playTone(540 - i * 65, 0.14, 'sine', 0.09, 0, 340 - i * 45); }
+      anchor() {
+        this.playTone(587.33, 0.28, 'sine', 0.12, 0);
+        this.playTone(880, 0.36, 'triangle', 0.10, 0.05);
+        this.playTone(1174.66, 0.30, 'sine', 0.07, 0.11);
+      }
+      crumble() {
+        this.playTone(165, 0.14, 'sawtooth', 0.08, 0, 70);
+        this.playTone(110, 0.22, 'square', 0.06, 0.04, 52);
+      }
+      turn() {
+        this.playTone(740, 0.09, 'square', 0.055, 0);
+        this.playTone(987.77, 0.12, 'triangle', 0.08, 0.03);
+      }
+      lockout() {
+        this.playTone(150, 0.24, 'sawtooth', 0.11, 0);
+        this.playTone(102, 0.34, 'sawtooth', 0.11, 0.12);
+      }
+      win() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
+          this.playTone(f, 0.42, 'triangle', 0.11, i * 0.075)
+        );
+      }
+      ui() { this.playTone(640, 0.045, 'sine', 0.045); }
+    }
+    const sfx = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * 4. PROCEDURAL CANVAS TEXTURES & SPRITES
+     * ============================================================================
+     */
+    const Textures = {};
+
+    function createStoneTexture(baseHex, accentHex, crackMode = false) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Subtle architectural surface grain
+      for (let i = 0; i < 1400; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.09)';
+        ctx.fillRect(x, y, 2 + Math.random() * 3, 2 + Math.random() * 3);
+      }
+
+      // Geometric inner circuit frame
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, 220, 220);
+
+      // Corner notches
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 6;
+      const L = 24;
+      [[10,10,1,1],[246,10,-1,1],[10,246,1,-1],[246,246,-1,-1]].forEach(([x,y,sx,sy]) => {
+        ctx.beginPath();
+        ctx.moveTo(x, y + sy * L);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x + sx * L, y);
+        ctx.stroke();
+      });
+
+      if (crackMode) {
+        // Glowing violet fracture network
+        ctx.fillStyle = '#090614';
+        ctx.beginPath();
+        ctx.moveTo(128, 72); ctx.lineTo(156, 98); ctx.lineTo(182, 122);
+        ctx.lineTo(156, 152); ctx.lineTo(138, 184); ctx.lineTo(104, 162);
+        ctx.lineTo(74, 134); ctx.lineTo(98, 98); ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = '#c084fc';
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 14;
+        ctx.lineWidth = 4;
+        const rays = [[128,72,118,16],[182,122,238,104],[138,184,164,240],[74,134,18,158],[98,98,44,44]];
+        rays.forEach(([x1,y1,x2,y2]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1,y1);
+          ctx.lineTo((x1+x2)/2 + (Math.random()*12-6), (y1+y2)/2 + (Math.random()*12-6));
+          ctx.lineTo(x2,y2);
+          ctx.stroke();
+        });
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createReticleTexture(colorHex, fillRgba, isVertical = false) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 256, 256);
+
+      ctx.fillStyle = fillRgba;
+      ctx.beginPath();
+      if (isVertical) {
+        ctx.arc(128, 128, 102, 0, Math.PI * 2);
+      } else {
+        ctx.rect(18, 18, 220, 220);
+      }
+      ctx.fill();
+
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = colorHex;
+      ctx.shadowBlur = 22;
+
+      if (isVertical) {
+        // Dashed double ring for vertical elevator target
+        ctx.beginPath();
+        ctx.arc(128, 128, 96, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(128, 128, 52, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        const L = 58, p = 20, e = 236;
+        ctx.beginPath(); ctx.moveTo(p, p + L); ctx.lineTo(p, p); ctx.lineTo(p + L, p); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(e - L, p); ctx.lineTo(e, p); ctx.lineTo(e, p + L); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p, e - L); ctx.lineTo(p, e); ctx.lineTo(p + L, e); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(e - L, e); ctx.lineTo(e, e); ctx.lineTo(e, e - L); ctx.stroke();
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(128, 128, 24, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createTextSprite(text, color = '#67e8f9', fontSize = 54, bgColor = 'rgba(6, 12, 26, 0.72)') {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 112;
+      const ctx = c.getContext('2d');
+
+      if (bgColor) {
+        ctx.fillStyle = bgColor;
+        const r = 24, x = 22, y = 18, w = 212, h = 76;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
+      ctx.font = `900 ${fontSize}px Orbitron, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = color;
+      ctx.fillText(text, 128, 57);
+
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(0.76, 0.34, 1);
+      sprite.renderOrder = 20;
+      return sprite;
+    }
+
+    function initTextures() {
+      Textures.floor = createStoneTexture('#25334a', 'rgba(56, 189, 248, 0.28)', false);
+      Textures.floorActive = createStoneTexture('#2c405e', 'rgba(103, 232, 249, 0.55)', false);
+      Textures.wall = createStoneTexture('#1a2335', 'rgba(148, 163, 184, 0.25)', false);
+      Textures.crumble = createStoneTexture('#2b1e3e', 'rgba(192, 132, 252, 0.45)', true);
+      Textures.anchorPad = createStoneTexture('#232d40', 'rgba(250, 204, 21, 0.65)', false);
+      Textures.turnPad = createStoneTexture('#2d2214', 'rgba(245, 158, 11, 0.7)', false);
+      Textures.reticleHoriz = createReticleTexture('#67e8f9', 'rgba(56, 189, 248, 0.18)', false);
+      Textures.reticleVert = createReticleTexture('#34d399', 'rgba(16, 185, 129, 0.22)', true);
+      Textures.reticleHover = createReticleTexture('#fde047', 'rgba(250, 204, 21, 0.28)', false);
+    }
+
+    /**
+     * ============================================================================
+     * 5. THREE.JS 3D SCENE, LIGHTING, BACKDROP & SCULPTED MESH BUILDERS
+     * ============================================================================
+     */
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060c1a, 0.022);
+
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    // Rich 3-Point + Hemisphere Lighting
+    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.8);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.25);
+    keyLight.position.set(8, 18, 10);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 45;
+    keyLight.shadow.camera.left = -10;
+    keyLight.shadow.camera.right = 10;
+    keyLight.shadow.camera.top = 10;
+    keyLight.shadow.camera.bottom = -10;
+    scene.add(keyLight);
+
+    const rimLightCyan = new THREE.DirectionalLight(0x38bdf8, 0.65);
+    rimLightCyan.position.set(-10, 6, -9);
+    scene.add(rimLightCyan);
+
+    const underBounce = new THREE.DirectionalLight(0x10b981, 0.3);
+    underBounce.position.set(0, -10, 4);
+    scene.add(underBounce);
+
+    // Scene Groups
+    const backdropGroup = new THREE.Group();
+    const boardGroup = new THREE.Group();
+    const railsGroup = new THREE.Group();
+    const guidesGroup = new THREE.Group();
+    const trailGroup = new THREE.Group();
+    const effectsGroup = new THREE.Group();
+    const editorBlueprintGroup = new THREE.Group();
+    scene.add(backdropGroup, boardGroup, railsGroup, guidesGroup, trailGroup, effectsGroup, editorBlueprintGroup);
+
+    // Deep Cosmic Backdrop (Stars + Rotating Architectural Halo Rings + Abyss Grid)
+    const starCount = 260;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 14 + Math.random() * 26;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.cos(phi);
+      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starField = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.11, transparent: true, opacity: 0.6 })
+    );
+    backdropGroup.add(starField);
+
+    const haloRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(9.5, 0.025, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.2 })
+    );
+    haloRing1.rotation.x = Math.PI / 2;
+    haloRing1.position.y = -3.8;
+    backdropGroup.add(haloRing1);
+
+    const haloRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(12.2, 0.02, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.14 })
+    );
+    haloRing2.rotation.x = Math.PI / 2 + 0.16;
+    haloRing2.position.y = -4.2;
+    backdropGroup.add(haloRing2);
+
+    const abyssGrid = new THREE.GridHelper(22, 22, 0x1e3a5f, 0x0f1f38);
+    abyssGrid.position.y = -4.5;
+    abyssGrid.material.transparent = true;
+    abyssGrid.material.opacity = 0.25;
+    backdropGroup.add(abyssGrid);
+
+    // Floating Ambient Energy Motes
+    const dustCount = 85;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 12;
+      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 9;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+    }
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustParticles = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.065, transparent: true, opacity: 0.45 })
+    );
+    scene.add(dustParticles);
+
+    // ==================== SCULPTED 3D PLAYER PIECE ====================
+    const playerGroup = new THREE.Group();
+    const playerLight = new THREE.PointLight(0x38bdf8, 2.5, 5.2);
+    playerLight.position.set(0, 0.72, 0);
+    playerGroup.add(playerLight);
+
+    const pedBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.32, 0.12, 6),
+      new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.85, roughness: 0.22 })
+    );
+    pedBase.position.y = 0.06;
+    pedBase.castShadow = true;
+    playerGroup.add(pedBase);
+
+    const pedCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.18, 0.28, 6),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9, roughness: 0.15 })
+    );
+    pedCore.position.y = 0.24;
+    playerGroup.add(pedCore);
+
+    const playerGyro1 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.018, 8, 32),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.9, roughness: 0.18, emissive: 0xb45309, emissiveIntensity: 0.35 })
+    );
+    playerGyro1.position.y = 0.64;
+    playerGroup.add(playerGyro1);
+
+    const playerGyro2 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.23, 0.015, 8, 32),
+      new THREE.MeshStandardMaterial({ color: 0x67e8f9, emissive: 0x0ea5e9, emissiveIntensity: 0.9, roughness: 0.1 })
+    );
+    playerGyro2.position.y = 0.64;
+    playerGroup.add(playerGyro2);
+
+    const playerCrystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.21, 0),
+      new THREE.MeshStandardMaterial({
+        color: 0xe0f2fe,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 1.0,
+        roughness: 0.08,
+        metalness: 0.2
+      })
+    );
+    playerCrystal.scale.set(0.88, 1.38, 0.88);
+    playerCrystal.position.y = 0.64;
+    playerCrystal.castShadow = true;
+    playerGroup.add(playerCrystal);
+    scene.add(playerGroup);
+
+    // Holographic Ghost Preview (shown on target hover)
+    const ghostPreview = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true, transparent: true, opacity: 0.85 })
+    );
+    ghostPreview.scale.set(0.9, 1.35, 0.9);
+    ghostPreview.visible = false;
+    scene.add(ghostPreview);
+
+    // Sculpted 3D Anchor Emblem Builder
+    function createSculptedAnchor3D() {
+      const g = new THREE.Group();
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0xb45309,
+        emissiveIntensity: 0.45,
+        metalness: 0.88,
+        roughness: 0.18
+      });
+
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 20), goldMat);
+      ring.position.set(0, 0.34, 0);
+      g.add(ring);
+
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.28, 10), goldMat);
+      shaft.position.set(0, 0.16, 0);
+      g.add(shaft);
+
+      const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 10), goldMat);
+      crossbar.rotation.z = Math.PI / 2;
+      crossbar.position.set(0, 0.23, 0);
+      g.add(crossbar);
+
+      const fluke = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.024, 8, 20, Math.PI), goldMat);
+      fluke.rotation.z = Math.PI;
+      fluke.position.set(0, 0.18, 0);
+      g.add(fluke);
+
+      // Glowing cyan orbital ring
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(0.35, 0.015, 8, 32),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.8 })
+      );
+      halo.rotation.x = Math.PI / 2;
+      halo.position.y = 0.04;
+      g.add(halo);
+
+      return g;
+    }
+
+    // Sculpted 3D Turn Bumper Arrow Builder (90° Clockwise Arc)
+    function createSculptedTurnArrow3D() {
+      const g = new THREE.Group();
+      const arrowMat = new THREE.MeshStandardMaterial({
+        color: 0xfef08a,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.85,
+        metalness: 0.5,
+        roughness: 0.2
+      });
+
+      // Quarter-arc torus lying flat on XZ plane (sweeps clockwise when viewed from +Y)
+      const sweep = Math.PI * 1.35;
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.036, 10, 24, sweep), arrowMat);
+      arc.rotation.x = Math.PI / 2;
+      arc.position.y = 0.16;
+      g.add(arc);
+
+      // Clockwise arrowhead cone aligned seamlessly to arc endpoint tangent
+      const tipX = Math.cos(sweep) * 0.22;
+      const tipZ = Math.sin(sweep) * 0.22;
+      const tanDir = new THREE.Vector3(-Math.sin(sweep), 0, Math.cos(sweep)).normalize();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.19, 10), arrowMat);
+      cone.position.set(tipX, 0.16, tipZ);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tanDir);
+      g.add(cone);
+
+      return g;
+    }
+
+    // ==================== 3D COORDINATE & CAMERA SYSTEM ====================
+    const TILE_SIZE = 1.18;
+    const LAYER_HEIGHT = 1.48;
+
+    function gridToWorld3D(l, r, c, layers, rows, cols) {
+      const offsetX = (cols - 1) * TILE_SIZE * 0.5;
+      const offsetY = (layers - 1) * LAYER_HEIGHT * 0.5;
+      const offsetZ = (rows - 1) * TILE_SIZE * 0.5;
+      return new THREE.Vector3(
+        c * TILE_SIZE - offsetX,
+        l * LAYER_HEIGHT - offsetY,
+        r * TILE_SIZE - offsetZ
+      );
+    }
+
+    // Smooth Damped 360° Orbit Camera
+    const camState = {
+      yaw: 0.62,
+      pitch: 0.56,
+      dist: 9.8,
+      targetYaw: 0.62,
+      targetPitch: 0.56,
+      targetDist: 9.8,
+      lookAtY: 0,
+      targetLookAtY: 0,
+      shake: 0
+    };
+
+    function resetCameraFraming() {
+      const maxXZ = Math.max(state.rows || 4, state.cols || 4);
+      const maxY = (state.layers || 3) * 1.25;
+      const span = Math.max(maxXZ * TILE_SIZE, maxY * LAYER_HEIGHT * 0.82);
+      const aspect = window.innerWidth / window.innerHeight;
+      let dist = span * 1.62 + 2.4;
+      if (aspect < 0.72) dist *= (0.78 / Math.max(aspect, 0.45));
+      camState.targetYaw = 0.64;
+      camState.targetPitch = 0.54;
+      camState.targetDist = Math.min(18, Math.max(7.2, dist));
+      camState.targetLookAtY = 0;
+    }
+
+    function updateCameraTransform(dt) {
+      const lerp = 1 - Math.exp(-dt * 11);
+      camState.yaw += (camState.targetYaw - camState.yaw) * lerp;
+      camState.pitch += (camState.targetPitch - camState.pitch) * lerp;
+      camState.dist += (camState.targetDist - camState.dist) * lerp;
+      camState.lookAtY += (camState.targetLookAtY - camState.lookAtY) * lerp;
+
+      let sx = 0, sy = 0;
+      if (camState.shake > 0.001) {
+        sx = (Math.random() - 0.5) * camState.shake;
+        sy = (Math.random() - 0.5) * camState.shake;
+        camState.shake = Math.max(0, camState.shake - dt * 1.8);
+      }
+
+      const cosP = Math.cos(camState.pitch);
+      camera.position.set(
+        Math.sin(camState.yaw) * cosP * camState.dist + sx,
+        Math.sin(camState.pitch) * camState.dist + camState.lookAtY + sy,
+        Math.cos(camState.yaw) * cosP * camState.dist
+      );
+      camera.lookAt(0, camState.lookAtY, 0);
+    }
+
+    /**
+     * ============================================================================
+     * 6. GAME STATE & PERSISTENCE
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'tempo_grid_3d_spatial_v1';
+    let progress = {};
+    try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+
+    function saveProgress(levelId, moves, par) {
+      const stars = moves <= par ? 3 : (moves <= par + 2 ? 2 : 1);
+      const prev = progress[levelId];
+      if (!prev || stars > prev.stars || moves < prev.bestMoves) {
+        progress[levelId] = {
+          completed: true,
+          stars: Math.max(stars, prev?.stars || 0),
+          bestMoves: prev ? Math.min(moves, prev.bestMoves) : moves
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+      }
+    }
+
+    const XRAY_MODES = ['SMART', 'ALL', 'FOCUS'];
+
+    const state = {
+      mode: 'PLAY',
+      isCustomTest: false,
+      levelIndex: 0,
+      grid: [],
+      layers: 2,
+      rows: 4,
+      cols: 4,
+      playerL: 0,
+      playerR: 0,
+      playerC: 0,
+      stride: 1,
+      moves: 0,
+      par: 4,
+      crumbledSet: new Set(),
+      history: [],
+      trailCoords: [],
+      isAnimating: false,
+      won: false,
+      legalMoves: {},
+      xrayModeIdx: 0, // 0=SMART (dim upper layers), 1=ALL (solid), 2=FOCUS (isolate player layer)
+
+      // 3D Live References
+      tileEntries: {}, // "l,r,c" -> { group, type, l, materials: [] }
+      targetMeshes: [],
+      targetGuideGroups: {}, // dirIndex -> { group, reticle, origMat, endWorldPos }
+      hoveredDir: null,
+      animatedAnchors: [],
+      animatedTurns: [],
+      exitVortex: null,
+      exitParticles: null,
+      shockwaves: [],
+      debrisShards: [],
+      celebrationParticles: [],
+      flowOrbs: [],
+
+      // 3D Editor State
+      editorDims: [3, 4, 4], // [layers, rows, cols]
+      editorGrid: [],
+      editorStart: [0, 3, 0],
+      editorBrush: 'S',
+      editorLayer: 0,
+      editorSlots: []
+    };
+
+    const elToast = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg, duration = 2300) {
+      elToast.textContent = msg;
+      elToast.classList.remove('opacity-0', 'translate-y-2');
+      elToast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        elToast.classList.add('opacity-0', 'translate-y-2');
+        elToast.classList.remove('opacity-100', 'translate-y-0');
+      }, duration);
+    }
+
+    /**
+     * ============================================================================
+     * 7. 3D BOARD, VERTICAL RAILS, LAYER TRANSPARENCY & MOVE GUIDES
+     * ============================================================================
+     */
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        group.remove(group.children[0]);
+      }
+    }
+
+    function getLayerOpacity(l) {
+      if (state.mode === 'EDITOR') {
+        return l === state.editorLayer ? 1.0 : 0.28;
+      }
+      const mode = XRAY_MODES[state.xrayModeIdx];
+      if (mode === 'ALL') return 1.0;
+      if (mode === 'SMART') {
+        if (l === state.playerL) return 1.0;
+        if (l > state.playerL) return 0.34; // Fade upper layers so player is always clearly visible
+        return 0.85;
+      }
+      if (mode === 'FOCUS') {
+        return l === state.playerL ? 1.0 : 0.16;
+      }
+      return 1.0;
+    }
+
+    function applyLayerOpacityToMesh(obj, opacity) {
+      obj.traverse(child => {
+        if (child.isMesh && child.material) {
+          const mats = Array.isArray(child.material) ? child.material : [child.material];
+          mats.forEach(m => {
+            if (m.userData.baseOpacity === undefined) m.userData.baseOpacity = m.opacity;
+            const targetOp = m.userData.baseOpacity * opacity;
+            m.transparent = targetOp < 0.99 || m.userData.alwaysTransparent;
+            m.opacity = targetOp;
+            m.depthWrite = targetOp >= 0.7;
+          });
+        }
+      });
+    }
+
+    function isPassableForShaft(grid, l, r, c) {
+      const t = grid[l][r][c];
+      if (t === TILE.VOID || t === TILE.WALL || t === TILE.TURN) return false;
+      if (state.mode === 'PLAY' && state.crumbledSet.has(`${l},${r},${c}`)) return false;
+      return true;
+    }
+
+    function build3DBoard() {
+      clearGroup(boardGroup);
+      clearGroup(railsGroup);
+      clearGroup(guidesGroup);
+      clearGroup(trailGroup);
+      clearGroup(editorBlueprintGroup);
+
+      state.tileEntries = {};
+      state.animatedAnchors = [];
+      state.animatedTurns = [];
+      state.exitVortex = null;
+      state.exitParticles = null;
+      state.editorSlots = [];
+
+      const grid = state.mode === 'PLAY' ? state.grid : state.editorGrid;
+      const layers = grid.length;
+      const rows = grid[0].length;
+      const cols = grid[0][0].length;
+      state.layers = layers;
+      state.rows = rows;
+      state.cols = cols;
+
+      const padGeo = new THREE.BoxGeometry(0.96, 0.2, 0.96);
+      const padLipGeo = new THREE.BoxGeometry(0.84, 0.08, 0.84);
+      const wallGeo = new THREE.BoxGeometry(0.84, 0.88, 0.84);
+      const wallEdgeGeo = new THREE.EdgesGeometry(wallGeo);
+
+      for (let l = 0; l < layers; l++) {
+        const layerOp = getLayerOpacity(l);
+        const isCurrentLayer = state.mode === 'PLAY' ? (l === state.playerL) : (l === state.editorLayer);
+
+        // Subtle layer floor elevation frame
+        const frameW = cols * TILE_SIZE;
+        const frameD = rows * TILE_SIZE;
+        const layerPos = gridToWorld3D(l, 0, 0, layers, rows, cols);
+        const borderPts = [
+          new THREE.Vector3(-frameW / 2, layerPos.y - 0.11, -frameD / 2),
+          new THREE.Vector3(frameW / 2, layerPos.y - 0.11, -frameD / 2),
+          new THREE.Vector3(frameW / 2, layerPos.y - 0.11, frameD / 2),
+          new THREE.Vector3(-frameW / 2, layerPos.y - 0.11, frameD / 2),
+          new THREE.Vector3(-frameW / 2, layerPos.y - 0.11, -frameD / 2)
+        ];
+        const borderLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(borderPts),
+          new THREE.LineBasicMaterial({
+            color: isCurrentLayer ? 0x38bdf8 : 0x334155,
+            transparent: true,
+            opacity: isCurrentLayer ? 0.35 : 0.12
+          })
+        );
+        boardGroup.add(borderLine);
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const t = grid[l][r][c];
+            const key = `${l},${r},${c}`;
+            const isCrumbled = state.mode === 'PLAY' && state.crumbledSet.has(key);
+            const pos = gridToWorld3D(l, r, c, layers, rows, cols);
+
+            // Interactive Editor Blueprint Slot for Active Layer (even on Void!)
+            if (state.mode === 'EDITOR' && l === state.editorLayer) {
+              const slotMat = new THREE.MeshBasicMaterial({
+                color: t === TILE.VOID ? 0x38bdf8 : 0xfacc15,
+                transparent: true,
+                opacity: t === TILE.VOID ? 0.12 : 0.01,
+                side: THREE.DoubleSide
+              });
+              const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.96), slotMat);
+              slot.rotation.x = -Math.PI / 2;
+              slot.position.set(pos.x, pos.y + 0.12, pos.z);
+              slot.userData = { isEditorSlot: true, l, r, c };
+              editorBlueprintGroup.add(slot);
+              state.editorSlots.push(slot);
+
+              if (t === TILE.VOID) {
+                const slotWire = new THREE.LineSegments(
+                  new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.92, 0.92)),
+                  new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28 })
+                );
+                slotWire.rotation.x = -Math.PI / 2;
+                slotWire.position.set(pos.x, pos.y + 0.11, pos.z);
+                editorBlueprintGroup.add(slotWire);
+              }
+            }
+
+            if (t === TILE.VOID || isCrumbled) continue;
+
+            const tileGroup = new THREE.Group();
+            tileGroup.position.copy(pos);
+
+            if (t === TILE.WALL) {
+              const wallMesh = new THREE.Mesh(
+                wallGeo,
+                new THREE.MeshStandardMaterial({
+                  map: Textures.wall,
+                  color: 0x334155,
+                  roughness: 0.65,
+                  metalness: 0.35
+                })
+              );
+              wallMesh.position.y = 0.34;
+              wallMesh.castShadow = true;
+              wallMesh.receiveShadow = true;
+              tileGroup.add(wallMesh);
+
+              const edgeLines = new THREE.LineSegments(
+                wallEdgeGeo,
+                new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.45 })
+              );
+              edgeLines.position.y = 0.34;
+              tileGroup.add(edgeLines);
+            } else if (t === TILE.ANCHOR) {
+              const pad = new THREE.Mesh(
+                padGeo,
+                new THREE.MeshStandardMaterial({ map: Textures.anchorPad, roughness: 0.4, metalness: 0.45 })
+              );
+              pad.receiveShadow = true;
+              tileGroup.add(pad);
+
+              const lip = new THREE.Mesh(
+                padLipGeo,
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 })
+              );
+              lip.position.y = -0.14;
+              tileGroup.add(lip);
+
+              const anchor3D = createSculptedAnchor3D();
+              anchor3D.position.y = 0.12;
+              tileGroup.add(anchor3D);
+              state.animatedAnchors.push(anchor3D);
+            } else if (t === TILE.CRUMBLE) {
+              const pad = new THREE.Mesh(
+                padGeo,
+                new THREE.MeshStandardMaterial({
+                  map: Textures.crumble,
+                  emissive: 0x581c87,
+                  emissiveIntensity: 0.35,
+                  roughness: 0.35,
+                  metalness: 0.25
+                })
+              );
+              pad.receiveShadow = true;
+              tileGroup.add(pad);
+
+              const edge = new THREE.LineSegments(
+                new THREE.EdgesGeometry(padGeo),
+                new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.65 })
+              );
+              tileGroup.add(edge);
+            } else if (t === TILE.TURN) {
+              const pad = new THREE.Mesh(
+                new THREE.BoxGeometry(0.94, 0.28, 0.94),
+                new THREE.MeshStandardMaterial({ map: Textures.turnPad, roughness: 0.35, metalness: 0.55 })
+              );
+              pad.position.y = 0.04;
+              pad.castShadow = true;
+              tileGroup.add(pad);
+
+              const arrow3D = createSculptedTurnArrow3D();
+              arrow3D.position.y = 0.12;
+              tileGroup.add(arrow3D);
+              state.animatedTurns.push(arrow3D);
+            } else if (t === TILE.EXIT) {
+              const dais = new THREE.Mesh(
+                padGeo,
+                new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.82, roughness: 0.2 })
+              );
+              tileGroup.add(dais);
+
+              const vortexGroup = new THREE.Group();
+              vortexGroup.position.y = 0.52;
+
+              const outerRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.36, 0.032, 10, 32),
+                new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 1.0, metalness: 0.8, roughness: 0.15 })
+              );
+              vortexGroup.add(outerRing);
+
+              const innerRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.24, 0.024, 10, 28),
+                new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfacc15, emissiveIntensity: 1.1 })
+              );
+              innerRing.rotation.y = Math.PI / 2;
+              vortexGroup.add(innerRing);
+
+              const core = new THREE.Mesh(
+                new THREE.OctahedronGeometry(0.14, 1),
+                new THREE.MeshBasicMaterial({ color: 0xfef9c3 })
+              );
+              vortexGroup.add(core);
+
+              tileGroup.add(vortexGroup);
+              state.exitVortex = { group: vortexGroup, outerRing, innerRing, core };
+
+              // Vertical Golden Beacon Column
+              const beamMat = new THREE.MeshBasicMaterial({
+                color: 0xfacc15,
+                transparent: true,
+                opacity: 0.12,
+                depthWrite: false,
+                side: THREE.DoubleSide
+              });
+              beamMat.userData.alwaysTransparent = true;
+              const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.34, 1.35, 16, 1, true), beamMat);
+              beam.position.y = 0.72;
+              tileGroup.add(beam);
+
+              const exitLight = new THREE.PointLight(0xfacc15, 2.0, 4.2);
+              exitLight.position.y = 0.65;
+              tileGroup.add(exitLight);
+
+              const exitLabel = createTextSprite('EXIT', '#fde047', 46);
+              exitLabel.position.set(0, 1.15, 0);
+              tileGroup.add(exitLabel);
+            } else {
+              // Standard Floating Cyber-Stone Platform
+              const pad = new THREE.Mesh(
+                padGeo,
+                new THREE.MeshStandardMaterial({
+                  map: isCurrentLayer ? Textures.floorActive : Textures.floor,
+                  roughness: 0.68,
+                  metalness: 0.22
+                })
+              );
+              pad.receiveShadow = true;
+              pad.castShadow = true;
+              tileGroup.add(pad);
+
+              const lip = new THREE.Mesh(
+                padLipGeo,
+                new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.85, metalness: 0.3 })
+              );
+              lip.position.y = -0.14;
+              tileGroup.add(lip);
+            }
+
+            // Keep Exit always clearly visible even in X-Ray mode
+            const finalOp = t === TILE.EXIT ? Math.max(layerOp, 0.88) : layerOp;
+            applyLayerOpacityToMesh(tileGroup, finalOp);
+
+            boardGroup.add(tileGroup);
+            state.tileEntries[key] = { group: tileGroup, type: t, l, r, c };
+
+            // Editor Start Badge
+            if (state.mode === 'EDITOR' && state.editorStart[0] === l && state.editorStart[1] === r && state.editorStart[2] === c) {
+              const startBadge = createTextSprite('START', '#67e8f9', 44);
+              startBadge.position.set(pos.x, pos.y + 0.68, pos.z);
+              boardGroup.add(startBadge);
+            }
+          }
+        }
+      }
+
+      // Build Translucent Vertical Energy Rails between vertically adjacent passable platforms
+      const railGeo = new THREE.CylinderGeometry(0.022, 0.022, LAYER_HEIGHT - 0.22, 8);
+      for (let l = 0; l < layers - 1; l++) {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (isPassableForShaft(grid, l, r, c) && isPassableForShaft(grid, l + 1, r, c)) {
+              const p1 = gridToWorld3D(l, r, c, layers, rows, cols);
+              const p2 = gridToWorld3D(l + 1, r, c, layers, rows, cols);
+              const midY = (p1.y + p2.y) * 0.5;
+
+              const isNearPlayer = state.mode === 'PLAY' && r === state.playerR && c === state.playerC;
+              const railMat = new THREE.MeshBasicMaterial({
+                color: isNearPlayer ? 0x34d399 : 0x38bdf8,
+                transparent: true,
+                opacity: isNearPlayer ? 0.52 : 0.2
+              });
+
+              // Twin corner vertical energy filaments for unmistakable elevator shaft readability
+              [[-0.36, -0.36], [0.36, 0.36]].forEach(([ox, oz]) => {
+                const rail = new THREE.Mesh(railGeo, railMat);
+                rail.position.set(p1.x + ox, midY, p1.z + oz);
+                railsGroup.add(rail);
+              });
+            }
+          }
+        }
+      }
+
+      if (state.mode === 'PLAY') {
+        playerGroup.visible = true;
+        const pPos = gridToWorld3D(state.playerL, state.playerR, state.playerC, layers, rows, cols);
+        playerGroup.position.set(pPos.x, pPos.y + 0.1, pPos.z);
+        buildMoveGuides3D();
+        buildTrail3D();
+      } else {
+        playerGroup.visible = false;
+        ghostPreview.visible = false;
+      }
+
+      updateLayerLadder();
+    }
+
+    function buildMoveGuides3D() {
+      clearGroup(guidesGroup);
+      state.targetMeshes = [];
+      state.targetGuideGroups = {};
+      state.legalMoves = {};
+      state.flowOrbs = [];
+      state.hoveredDir = null;
+      ghostPreview.visible = false;
+
+      if (state.mode !== 'PLAY' || state.isAnimating || state.won) {
+        updateVerticalButtons();
+        return;
+      }
+
+      for (let d = 0; d < 6; d++) {
+        const res = simulateMove3D(state.grid, state.crumbledSet, state.playerL, state.playerR, state.playerC, state.stride, d);
+        if (!res) continue;
+        state.legalMoves[d] = res;
+
+        const isVert = d >= 4;
+        const guideColor = isVert ? 0x34d399 : 0x38bdf8;
+        const badgeColor = isVert ? '#6ee7b7' : '#67e8f9';
+        const dirGroup = new THREE.Group();
+
+        // Build 3D trajectory points
+        const startWorld = gridToWorld3D(state.playerL, state.playerR, state.playerC, state.layers, state.rows, state.cols);
+        const pts = [new THREE.Vector3(startWorld.x, startWorld.y + 0.22, startWorld.z)];
+        res.path.forEach(s => {
+          const wp = gridToWorld3D(s.l, s.r, s.c, state.layers, state.rows, state.cols);
+          pts.push(new THREE.Vector3(wp.x, wp.y + 0.22, wp.z));
+        });
+
+        // Glowing 3D Energy Tube along segments
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          const segVec = new THREE.Vector3().subVectors(b, a);
+          const segLen = segVec.length();
+          const tube = new THREE.Mesh(
+            new THREE.CylinderGeometry(isVert ? 0.045 : 0.032, isVert ? 0.045 : 0.032, segLen, 8),
+            new THREE.MeshBasicMaterial({ color: guideColor, transparent: true, opacity: isVert ? 0.72 : 0.58 })
+          );
+          tube.position.copy(a).add(b).multiplyScalar(0.5);
+          tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), segVec.clone().normalize());
+          dirGroup.add(tube);
+        }
+
+        // Animated Flowing Energy Orb along the path
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.085, 10, 10),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        dirGroup.add(orb);
+        state.flowOrbs.push({ mesh: orb, pts, phase: d * 0.17 });
+
+        // Clickable Landing Target Reticle + Invisible 3D Hit Box for Effortless Clicking
+        const endWorld = gridToWorld3D(res.l, res.r, res.c, state.layers, state.rows, state.cols);
+        const retMat = new THREE.MeshBasicMaterial({
+          map: isVert ? Textures.reticleVert : Textures.reticleHoriz,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const reticle = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.98), retMat);
+        reticle.rotation.x = -Math.PI / 2;
+        reticle.position.set(endWorld.x, endWorld.y + 0.14, endWorld.z);
+        reticle.renderOrder = 5;
+        dirGroup.add(reticle);
+
+        // Generous 3D Hit Volume (easier to tap/click from any 3D angle!)
+        const hitBox = new THREE.Mesh(
+          new THREE.BoxGeometry(1.02, 0.56, 1.02),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+        );
+        hitBox.position.set(endWorld.x, endWorld.y + 0.25, endWorld.z);
+        hitBox.userData = { isTarget: true, dirIndex: d };
+        dirGroup.add(hitBox);
+        state.targetMeshes.push(hitBox);
+
+        // Floating +N Label (with ▲/▼ for vertical moves)
+        const labelStr = isVert ? `+${state.stride} ${DIRS[d].arrow}` : `+${state.stride}`;
+        const label = createTextSprite(labelStr, badgeColor, 50);
+        label.position.set(endWorld.x, endWorld.y + 0.72, endWorld.z);
+        dirGroup.add(label);
+
+        guidesGroup.add(dirGroup);
+        state.targetGuideGroups[d] = { group: dirGroup, reticle, origMap: retMat.map, endWorld };
+      }
+
+      updateVerticalButtons();
+      checkLockout();
+    }
+
+    function buildTrail3D() {
+      clearGroup(trailGroup);
+      if (state.trailCoords.length < 2) return;
+      const recent = state.trailCoords.slice(-7);
+      const pts = recent.map(pt => {
+        const wp = gridToWorld3D(pt.l, pt.r, pt.c, state.layers, state.rows, state.cols);
+        return new THREE.Vector3(wp.x, wp.y + 0.18, wp.z);
+      });
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
+      );
+      trailGroup.add(line);
+
+      recent.slice(0, -1).forEach((pt, idx) => {
+        const wp = gridToWorld3D(pt.l, pt.r, pt.c, state.layers, state.rows, state.cols);
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 8, 8),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2 + (idx / recent.length) * 0.45 })
+        );
+        dot.position.set(wp.x, wp.y + 0.16, wp.z);
+        trailGroup.add(dot);
+      });
+    }
+
+    function spawnShockwave3D(l, r, c, color = 0xfacc15) {
+      const wp = gridToWorld3D(l, r, c, state.layers, state.rows, state.cols);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.18, 0.3, 32),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(wp.x, wp.y + 0.18, wp.z);
+      effectsGroup.add(ring);
+      state.shockwaves.push({ mesh: ring, age: 0 });
+    }
+
+    function spawnCrumbleShards3D(l, r, c) {
+      const wp = gridToWorld3D(l, r, c, state.layers, state.rows, state.cols);
+      const shardMat = new THREE.MeshStandardMaterial({
+        color: 0x6b21a8,
+        emissive: 0x9333ea,
+        emissiveIntensity: 0.6,
+        roughness: 0.3,
+        metalness: 0.3
+      });
+      for (let i = 0; i < 8; i++) {
+        const shard = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.11 + Math.random() * 0.08, 0),
+          shardMat.clone()
+        );
+        shard.position.set(
+          wp.x + (Math.random() - 0.5) * 0.65,
+          wp.y + (Math.random() - 0.5) * 0.15,
+          wp.z + (Math.random() - 0.5) * 0.65
+        );
+        effectsGroup.add(shard);
+        state.debrisShards.push({
+          mesh: shard,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 1.0 + Math.random() * 1.4,
+          vz: (Math.random() - 0.5) * 2.2,
+          rx: (Math.random() - 0.5) * 8,
+          ry: (Math.random() - 0.5) * 8,
+          age: 0
+        });
+      }
+      camState.shake = 0.14;
+    }
+
+    function spawnVictoryFountain3D(l, r, c) {
+      const wp = gridToWorld3D(l, r, c, state.layers, state.rows, state.cols);
+      const colors = [0xfde047, 0x38bdf8, 0x34d399, 0xffffff];
+      for (let i = 0; i < 36; i++) {
+        const m = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.065, 0),
+          new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 1 })
+        );
+        m.position.set(wp.x, wp.y + 0.35, wp.z);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.2 + Math.random() * 2.4;
+        effectsGroup.add(m);
+        state.celebrationParticles.push({
+          mesh: m,
+          vx: Math.cos(angle) * speed,
+          vy: 3.0 + Math.random() * 3.2,
+          vz: Math.sin(angle) * speed,
+          age: 0
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. HUD, LAYER LADDER & VERTICAL ACTION BUTTONS
+     * ============================================================================
+     */
+    function updateLayerLadder() {
+      const ladder = document.getElementById('layer-ladder');
+      ladder.innerHTML = '';
+
+      const grid = state.mode === 'PLAY' ? state.grid : state.editorGrid;
+      const layers = grid.length;
+
+      // Find which layer holds Exit
+      let exitLayer = -1;
+      for (let l = 0; l < layers; l++) {
+        for (let r = 0; r < grid[l].length; r++) {
+          if (grid[l][r].includes(TILE.EXIT)) exitLayer = l;
+        }
+      }
+
+      for (let l = layers - 1; l >= 0; l--) {
+        const pill = document.createElement('button');
+        const isActivePlay = state.mode === 'PLAY' && l === state.playerL;
+        const isActiveEdit = state.mode === 'EDITOR' && l === state.editorLayer;
+        pill.className = `layer-pill w-10 sm:w-12 py-1 rounded-lg border border-slate-700/70 bg-slate-900/80 text-[10px] font-display font-bold text-slate-400 flex items-center justify-center gap-1 ${isActivePlay ? 'active-player' : ''} ${isActiveEdit ? 'active-edit' : ''}`;
+
+        let marker = '';
+        if (isActivePlay) marker = '<span class="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#67e8f9]"></span>';
+        else if (l === exitLayer) marker = '<span class="text-amber-400 text-[9px]">◎</span>';
+
+        pill.innerHTML = `<span>L${l + 1}</span>${marker}`;
+        pill.title = state.mode === 'EDITOR' ? `Edit Layer ${l + 1}` : `Layer ${l + 1}`;
+        pill.addEventListener('click', () => {
+          sfx.ui();
+          if (state.mode === 'EDITOR') {
+            state.editorLayer = l;
+            const wp = gridToWorld3D(l, 0, 0, state.layers, state.rows, state.cols);
+            camState.targetLookAtY = wp.y;
+            build3DBoard();
+          } else {
+            const wp = gridToWorld3D(l, 0, 0, state.layers, state.rows, state.cols);
+            camState.targetLookAtY = wp.y;
+            showToast(`Camera centered on Layer ${l + 1}`, 1300);
+          }
+        });
+        ladder.appendChild(pill);
+      }
+    }
+
+    function updateVerticalButtons() {
+      const btnUp = document.getElementById('btn-move-up');
+      const btnDn = document.getElementById('btn-move-down');
+      const upTag = document.getElementById('up-stride-tag');
+      const dnTag = document.getElementById('down-stride-tag');
+
+      if (state.mode !== 'PLAY') {
+        btnUp.classList.add('hidden');
+        btnDn.classList.add('hidden');
+        return;
+      }
+      btnUp.classList.remove('hidden');
+      btnDn.classList.remove('hidden');
+
+      const canUp = !!state.legalMoves[4] && !state.isAnimating && !state.won;
+      const canDn = !!state.legalMoves[5] && !state.isAnimating && !state.won;
+
+      btnUp.disabled = !canUp;
+      btnDn.disabled = !canDn;
+
+      btnUp.classList.toggle('btn-emerald-active', canUp);
+      btnDn.classList.toggle('btn-emerald-active', canDn);
+
+      upTag.textContent = canUp ? `+${state.stride}` : 'E';
+      dnTag.textContent = canDn ? `+${state.stride}` : 'Q';
+    }
+
+    function updateHUD() {
+      document.getElementById('move-count').textContent = state.moves;
+      document.getElementById('stride-value').textContent = state.stride;
+      const unit = state.stride === 1 ? 'SPACE' : 'SPACES';
+      document.getElementById('stride-unit').textContent = unit;
+      document.getElementById('bottom-prompt').textContent = `SELECT A GLOWING 3D TARGET TO MOVE ${state.stride} ${unit}`;
+      document.getElementById('dims-pill').textContent = `${state.cols}×${state.rows}×${state.layers}`;
+
+      const maxD = Math.max(6, state.stride + 1);
+      const startD = Math.max(1, maxD - 5);
+      const tempoBar = document.getElementById('tempo-bar');
+      tempoBar.innerHTML = '';
+      for (let s = startD; s <= maxD; s++) {
+        if (s > startD) {
+          const sep = document.createElement('span');
+          sep.className = 'text-slate-600 text-[10px]';
+          sep.textContent = '•';
+          tempoBar.appendChild(sep);
+        }
+        const span = document.createElement('span');
+        if (s === state.stride) {
+          span.className = 'stride-active';
+          span.textContent = `[${s}]`;
+        } else {
+          span.textContent = s;
+        }
+        tempoBar.appendChild(span);
+      }
+
+      const undoCount = state.history.length;
+      document.getElementById('btn-undo').disabled = undoCount === 0 || state.isAnimating;
+      const badge = document.getElementById('undo-badge');
+      if (undoCount > 0) {
+        badge.textContent = undoCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      document.getElementById('xray-label').textContent = XRAY_MODES[state.xrayModeIdx];
+    }
+
+    function checkLockout() {
+      const hasMoves = Object.keys(state.legalMoves).length > 0;
+      const banner = document.getElementById('lockout-banner');
+      if (!hasMoves && !state.won) {
+        document.getElementById('lockout-stride').textContent = state.stride;
+        banner.classList.remove('hidden');
+        camState.shake = 0.12;
+        sfx.lockout();
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. GAMEPLAY FLOW & SMOOTH 3D ANIMATIONS
+     * ============================================================================
+     */
+    function loadLevel(index) {
+      const lvl = LEVELS[index];
+      state.mode = 'PLAY';
+      state.isCustomTest = false;
+      state.levelIndex = index;
+      state.grid = lvl.grid.map(layer => layer.map(row => [...row]));
+      state.playerL = lvl.start[0];
+      state.playerR = lvl.start[1];
+      state.playerC = lvl.start[2];
+      state.stride = 1;
+      state.moves = 0;
+      state.par = lvl.par;
+      state.crumbledSet = new Set();
+      state.history = [];
+      state.trailCoords = [{ l: state.playerL, r: state.playerR, c: state.playerC }];
+      state.isAnimating = false;
+      state.won = false;
+
+      document.getElementById('test-play-banner').classList.add('hidden');
+      document.getElementById('stride-section').classList.remove('hidden');
+      document.getElementById('play-footer').classList.remove('hidden');
+      document.getElementById('editor-controls').classList.add('hidden');
+      document.getElementById('editor-footer').classList.add('hidden');
+      document.getElementById('moves-readout').classList.remove('hidden');
+      document.getElementById('lockout-banner').classList.add('hidden');
+
+      document.getElementById('level-pill').textContent = `LEVEL ${index + 1}: ${lvl.name.toUpperCase()}`;
+      document.getElementById('par-count').textContent = state.par;
+
+      build3DBoard();
+      resetCameraFraming();
+      updateHUD();
+    }
+
+    function loadCustomLevelForTest(grid, start, par) {
+      state.mode = 'PLAY';
+      state.isCustomTest = true;
+      state.grid = grid.map(layer => layer.map(row => [...row]));
+      state.playerL = start[0];
+      state.playerR = start[1];
+      state.playerC = start[2];
+      state.stride = 1;
+      state.moves = 0;
+      state.par = par || '?';
+      state.crumbledSet = new Set();
+      state.history = [];
+      state.trailCoords = [{ l: state.playerL, r: state.playerR, c: state.playerC }];
+      state.isAnimating = false;
+      state.won = false;
+
+      document.getElementById('test-play-banner').classList.remove('hidden');
+      document.getElementById('stride-section').classList.remove('hidden');
+      document.getElementById('play-footer').classList.remove('hidden');
+      document.getElementById('editor-controls').classList.add('hidden');
+      document.getElementById('editor-footer').classList.add('hidden');
+      document.getElementById('moves-readout').classList.remove('hidden');
+      document.getElementById('lockout-banner').classList.add('hidden');
+
+      document.getElementById('level-pill').textContent = `CUSTOM 3D SECTOR`;
+      document.getElementById('par-count').textContent = state.par;
+
+      build3DBoard();
+      resetCameraFraming();
+      updateHUD();
+    }
+
+    async function executeMove(dirIndex) {
+      if (state.mode !== 'PLAY' || state.isAnimating || state.won) return;
+      const res = state.legalMoves[dirIndex];
+      if (!res) return;
+
+      state.history.push({
+        l: state.playerL,
+        r: state.playerR,
+        c: state.playerC,
+        stride: state.stride,
+        moves: state.moves,
+        crumbledSet: new Set(state.crumbledSet),
+        trailCoords: [...state.trailCoords]
+      });
+
+      const oldL = state.playerL;
+      const oldR = state.playerR;
+      const oldC = state.playerC;
+
+      state.isAnimating = true;
+      clearGroup(guidesGroup);
+      ghostPreview.visible = false;
+      updateVerticalButtons();
+      document.getElementById('lockout-banner').classList.add('hidden');
+
+      // Shatter cracked glass tile in 3D when leaving it
+      if (res.crumbledStart) {
+        sfx.crumble();
+        const entry = state.tileEntries[`${oldL},${oldR},${oldC}`];
+        if (entry) boardGroup.remove(entry.group);
+        spawnCrumbleShards3D(oldL, oldR, oldC);
+      }
+
+      // Smooth 3D Step-by-Step Animation
+      let prevPos = gridToWorld3D(oldL, oldR, oldC, state.layers, state.rows, state.cols);
+      for (let i = 0; i < res.path.length; i++) {
+        const step = res.path[i];
+        const nextPos = gridToWorld3D(step.l, step.r, step.c, state.layers, state.rows, state.cols);
+        const isVertStep = Math.abs(nextPos.y - prevPos.y) > 0.1;
+
+        if (step.isTurn) sfx.turn();
+        else if (isVertStep) (nextPos.y > prevPos.y ? sfx.ascend(i) : sfx.descend(i));
+        else sfx.step(i);
+
+        await animatePlayerStep3D(prevPos, nextPos, isVertStep ? 145 : 120, isVertStep);
+        prevPos = nextPos;
+      }
+
+      state.playerL = res.l;
+      state.playerR = res.r;
+      state.playerC = res.c;
+      state.stride = res.nextStride;
+      state.moves += 1;
+      state.crumbledSet = res.crumbledSet;
+      state.trailCoords.push({ l: res.l, r: res.r, c: res.c });
+      state.won = res.won;
+      state.isAnimating = false;
+
+      // Gently shift camera vertical focus slightly toward player's layer
+      const newWorld = gridToWorld3D(state.playerL, state.playerR, state.playerC, state.layers, state.rows, state.cols);
+      camState.targetLookAtY = newWorld.y * 0.35;
+
+      if (res.hitAnchor && !res.won) {
+        sfx.anchor();
+        spawnShockwave3D(res.l, res.r, res.c, 0xfacc15);
+        showToast('⚓ Anchor! Stride reset to 1');
+      }
+
+      build3DBoard();
+      updateHUD();
+
+      if (state.won) {
+        sfx.win();
+        spawnShockwave3D(res.l, res.r, res.c, 0xfde047);
+        spawnVictoryFountain3D(res.l, res.r, res.c);
+        handleWin();
+      }
+    }
+
+    function animatePlayerStep3D(fromPos, toPos, durationMs, isVert) {
+      return new Promise(resolve => {
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min((now - start) / durationMs, 1);
+          const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+          playerGroup.position.x = fromPos.x + (toPos.x - fromPos.x) * ease;
+          playerGroup.position.z = fromPos.z + (toPos.z - fromPos.z) * ease;
+          const arcLift = isVert ? 0 : Math.sin(t * Math.PI) * 0.28;
+          playerGroup.position.y = (fromPos.y + (toPos.y - fromPos.y) * ease) + 0.1 + arcLift;
+          if (t < 1) requestAnimationFrame(tick);
+          else {
+            playerGroup.position.set(toPos.x, toPos.y + 0.1, toPos.z);
+            resolve();
+          }
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    function undoMove() {
+      if (state.mode !== 'PLAY' || state.isAnimating || state.history.length === 0) return;
+      sfx.ui();
+      const prev = state.history.pop();
+      state.playerL = prev.l;
+      state.playerR = prev.r;
+      state.playerC = prev.c;
+      state.stride = prev.stride;
+      state.moves = prev.moves;
+      state.crumbledSet = prev.crumbledSet;
+      state.trailCoords = prev.trailCoords;
+      state.won = false;
+      const wp = gridToWorld3D(state.playerL, state.playerR, state.playerC, state.layers, state.rows, state.cols);
+      camState.targetLookAtY = wp.y * 0.35;
+      build3DBoard();
+      updateHUD();
+    }
+
+    function restartLevel() {
+      if (state.mode !== 'PLAY' || state.isAnimating) return;
+      sfx.ui();
+      if (state.isCustomTest) {
+        loadCustomLevelForTest(state.editorGrid, state.editorStart, state.par);
+      } else {
+        loadLevel(state.levelIndex);
+      }
+    }
+
+    function triggerHint() {
+      if (state.mode !== 'PLAY' || state.isAnimating || state.won) return;
+      sfx.ui();
+      const sol = solveLevel3D(state.grid, state.playerL, state.playerR, state.playerC, state.stride, state.crumbledSet);
+      if (!sol.solvable || sol.moves.length === 0) {
+        showToast('No winning 3D path from here — try Undo or Restart!', 2600);
+        sfx.lockout();
+        return;
+      }
+      const bestDir = sol.moves[0];
+      const targetRes = state.legalMoves[bestDir];
+      if (!targetRes) return;
+      spawnShockwave3D(targetRes.l, targetRes.r, targetRes.c, 0xfde047);
+      const wp = gridToWorld3D(targetRes.l, targetRes.r, targetRes.c, state.layers, state.rows, state.cols);
+      ghostPreview.position.set(wp.x, wp.y + 0.65, wp.z);
+      ghostPreview.visible = true;
+      showToast(`Hint: Move ${DIRS[bestDir].name} ${DIRS[bestDir].arrow} (${sol.par} moves left)`, 2800);
+    }
+
+    function handleWin() {
+      const parNum = typeof state.par === 'number' ? state.par : state.moves;
+      const stars = state.moves <= parNum ? 3 : (state.moves <= parNum + 2 ? 2 : 1);
+      if (!state.isCustomTest) saveProgress(state.levelIndex, state.moves, parNum);
+
+      document.getElementById('win-title').textContent = state.isCustomTest
+        ? 'CUSTOM 3D CLEARED!'
+        : `LEVEL ${state.levelIndex + 1} CLEARED`;
+      document.getElementById('win-moves').textContent = state.moves;
+      document.getElementById('win-par').textContent = state.par;
+
+      const starsEl = document.getElementById('win-stars');
+      starsEl.innerHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const s = document.createElement('span');
+        s.textContent = '★';
+        s.className = i <= stars ? 'text-amber-400 drop-shadow-[0_0_12px_rgba(250,204,21,0.85)]' : 'text-slate-700';
+        starsEl.appendChild(s);
+      }
+
+      const btnNext = document.getElementById('btn-win-next');
+      if (state.isCustomTest) btnNext.textContent = 'BACK TO EDITOR';
+      else if (state.levelIndex >= LEVELS.length - 1) btnNext.textContent = 'ALL LEVELS';
+      else btnNext.textContent = 'NEXT LEVEL →';
+
+      setTimeout(() => document.getElementById('win-modal').classList.remove('hidden'), 520);
+    }
+
+    /**
+     * ============================================================================
+     * 10. LEVEL SELECT & TRUE 3D MULTI-LAYER VOXEL EDITOR
+     * ============================================================================
+     */
+    function openLevelsModal() {
+      sfx.ui();
+      const gridEl = document.getElementById('levels-grid');
+      gridEl.innerHTML = '';
+      LEVELS.forEach((lvl, idx) => {
+        const p = progress[idx];
+        const isCurrent = state.mode === 'PLAY' && !state.isCustomTest && state.levelIndex === idx;
+        const btn = document.createElement('button');
+        btn.className = `hud-btn rounded-2xl p-3 text-left flex flex-col justify-between ${isCurrent ? 'border-cyan-400 ring-1 ring-cyan-400/50' : ''}`;
+        const starsHtml = [1, 2, 3].map(i => `<span class="${p && i <= p.stars ? 'text-amber-400' : 'text-slate-700'}">★</span>`).join('');
+        const L = lvl.grid.length, R = lvl.grid[0].length, C = lvl.grid[0][0].length;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="font-display text-xs font-black text-cyan-300">LVL ${idx + 1}</span>
+            <span class="text-xs">${starsHtml}</span>
+          </div>
+          <div class="text-xs font-bold text-white mt-1 truncate">${lvl.name}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${C}×${R}×${L} • Par ${lvl.par}</div>
+        `;
+        btn.addEventListener('click', () => {
+          sfx.ui();
+          document.getElementById('levels-modal').classList.add('hidden');
+          loadLevel(idx);
+        });
+        gridEl.appendChild(btn);
+      });
+      document.getElementById('levels-modal').classList.remove('hidden');
+    }
+
+    function initEditorGrid(layers, rows, cols) {
+      state.editorDims = [layers, rows, cols];
+      state.editorGrid = Array.from({ length: layers }, (_, l) =>
+        Array.from({ length: rows }, () => Array(cols).fill(l === 0 ? TILE.FLOOR : TILE.VOID))
+      );
+      state.editorStart = [0, rows - 1, 0];
+      state.editorGrid[layers - 1][0][cols - 1] = TILE.EXIT;
+      // Add a starter vertical shaft on col 0 so players see 3D structure immediately
+      for (let l = 1; l < layers; l++) {
+        state.editorGrid[l][rows - 1][0] = TILE.FLOOR;
+      }
+      state.editorLayer = 0;
+      updateEditorSizeButtons();
+    }
+
+    function updateEditorSizeButtons() {
+      const [L, R, C] = state.editorDims;
+      const key = `${C}x${R}x${L}`;
+      document.querySelectorAll('.editor-size-btn').forEach(btn => {
+        const active = btn.dataset.preset === key;
+        btn.classList.toggle('border-cyan-400', active);
+        btn.classList.toggle('text-cyan-300', active);
+      });
+    }
+
+    function openEditor(keepExisting = false) {
+      sfx.ui();
+      state.mode = 'EDITOR';
+      if (!keepExisting || state.editorGrid.length === 0) initEditorGrid(3, 4, 4);
+
+      document.getElementById('test-play-banner').classList.add('hidden');
+      document.getElementById('stride-section').classList.add('hidden');
+      document.getElementById('play-footer').classList.add('hidden');
+      document.getElementById('moves-readout').classList.add('hidden');
+      document.getElementById('lockout-banner').classList.add('hidden');
+      document.getElementById('editor-controls').classList.remove('hidden');
+      document.getElementById('editor-footer').classList.remove('hidden');
+
+      document.getElementById('level-pill').textContent = '3D VOXEL DESIGNER';
+      document.getElementById('dims-pill').textContent = `${state.editorDims[2]}×${state.editorDims[1]}×${state.editorDims[0]}`;
+      updateEditorSizeButtons();
+      updateVerticalButtons();
+      build3DBoard();
+      resetCameraFraming();
+    }
+
+    function paintEditorCell(l, r, c) {
+      sfx.ui();
+      const brush = state.editorBrush;
+      const [L, R, C] = state.editorDims;
+      if (brush === 'S') {
+        state.editorStart = [l, r, c];
+        if ([TILE.WALL, TILE.VOID, TILE.EXIT].includes(state.editorGrid[l][r][c])) {
+          state.editorGrid[l][r][c] = TILE.FLOOR;
+        }
+      } else if (brush === TILE.EXIT) {
+        for (let ll = 0; ll < L; ll++) {
+          for (let rr = 0; rr < R; rr++) {
+            for (let cc = 0; cc < C; cc++) {
+              if (state.editorGrid[ll][rr][cc] === TILE.EXIT) state.editorGrid[ll][rr][cc] = TILE.FLOOR;
+            }
+          }
+        }
+        state.editorGrid[l][r][c] = TILE.EXIT;
+      } else {
+        state.editorGrid[l][r][c] = brush;
+      }
+      build3DBoard();
+    }
+
+    function verifyEditorLevel() {
+      sfx.ui();
+      const statusEl = document.getElementById('editor-verify-status');
+      const [sl, sr, sc] = state.editorStart;
+      let hasExit = false;
+      state.editorGrid.forEach(layer => layer.forEach(row => { if (row.includes(TILE.EXIT)) hasExit = true; }));
+      if (!hasExit) {
+        statusEl.textContent = 'Missing EXIT portal! Place an Exit on any layer first.';
+        statusEl.className = 'glass-panel rounded-xl px-3 py-1.5 text-center text-xs font-bold text-rose-400';
+        return null;
+      }
+      const sol = solveLevel3D(state.editorGrid, sl, sr, sc);
+      if (sol.solvable) {
+        statusEl.textContent = `✓ Solvable in 3D! Optimal Par: ${sol.par} moves`;
+        statusEl.className = 'glass-panel rounded-xl px-3 py-1.5 text-center text-xs font-bold text-emerald-400';
+        return sol;
+      } else {
+        statusEl.textContent = '✕ Unsolvable — check shafts, anchors, or stride reach.';
+        statusEl.className = 'glass-panel rounded-xl px-3 py-1.5 text-center text-xs font-bold text-rose-400';
+        return null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 11. 360° ORBIT CAMERA, ZOOM, RAYCAST HOVER & CAMERA-RELATIVE INPUTS
+     * ============================================================================
+     */
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    let isPointerDown = false;
+    let didDragOrbit = false;
+    let downX = 0, downY = 0;
+    let lastX = 0, lastY = 0;
+
+    function updatePointerNDC(e) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function setHoveredTarget(dirIdx) {
+      if (state.hoveredDir === dirIdx) return;
+      // Restore previous
+      if (state.hoveredDir !== null && state.targetGuideGroups[state.hoveredDir]) {
+        const prev = state.targetGuideGroups[state.hoveredDir];
+        prev.reticle.material.map = prev.origMap;
+        prev.reticle.material.needsUpdate = true;
+      }
+      state.hoveredDir = dirIdx;
+      if (dirIdx !== null && state.targetGuideGroups[dirIdx]) {
+        const cur = state.targetGuideGroups[dirIdx];
+        cur.reticle.material.map = Textures.reticleHover;
+        cur.reticle.material.needsUpdate = true;
+        ghostPreview.position.set(cur.endWorld.x, cur.endWorld.y + 0.65, cur.endWorld.z);
+        ghostPreview.visible = true;
+        container.classList.add('hover-target');
+      } else {
+        ghostPreview.visible = false;
+        container.classList.remove('hover-target');
+      }
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      didDragOrbit = false;
+      downX = lastX = e.clientX;
+      downY = lastY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (isPointerDown) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+          didDragOrbit = true;
+          container.classList.add('dragging');
+        }
+        if (didDragOrbit) {
+          camState.targetYaw -= dx * 0.0075;
+          camState.targetPitch = Math.max(-0.25, Math.min(1.42, camState.targetPitch + dy * 0.0065));
+        }
+        return;
+      }
+
+      // Hover raycast in Play Mode
+      if (state.mode === 'PLAY' && !state.isAnimating && !state.won && e.target === renderer.domElement) {
+        updatePointerNDC(e);
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(state.targetMeshes, false);
+        if (hits.length > 0) setHoveredTarget(hits[0].object.userData.dirIndex);
+        else setHoveredTarget(null);
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      const wasDragging = didDragOrbit;
+      isPointerDown = false;
+      didDragOrbit = false;
+      container.classList.remove('dragging');
+
+      if (wasDragging || e.target !== renderer.domElement) return;
+
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointer, camera);
+
+      if (state.mode === 'PLAY') {
+        const hits = raycaster.intersectObjects(state.targetMeshes, false);
+        if (hits.length > 0) {
+          executeMove(hits[0].object.userData.dirIndex);
+        }
+      } else if (state.mode === 'EDITOR') {
+        const hits = raycaster.intersectObjects(state.editorSlots, false);
+        if (hits.length > 0) {
+          const { l, r, c } = hits[0].object.userData;
+          paintEditorCell(l, r, c);
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camState.targetDist = Math.max(5.5, Math.min(20, camState.targetDist + e.deltaY * 0.008));
+    }, { passive: false });
+
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Camera-Relative Horizontal Direction Mapping (WASD / Arrow Keys match screen orientation!)
+    function getCameraRelativeCardinal(screenKey) {
+      // Camera looks from (sin(yaw), cos(yaw)) toward origin => forward vector on XZ is (-sin(yaw), -cos(yaw))
+      // Standard cardinal unit vectors on XZ:
+      // 0=N (0, -1), 1=E (1, 0), 2=S (0, 1), 3=W (-1, 0)
+      const fwdX = -Math.sin(camState.yaw);
+      const fwdZ = -Math.cos(camState.yaw);
+      const rightX = Math.cos(camState.yaw);
+      const rightZ = -Math.sin(camState.yaw);
+
+      let vx = 0, vz = 0;
+      if (screenKey === 'up') { vx = fwdX; vz = fwdZ; }
+      else if (screenKey === 'down') { vx = -fwdX; vz = -fwdZ; }
+      else if (screenKey === 'right') { vx = rightX; vz = rightZ; }
+      else if (screenKey === 'left') { vx = -rightX; vz = -rightZ; }
+
+      if (Math.abs(vx) > Math.abs(vz)) return vx > 0 ? 1 : 3;
+      return vz > 0 ? 2 : 0;
+    }
+
+    function cycleXRayMode() {
+      sfx.ui();
+      state.xrayModeIdx = (state.xrayModeIdx + 1) % XRAY_MODES.length;
+      const modeName = XRAY_MODES[state.xrayModeIdx];
+      const desc = modeName === 'SMART' ? 'Smart X-Ray (Upper layers translucent)'
+        : modeName === 'ALL' ? 'All Layers Solid'
+        : 'Focus Mode (Active layer highlighted)';
+      showToast(`View: ${desc}`, 1800);
+      build3DBoard();
+      updateHUD();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('win-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('levels-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('help-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('share-modal').classList.contains('hidden')) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'v') { e.preventDefault(); sfx.ui(); resetCameraFraming(); return; }
+      if (k === 'x') { e.preventDefault(); cycleXRayMode(); return; }
+
+      if (state.mode !== 'PLAY') return;
+      if (k === 'arrowup' || k === 'w') { e.preventDefault(); executeMove(getCameraRelativeCardinal('up')); }
+      else if (k === 'arrowright' || k === 'd') { e.preventDefault(); executeMove(getCameraRelativeCardinal('right')); }
+      else if (k === 'arrowdown' || k === 's') { e.preventDefault(); executeMove(getCameraRelativeCardinal('down')); }
+      else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); executeMove(getCameraRelativeCardinal('left')); }
+      else if (k === 'e' || k === ' ' || k === 'pageup') { e.preventDefault(); executeMove(4); }
+      else if (k === 'q' || k === 'shift' || k === 'pagedown') { e.preventDefault(); executeMove(5); }
+      else if (k === 'z') { e.preventDefault(); undoMove(); }
+      else if (k === 'r') { e.preventDefault(); restartLevel(); }
+      else if (k === 'h') { e.preventDefault(); triggerHint(); }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ==================== UI BUTTON BINDINGS ====================
+    document.getElementById('btn-move-up').addEventListener('click', () => executeMove(4));
+    document.getElementById('btn-move-down').addEventListener('click', () => executeMove(5));
+    document.getElementById('btn-xray').addEventListener('click', cycleXRayMode);
+    document.getElementById('btn-reset-cam').addEventListener('click', () => { sfx.ui(); resetCameraFraming(); });
+
+    document.getElementById('btn-undo').addEventListener('click', undoMove);
+    document.getElementById('btn-lockout-undo').addEventListener('click', undoMove);
+    document.getElementById('btn-restart').addEventListener('click', restartLevel);
+    document.getElementById('btn-lockout-restart').addEventListener('click', restartLevel);
+    document.getElementById('btn-hint').addEventListener('click', triggerHint);
+    document.getElementById('btn-levels').addEventListener('click', openLevelsModal);
+    document.getElementById('btn-close-levels').addEventListener('click', () => document.getElementById('levels-modal').classList.add('hidden'));
+
+    document.getElementById('btn-help').addEventListener('click', () => { sfx.ui(); document.getElementById('help-modal').classList.remove('hidden'); });
+    document.getElementById('btn-close-help').addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden'));
+    document.getElementById('btn-help-ok').addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden'));
+
+    document.getElementById('btn-mute').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', sfx.muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !sfx.muted);
+      if (!sfx.muted) sfx.ui();
+    });
+
+    document.getElementById('btn-win-replay').addEventListener('click', () => {
+      document.getElementById('win-modal').classList.add('hidden');
+      restartLevel();
+    });
+    document.getElementById('btn-win-next').addEventListener('click', () => {
+      document.getElementById('win-modal').classList.add('hidden');
+      if (state.isCustomTest) openEditor(true);
+      else if (state.levelIndex < LEVELS.length - 1) loadLevel(state.levelIndex + 1);
+      else openLevelsModal();
+    });
+
+    // Editor Bindings
+    document.getElementById('btn-editor-toggle').addEventListener('click', () => {
+      if (state.mode === 'EDITOR') loadLevel(state.levelIndex);
+      else openEditor(true);
+    });
+    document.getElementById('btn-back-to-editor').addEventListener('click', () => openEditor(true));
+    document.getElementById('btn-editor-exit').addEventListener('click', () => loadLevel(state.levelIndex));
+
+    document.querySelectorAll('.editor-size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.ui();
+        const [c, r, l] = btn.dataset.preset.split('x').map(Number);
+        initEditorGrid(l, r, c);
+        document.getElementById('dims-pill').textContent = `${c}×${r}×${l}`;
+        build3DBoard();
+        resetCameraFraming();
+      });
+    });
+
+    document.querySelectorAll('.palette-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.ui();
+        document.querySelectorAll('.palette-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.editorBrush = btn.dataset.tile;
+      });
+    });
+
+    document.getElementById('btn-editor-verify').addEventListener('click', verifyEditorLevel);
+    document.getElementById('btn-editor-test').addEventListener('click', () => {
+      const sol = verifyEditorLevel();
+      loadCustomLevelForTest(state.editorGrid, state.editorStart, sol ? sol.par : '?');
+    });
+
+    // Share / Import Modal
+    const shareModal = document.getElementById('share-modal');
+    const shareTextarea = document.getElementById('share-textarea');
+    document.getElementById('btn-editor-share').addEventListener('click', () => {
+      sfx.ui();
+      shareTextarea.value = JSON.stringify({
+        start: state.editorStart,
+        layers: state.editorGrid.map(layer => layer.map(row => row.join('')))
+      });
+      shareModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-share').addEventListener('click', () => shareModal.classList.add('hidden'));
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      shareTextarea.select();
+      try { document.execCommand('copy'); showToast('3D Level JSON copied!'); } catch (e) {}
+    });
+    document.getElementById('btn-import-code').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(shareTextarea.value.trim());
+        const L = parsed.layers.length;
+        const R = parsed.layers[0].length;
+        const C = parsed.layers[0][0].length;
+        if (L < 2 || L > 5 || R < 3 || R > 6 || C < 3 || C > 6) throw new Error('Dims');
+        state.editorDims = [L, R, C];
+        state.editorGrid = parsed.layers.map(layer => layer.map(row => row.split('')));
+        state.editorStart = parsed.start;
+        state.editorLayer = 0;
+        document.getElementById('dims-pill').textContent = `${C}×${R}×${L}`;
+        updateEditorSizeButtons();
+        build3DBoard();
+        resetCameraFraming();
+        shareModal.classList.add('hidden');
+        showToast('Custom 3D level imported!');
+      } catch (e) {
+        showToast('Invalid 3D level JSON.', 2200);
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 12. 60FPS ANIMATION LOOP
+     * ============================================================================
+     */
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      updateCameraTransform(dt);
+
+      // Player Crystal & Gyroscope Rings
+      playerCrystal.rotation.y = t * 1.5;
+      playerCrystal.position.y = 0.64 + Math.sin(t * 2.8) * 0.055;
+      playerGyro1.rotation.x = Math.PI * 0.35 + Math.sin(t * 1.4) * 0.3;
+      playerGyro1.rotation.y = t * 1.8;
+      playerGyro2.rotation.z = Math.PI * 0.4;
+      playerGyro2.rotation.x = -t * 2.2;
+
+      // Hover Ghost Crystal
+      if (ghostPreview.visible) {
+        ghostPreview.rotation.y = -t * 2.4;
+      }
+
+      // Sculpted Anchor Emblems gentle float & spin
+      state.animatedAnchors.forEach((a, i) => {
+        a.rotation.y = t * 0.9 + i;
+        a.position.y = 0.12 + Math.sin(t * 2.4 + i) * 0.03;
+      });
+
+      // Sculpted Turn Arrows subtle hover pulse
+      state.animatedTurns.forEach((tr, i) => {
+        tr.position.y = 0.12 + Math.sin(t * 3.0 + i) * 0.025;
+      });
+
+      // Exit Portal Vortex
+      if (state.exitVortex) {
+        state.exitVortex.outerRing.rotation.y = t * 1.3;
+        state.exitVortex.outerRing.rotation.x = Math.sin(t * 1.1) * 0.35;
+        state.exitVortex.innerRing.rotation.x = t * 2.1;
+        state.exitVortex.innerRing.rotation.z = t * 1.4;
+        const sc = 0.9 + Math.sin(t * 4.2) * 0.14;
+        state.exitVortex.core.scale.set(sc, sc, sc);
+      }
+
+      // Flowing Energy Orbs along Legal 3D Trajectories
+      state.flowOrbs.forEach(fo => {
+        const prog = (t * 0.85 + fo.phase) % 1;
+        const totalSegs = fo.pts.length - 1;
+        const scaled = prog * totalSegs;
+        const idx = Math.min(Math.floor(scaled), totalSegs - 1);
+        const frac = scaled - idx;
+        fo.mesh.position.lerpVectors(fo.pts[idx], fo.pts[idx + 1], frac);
+      });
+
+      // Target Reticle Pulse (enlarges hovered target)
+      Object.entries(state.targetGuideGroups).forEach(([dKey, tg]) => {
+        const isHovered = Number(dKey) === state.hoveredDir;
+        const base = isHovered ? 1.12 : 0.96;
+        const s = base + Math.sin(t * 4.5) * 0.05;
+        tg.reticle.scale.set(s, s, 1);
+      });
+
+      // Cosmic Backdrop Drift
+      starField.rotation.y = t * 0.015;
+      dustParticles.rotation.y = -t * 0.035;
+      haloRing1.rotation.z = t * 0.08;
+      haloRing2.rotation.z = -t * 0.05;
+
+      // Expanding 3D Shockwaves
+      for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+        const sw = state.shockwaves[i];
+        sw.age += dt;
+        const p = sw.age / 0.55;
+        if (p >= 1) {
+          effectsGroup.remove(sw.mesh);
+          state.shockwaves.splice(i, 1);
+        } else {
+          const sc = 1 + p * 3.8;
+          sw.mesh.scale.set(sc, sc, 1);
+          sw.mesh.material.opacity = 1 - p;
+        }
+      }
+
+      // Tumbling 3D Cracked Glass Shards
+      for (let i = state.debrisShards.length - 1; i >= 0; i--) {
+        const sh = state.debrisShards[i];
+        sh.age += dt;
+        sh.vy -= 9.5 * dt;
+        sh.mesh.position.x += sh.vx * dt;
+        sh.mesh.position.y += sh.vy * dt;
+        sh.mesh.position.z += sh.vz * dt;
+        sh.mesh.rotation.x += sh.rx * dt;
+        sh.mesh.rotation.y += sh.ry * dt;
+        sh.mesh.scale.multiplyScalar(0.985);
+        if (sh.age > 1.8) {
+          effectsGroup.remove(sh.mesh);
+          state.debrisShards.splice(i, 1);
+        }
+      }
+
+      // Victory Fountain Particles
+      for (let i = state.celebrationParticles.length - 1; i >= 0; i--) {
+        const cp = state.celebrationParticles[i];
+        cp.age += dt;
+        cp.vy -= 6.5 * dt;
+        cp.mesh.position.x += cp.vx * dt;
+        cp.mesh.position.y += cp.vy * dt;
+        cp.mesh.position.z += cp.vz * dt;
+        cp.mesh.rotation.x += dt * 5;
+        cp.mesh.rotation.y += dt * 4;
+        cp.mesh.material.opacity = Math.max(0, 1 - cp.age / 1.9);
+        if (cp.age > 1.9) {
+          effectsGroup.remove(cp.mesh);
+          state.celebrationParticles.splice(i, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = () => {
+      initTextures();
+      loadLevel(0);
+      animate();
+    };
+  </script>
+</body>
+</html>
