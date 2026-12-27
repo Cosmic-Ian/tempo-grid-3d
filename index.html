@@ -233,6 +233,10 @@
       pointer-events: none;
     }
 
+    #splash-screen.hidden {
+      display: none !important;
+    }
+
     .splash-art-wrap {
       position: absolute;
       inset: 0;
@@ -4806,21 +4810,31 @@
       }
     }
 
+    let splashHideTimer = null;
+
     function dismissSplashScreen() {
       if (!splashScreenEl || splashScreenEl.classList.contains('hidden')) return;
       sfx.ui();
       if (music.enabled && !music.running) music.start();
+      if (splashHideTimer) clearTimeout(splashHideTimer);
       splashScreenEl.classList.add('splash-hiding');
-      setTimeout(() => {
+      splashHideTimer = setTimeout(() => {
+        splashHideTimer = null;
         splashScreenEl.classList.add('hidden');
         splashScreenEl.classList.remove('splash-hiding');
+        splashScreenEl.style.display = 'none';
       }, 450);
     }
 
     function showSplashScreen() {
       if (!splashScreenEl) return;
       sfx.ui();
+      if (splashHideTimer) {
+        clearTimeout(splashHideTimer);
+        splashHideTimer = null;
+      }
       updateSplashUI();
+      splashScreenEl.style.display = '';
       splashScreenEl.classList.remove('hidden', 'splash-hiding');
     }
 
