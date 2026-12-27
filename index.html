@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TEMPO GRID 3D — Multi-Layer Spatial Movement Logic Puzzle</title>
+  <meta name="description" content="Navigate 50 BFS-verified 3D multi-layer spatial logic puzzles across 5 Acts with Sentinels, Quantum Warps, Surge Pads, adaptive Web Audio music, Pilot Login persistence, and a 3D Voxel Level Editor." />
+  <meta name="theme-color" content="#091122" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TEMPO GRID 3D — Multi-Layer Spatial Movement Logic Puzzle" />
+  <meta property="og:description" content="50 BFS-verified 3D voxel puzzles across 5 Acts, adaptive 5-Act synth music, Sentinels, Quantum Warps, Pilot Login, and a built-in 3D Level Editor." />
+  <meta property="og:url" content="https://cosmic-ian.github.io/tempo-grid-3d/" />
+  <meta property="og:image" content="https://cosmic-ian.github.io/tempo-grid-3d/cover.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TEMPO GRID 3D" />
+  <meta name="twitter:description" content="50 BFS-verified 3D spatial movement puzzles across 5 Acts built with Three.js and procedural Web Audio." />
+  <meta name="twitter:image" content="https://cosmic-ian.github.io/tempo-grid-3d/cover.svg" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -199,9 +212,450 @@
         gap: 6px;
       }
     }
+
+    /* Interactive Title / Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: #030712;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #splash-screen.splash-hiding {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .splash-art-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .splash-art-svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes splashFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes splashPulse {
+      0%, 100% { opacity: 0.72; }
+      50% { opacity: 1; }
+    }
+
+    .splash-float {
+      animation: splashFloat 4.2s ease-in-out infinite;
+    }
+
+    .splash-pulse {
+      animation: splashPulse 2.8s ease-in-out infinite;
+    }
+
+    .splash-cta-glow {
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.55), 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .splash-cta-glow:hover {
+      box-shadow: 0 0 38px rgba(250, 204, 21, 0.85), 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transform: translateY(-2px) scale(1.02);
+    }
   </style>
 </head>
 <body>
+  <!-- ==================== INTERACTIVE TITLE / SPLASH SCREEN ==================== -->
+  <div id="splash-screen">
+    <div class="splash-art-wrap">
+      <svg class="splash-art-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="sp-bgSpace" cx="50%" cy="38%" r="72%">
+            <stop offset="0%" stop-color="#172c52"/>
+            <stop offset="45%" stop-color="#0b152c"/>
+            <stop offset="100%" stop-color="#030712"/>
+          </radialGradient>
+          <radialGradient id="sp-glowCyan" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+            <stop offset="45%" stop-color="#0284c7" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sp-glowGold" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+            <stop offset="40%" stop-color="#f59e0b" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sp-glowViolet" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#e879f9" stop-opacity="0.65"/>
+            <stop offset="50%" stop-color="#9333ea" stop-opacity="0.2"/>
+            <stop offset="100%" stop-color="#9333ea" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sp-glowCrimson" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff2a55" stop-opacity="0.7"/>
+            <stop offset="50%" stop-color="#be123c" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#be123c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="sp-glowTeal" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.65"/>
+            <stop offset="50%" stop-color="#0d9488" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="sp-titleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="35%" stop-color="#bae6fd"/>
+            <stop offset="72%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="sp-badge3DGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="sp-goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef9c3"/>
+            <stop offset="45%" stop-color="#facc15"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+          <linearGradient id="sp-padTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#334869"/>
+            <stop offset="100%" stop-color="#1e2d45"/>
+          </linearGradient>
+          <linearGradient id="sp-padTopActive" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3b5b84"/>
+            <stop offset="100%" stop-color="#1e3a5f"/>
+          </linearGradient>
+          <linearGradient id="sp-padLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#162236"/>
+            <stop offset="100%" stop-color="#0b1220"/>
+          </linearGradient>
+          <linearGradient id="sp-padRight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#22334d"/>
+            <stop offset="100%" stop-color="#101a2d"/>
+          </linearGradient>
+          <linearGradient id="sp-wallTop" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#293548"/>
+            <stop offset="100%" stop-color="#141c2b"/>
+          </linearGradient>
+          <linearGradient id="sp-exitBeam" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#fde047" stop-opacity="0.55"/>
+            <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.16"/>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="sp-crystalLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="50%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+          <linearGradient id="sp-crystalRight" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="sp-sentinelLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4c0519"/>
+            <stop offset="100%" stop-color="#150712"/>
+          </linearGradient>
+          <linearGradient id="sp-sentinelRight" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#9f1239"/>
+            <stop offset="100%" stop-color="#2a0818"/>
+          </linearGradient>
+          <filter id="sp-bloomStrong" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="sp-bloomSoft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="sp-titleShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0284c7" flood-opacity="0.55"/>
+          </filter>
+          <g id="sp-isoPad">
+            <polygon points="0,-36 72,0 0,36 -72,0" fill="url(#sp-padTop)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+            <polygon points="-72,0 0,36 0,58 -72,22" fill="url(#sp-padLeft)" stroke="#1e3a5f" stroke-width="1"/>
+            <polygon points="72,0 0,36 0,58 72,22" fill="url(#sp-padRight)" stroke="#254870" stroke-width="1"/>
+            <polygon points="0,-24 48,0 0,24 -48,0" fill="none" stroke="#67e8f9" stroke-opacity="0.22" stroke-width="1.2"/>
+          </g>
+          <g id="sp-isoPadActive">
+            <polygon points="0,-36 72,0 0,36 -72,0" fill="url(#sp-padTopActive)" stroke="#67e8f9" stroke-opacity="0.8" stroke-width="1.8"/>
+            <polygon points="-72,0 0,36 0,58 -72,22" fill="#132542" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+            <polygon points="72,0 0,36 0,58 72,22" fill="#1f3b63" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+            <polygon points="0,-24 48,0 0,24 -48,0" fill="none" stroke="#67e8f9" stroke-opacity="0.5" stroke-width="1.4"/>
+          </g>
+          <g id="sp-isoWall">
+            <polygon points="0,-102 64,-70 0,-38 -64,-70" fill="url(#sp-wallTop)" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.4"/>
+            <polygon points="-64,-70 0,-38 0,48 -64,16" fill="#0f172a" stroke="#475569" stroke-opacity="0.45" stroke-width="1.2"/>
+            <polygon points="64,-70 0,-38 0,48 64,16" fill="#1e293b" stroke="#64748b" stroke-opacity="0.55" stroke-width="1.2"/>
+          </g>
+        </defs>
+
+        <rect width="1920" height="1080" fill="url(#sp-bgSpace)"/>
+        <ellipse cx="960" cy="540" rx="760" ry="420" fill="url(#sp-glowCyan)" opacity="0.55"/>
+        <ellipse cx="1290" cy="295" rx="340" ry="260" fill="url(#sp-glowGold)" opacity="0.38"/>
+        <ellipse cx="520" cy="590" rx="320" ry="240" fill="url(#sp-glowViolet)" opacity="0.35"/>
+        <ellipse cx="1430" cy="640" rx="310" ry="230" fill="url(#sp-glowCrimson)" opacity="0.32"/>
+        <ellipse cx="700" cy="360" rx="260" ry="200" fill="url(#sp-glowTeal)" opacity="0.28"/>
+
+        <g opacity="0.22" stroke="#38bdf8" fill="none">
+          <ellipse cx="960" cy="860" rx="780" ry="185" stroke-width="2" stroke-dasharray="14 10"/>
+          <ellipse cx="960" cy="880" rx="960" ry="230" stroke="#34d399" stroke-width="1.5" opacity="0.65"/>
+          <ellipse cx="960" cy="840" rx="540" ry="125" stroke-width="1.2" opacity="0.8"/>
+        </g>
+
+        <g fill="#e0f2fe">
+          <circle cx="140" cy="110" r="1.8" opacity="0.7"/><circle cx="260" cy="210" r="1.2" opacity="0.5"/>
+          <circle cx="380" cy="95" r="2.2" opacity="0.85"/><circle cx="490" cy="180" r="1.4" opacity="0.6"/>
+          <circle cx="1520" cy="120" r="2.1" opacity="0.8"/><circle cx="1680" cy="195" r="1.5" opacity="0.6"/>
+          <circle cx="1790" cy="90" r="1.9" opacity="0.75"/><circle cx="1820" cy="340" r="1.3" opacity="0.5"/>
+          <circle cx="110" cy="380" r="1.6" opacity="0.55"/><circle cx="210" cy="540" r="2.0" opacity="0.65"/>
+          <circle cx="1690" cy="490" r="1.8" opacity="0.65"/><circle cx="1760" cy="720" r="2.1" opacity="0.6"/>
+          <circle cx="450" cy="450" r="3" fill="#67e8f9" opacity="0.7" filter="url(#sp-bloomSoft)"/>
+          <circle cx="1480" cy="410" r="3.2" fill="#fde047" opacity="0.75" filter="url(#sp-bloomSoft)"/>
+          <circle cx="620" cy="770" r="2.6" fill="#34d399" opacity="0.7" filter="url(#sp-bloomSoft)"/>
+          <circle cx="1320" cy="790" r="2.8" fill="#e879f9" opacity="0.7" filter="url(#sp-bloomSoft)"/>
+        </g>
+
+        <!-- Multi-Layer 3D Tower Diorama (shifted slightly up so bottom splash buttons sit cleanly below) -->
+        <g transform="translate(0, -34)">
+          <g>
+            <polygon points="960,670 1320,850 960,1030 600,850" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1.5"/>
+            <use href="#sp-isoPad" x="960" y="750"/><use href="#sp-isoPad" x="1044" y="792"/><use href="#sp-isoPad" x="876" y="792"/>
+            <g transform="translate(708, 834)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#2c1444" stroke="#e879f9" stroke-width="2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#170a26"/><polygon points="72,0 0,36 0,58 72,22" fill="#220f38"/>
+              <ellipse cx="0" cy="-10" rx="44" ry="20" fill="none" stroke="#f0abfc" stroke-width="3.5" filter="url(#sp-bloomSoft)"/>
+              <ellipse cx="0" cy="-22" rx="26" ry="12" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+              <circle cx="0" cy="-22" r="7" fill="#fef08a" filter="url(#sp-bloomSoft)"/>
+            </g>
+            <use href="#sp-isoPad" x="792" y="876"/><use href="#sp-isoPad" x="960" y="834"/><use href="#sp-isoPad" x="1128" y="834"/><use href="#sp-isoPad" x="1044" y="876"/>
+            <g transform="translate(876, 918)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#2a193d" stroke="#c084fc" stroke-width="2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#180d26"/><polygon points="72,0 0,36 0,58 72,22" fill="#221235"/>
+              <path d="M-32,-4 L-8,6 L14,-10 L36,4 M-8,6 L4,22 M14,-10 L2,-24" stroke="#d8b4fe" stroke-width="2.2" fill="none" filter="url(#sp-bloomSoft)"/>
+              <polygon points="-24,68 -10,62 -14,78" fill="#9333ea" opacity="0.85"/>
+              <polygon points="18,74 32,68 28,84" fill="#c084fc" opacity="0.8"/>
+            </g>
+            <g transform="translate(1212, 876)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#243046" stroke="#facc15" stroke-width="2.2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#131c2e"/><polygon points="72,0 0,36 0,58 72,22" fill="#1c2940"/>
+              <ellipse cx="0" cy="0" rx="44" ry="20" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.85" filter="url(#sp-bloomSoft)"/>
+              <g stroke="url(#sp-goldMetal)" stroke-width="4.5" fill="none" stroke-linecap="round" filter="url(#sp-bloomSoft)">
+                <circle cx="0" cy="-34" r="7"/><line x1="0" y1="-27" x2="0" y2="2"/>
+                <line x1="-14" y1="-18" x2="14" y2="-18"/><path d="M-20,-6 Q0,14 20,-6"/>
+              </g>
+            </g>
+          </g>
+
+          <g stroke="#34d399" stroke-linecap="round" filter="url(#sp-bloomSoft)">
+            <line x1="760" y1="868" x2="760" y2="466" stroke-width="2.5" opacity="0.5"/>
+            <line x1="824" y1="868" x2="824" y2="466" stroke-width="2.5" opacity="0.5"/>
+            <line x1="1096" y1="826" x2="1096" y2="424" stroke-width="2.8" opacity="0.65"/>
+            <line x1="1160" y1="826" x2="1160" y2="424" stroke-width="2.8" opacity="0.65"/>
+            <line x1="930" y1="742" x2="930" y2="340" stroke-width="2.2" opacity="0.4"/>
+            <line x1="990" y1="742" x2="990" y2="340" stroke-width="2.2" opacity="0.4"/>
+          </g>
+
+          <g>
+            <polygon points="960,460 1320,640 960,820 600,640" fill="none" stroke="#67e8f9" stroke-opacity="0.32" stroke-width="1.8"/>
+            <use href="#sp-isoWall" x="960" y="540"/>
+            <use href="#sp-isoPadActive" x="792" y="666"/><use href="#sp-isoPadActive" x="876" y="624"/>
+            <use href="#sp-isoPadActive" x="960" y="666"/><use href="#sp-isoPadActive" x="1044" y="624"/><use href="#sp-isoPadActive" x="1128" y="624"/>
+            <g transform="translate(876, 708)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#352815" stroke="#facc15" stroke-width="2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#1c140a"/><polygon points="72,0 0,36 0,58 72,22" fill="#291d0e"/>
+              <path d="M-24,4 A26,13 0 1,1 20,-10" fill="none" stroke="#fde047" stroke-width="5.5" stroke-linecap="round" filter="url(#sp-bloomSoft)"/>
+              <polygon points="28,-13 10,-16 17,-2" fill="#fef08a" filter="url(#sp-bloomSoft)"/>
+            </g>
+            <g transform="translate(1212, 666)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#122b4d" stroke="#38bdf8" stroke-width="2.2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#09172b"/><polygon points="72,0 0,36 0,58 72,22" fill="#0e223d"/>
+              <ellipse cx="0" cy="-8" rx="38" ry="17" fill="none" stroke="#38bdf8" stroke-width="3" filter="url(#sp-bloomSoft)"/>
+              <ellipse cx="0" cy="-22" rx="26" ry="12" fill="none" stroke="#fef08a" stroke-width="2.8" filter="url(#sp-bloomSoft)"/>
+              <polygon points="0,-46 12,-24 -12,-24" fill="#7dd3fc" filter="url(#sp-bloomSoft)"/>
+            </g>
+            <g filter="url(#sp-bloomSoft)">
+              <path d="M960,656 L876,698 L792,656" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="14 8" opacity="0.9"/>
+              <circle cx="918" cy="677" r="6" fill="#ffffff"/><circle cx="834" cy="677" r="6" fill="#ffffff"/>
+              <g transform="translate(792, 666)">
+                <polygon points="0,-30 60,0 0,30 -60,0" fill="#38bdf8" fill-opacity="0.2" stroke="#67e8f9" stroke-width="3"/>
+                <ellipse cx="0" cy="0" rx="16" ry="8" fill="none" stroke="#e0f2fe" stroke-width="2.5"/>
+              </g>
+              <g transform="translate(792, 608)">
+                <rect x="-34" y="-17" width="68" height="32" rx="10" fill="#060e1f" fill-opacity="0.88" stroke="#67e8f9" stroke-width="2"/>
+                <text x="0" y="5" text-anchor="middle" fill="#67e8f9" font-family="Orbitron, Segoe UI, sans-serif" font-size="18" font-weight="900">+2</text>
+              </g>
+              <line x1="960" y1="656" x2="1128" y2="614" stroke="#38bdf8" stroke-width="4.5" stroke-dasharray="12 8" opacity="0.85"/>
+              <circle cx="1044" cy="635" r="6" fill="#ffffff"/>
+            </g>
+            <!-- Hero Crystal (floating animation) -->
+            <g transform="translate(960, 660)" class="splash-float">
+              <ellipse cx="0" cy="4" rx="78" ry="38" fill="url(#sp-glowCyan)"/>
+              <ellipse cx="0" cy="4" rx="34" ry="15" fill="#b45309" stroke="#fde047" stroke-width="2"/>
+              <rect x="-20" y="-26" width="40" height="28" rx="6" fill="#0ea5e9" opacity="0.85"/>
+              <ellipse cx="0" cy="-26" rx="22" ry="9" fill="#fde047"/>
+              <ellipse cx="0" cy="-64" rx="46" ry="16" fill="none" stroke="url(#sp-goldMetal)" stroke-width="4" transform="rotate(-24 0 -64)" filter="url(#sp-bloomSoft)"/>
+              <ellipse cx="0" cy="-64" rx="38" ry="14" fill="none" stroke="#67e8f9" stroke-width="3" transform="rotate(28 0 -64)" filter="url(#sp-bloomSoft)"/>
+              <g filter="url(#sp-bloomStrong)">
+                <polygon points="0,-116 -26,-66 0,-46" fill="url(#sp-crystalLeft)"/>
+                <polygon points="0,-116 26,-66 0,-46" fill="url(#sp-crystalRight)"/>
+                <polygon points="0,-24 -26,-66 0,-46" fill="#0369a1"/>
+                <polygon points="0,-24 26,-66 0,-46" fill="#38bdf8"/>
+                <line x1="0" y1="-116" x2="0" y2="-24" stroke="#ffffff" stroke-width="1.6" opacity="0.85"/>
+              </g>
+            </g>
+            <!-- Crimson Sentinel #1 -->
+            <g transform="translate(1310, 610)">
+              <line x1="-120" y1="60" x2="90" y2="-45" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
+              <ellipse cx="0" cy="8" rx="66" ry="32" fill="url(#sp-glowCrimson)"/>
+              <g transform="translate(-85, 42)" class="splash-pulse">
+                <ellipse cx="0" cy="0" rx="36" ry="16" fill="#f43f5e" fill-opacity="0.16" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="8 5" filter="url(#sp-bloomSoft)"/>
+              </g>
+              <ellipse cx="0" cy="-12" rx="36" ry="15" fill="none" stroke="#f43f5e" stroke-width="3.5" filter="url(#sp-bloomSoft)"/>
+              <polygon points="0,-84 -28,-42 0,-26" fill="url(#sp-sentinelLeft)" stroke="#f43f5e" stroke-width="1.4"/>
+              <polygon points="0,-84 28,-42 0,-26" fill="url(#sp-sentinelRight)" stroke="#fda4af" stroke-width="1.4"/>
+              <polygon points="0,-4 -28,-42 0,-26" fill="#2a0818"/><polygon points="0,-4 28,-42 0,-26" fill="#881337"/>
+              <circle cx="0" cy="-42" r="10" fill="#ff2a55" filter="url(#sp-bloomStrong)"/><circle cx="0" cy="-42" r="4.5" fill="#ffffff"/>
+              <polygon points="0,-70 42,-42 0,-16 -42,-42" fill="none" stroke="#fda4af" stroke-width="2.5" filter="url(#sp-bloomSoft)"/>
+            </g>
+          </g>
+
+          <g>
+            <polygon points="960,295 1270,450 960,605 650,450" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1.4"/>
+            <g transform="translate(708, 466)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#0d2f35" stroke="#2dd4bf" stroke-width="2.2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#071b1f"/><polygon points="72,0 0,36 0,58 72,22" fill="#0b262b"/>
+              <ellipse cx="0" cy="-10" rx="44" ry="20" fill="none" stroke="#5eead4" stroke-width="3.5" filter="url(#sp-bloomSoft)"/>
+              <ellipse cx="0" cy="-22" rx="26" ry="12" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+              <circle cx="0" cy="-22" r="7" fill="#ccfbf1" filter="url(#sp-bloomSoft)"/>
+            </g>
+            <use href="#sp-isoPad" x="792" y="456"/>
+            <g transform="translate(876, 414)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#361a10" stroke="#fb923c" stroke-width="2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#1c0d08"/><polygon points="72,0 0,36 0,58 72,22" fill="#2b140b"/>
+              <path d="M24,4 A26,13 0 1,0 -20,-10" fill="none" stroke="#fb923c" stroke-width="5.5" stroke-linecap="round" filter="url(#sp-bloomSoft)"/>
+              <polygon points="-28,-13 -10,-16 -17,-2" fill="#ffedd5" filter="url(#sp-bloomSoft)"/>
+            </g>
+            <use href="#sp-isoPad" x="1128" y="414"/>
+            <g transform="translate(1128, 414)" filter="url(#sp-bloomSoft)" class="splash-pulse">
+              <ellipse cx="0" cy="0" rx="46" ry="22" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="3.2"/>
+              <ellipse cx="0" cy="0" rx="22" ry="10" fill="none" stroke="#a7f3d0" stroke-width="2.2"/>
+              <g transform="translate(0, -54)">
+                <rect x="-42" y="-17" width="84" height="32" rx="10" fill="#041914" fill-opacity="0.9" stroke="#34d399" stroke-width="2"/>
+                <text x="0" y="5" text-anchor="middle" fill="#6ee7b7" font-family="Orbitron, Segoe UI, sans-serif" font-size="17" font-weight="900">+3 ▲</text>
+              </g>
+            </g>
+            <g transform="translate(1212, 456)">
+              <polygon points="0,-36 72,0 0,36 -72,0" fill="#2c1444" stroke="#e879f9" stroke-width="2"/>
+              <polygon points="-72,0 0,36 0,58 -72,22" fill="#170a26"/><polygon points="72,0 0,36 0,58 72,22" fill="#220f38"/>
+              <ellipse cx="0" cy="-10" rx="44" ry="20" fill="none" stroke="#f0abfc" stroke-width="3.5" filter="url(#sp-bloomSoft)"/>
+              <circle cx="0" cy="-20" r="6.5" fill="#fef08a" filter="url(#sp-bloomSoft)"/>
+            </g>
+            <g transform="translate(615, 515) scale(0.84)">
+              <ellipse cx="0" cy="8" rx="64" ry="30" fill="url(#sp-glowCrimson)"/>
+              <ellipse cx="0" cy="-12" rx="34" ry="14" fill="none" stroke="#f43f5e" stroke-width="3.5" filter="url(#sp-bloomSoft)"/>
+              <polygon points="0,-82 -26,-42 0,-26" fill="url(#sp-sentinelLeft)" stroke="#f43f5e" stroke-width="1.4"/>
+              <polygon points="0,-82 26,-42 0,-26" fill="url(#sp-sentinelRight)" stroke="#fda4af" stroke-width="1.4"/>
+              <polygon points="0,-4 -26,-42 0,-26" fill="#2a0818"/><polygon points="0,-4 26,-42 0,-26" fill="#881337"/>
+              <circle cx="0" cy="-42" r="9.5" fill="#ff2a55" filter="url(#sp-bloomStrong)"/><circle cx="0" cy="-42" r="4" fill="#ffffff"/>
+              <polygon points="0,-68 40,-42 0,-16 -40,-42" fill="none" stroke="#fda4af" stroke-width="2.4" filter="url(#sp-bloomSoft)"/>
+            </g>
+          </g>
+
+          <g>
+            <use href="#sp-isoPad" x="1044" y="372"/><use href="#sp-isoPad" x="1128" y="330"/>
+            <g transform="translate(1250, 326)">
+              <polygon points="-46,-10 46,-10 26,-260 -26,-260" fill="url(#sp-exitBeam)"/>
+              <ellipse cx="0" cy="-40" rx="110" ry="60" fill="url(#sp-glowGold)"/>
+              <polygon points="0,-36 74,0 0,36 -74,0" fill="url(#sp-goldMetal)" stroke="#fef9c3" stroke-width="2.4"/>
+              <polygon points="-74,0 0,36 0,58 -74,22" fill="#92400e"/><polygon points="74,0 0,36 0,58 74,22" fill="#b45309"/>
+              <ellipse cx="0" cy="-58" rx="48" ry="22" fill="none" stroke="#fef08a" stroke-width="5" transform="rotate(-18 0 -58)" filter="url(#sp-bloomStrong)"/>
+              <ellipse cx="0" cy="-58" rx="34" ry="44" fill="none" stroke="#facc15" stroke-width="3.5" transform="rotate(24 0 -58)" filter="url(#sp-bloomSoft)"/>
+              <polygon points="0,-78 16,-58 0,-38 -16,-58" fill="#ffffff" filter="url(#sp-bloomStrong)"/>
+              <g transform="translate(0, -122)">
+                <rect x="-42" y="-17" width="84" height="30" rx="10" fill="#1c1205" fill-opacity="0.88" stroke="#fde047" stroke-width="2"/>
+                <text x="0" y="4" text-anchor="middle" fill="#fde047" font-family="Orbitron, Segoe UI, sans-serif" font-size="16" font-weight="900" letter-spacing="2">EXIT</text>
+              </g>
+            </g>
+          </g>
+
+          <g fill="none" filter="url(#sp-bloomSoft)">
+            <path d="M708,814 Q950,510 1212,438" stroke="#e879f9" stroke-width="3.5" stroke-dasharray="14 10" opacity="0.78"/>
+            <path d="M708,446 Q920,255 1128,318" stroke="#2dd4bf" stroke-width="3" stroke-dasharray="12 9" opacity="0.65"/>
+          </g>
+        </g>
+
+        <!-- Hero Title Typography: TEMPO [CUBE] GRID 3D -->
+        <g transform="translate(960, 146)" filter="url(#sp-titleShadow)">
+          <line x1="-740" y1="-6" x2="-555" y2="-6" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65"/>
+          <line x1="400" y1="-6" x2="585" y2="-6" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65"/>
+          <circle cx="-555" cy="-6" r="4" fill="#67e8f9"/><circle cx="400" cy="-6" r="4" fill="#67e8f9"/>
+          <g transform="translate(-44, 22)">
+            <text x="-126" y="0" text-anchor="end" fill="url(#sp-titleGrad)" font-family="Orbitron, Impact, Segoe UI, sans-serif" font-size="90" font-weight="900" letter-spacing="8">TEMPO</text>
+            <g transform="translate(-68, -31)" filter="url(#sp-bloomSoft)">
+              <polygon points="0,-34 30,-17 30,17 0,34 -30,17 -30,-17" fill="#0c1c36" stroke="#67e8f9" stroke-width="4"/>
+              <line x1="0" y1="0" x2="0" y2="34" stroke="#38bdf8" stroke-width="3"/>
+              <line x1="0" y1="0" x2="30" y2="-17" stroke="#38bdf8" stroke-width="3"/>
+              <line x1="0" y1="0" x2="-30" y2="-17" stroke="#38bdf8" stroke-width="3"/>
+              <circle cx="0" cy="0" r="6" fill="#fef08a"/>
+            </g>
+            <text x="-14" y="0" text-anchor="start" fill="url(#sp-titleGrad)" font-family="Orbitron, Impact, Segoe UI, sans-serif" font-size="90" font-weight="900" letter-spacing="8">GRID</text>
+            <g transform="translate(300, -54)">
+              <rect x="0" y="0" width="112" height="58" rx="14" fill="url(#sp-badge3DGrad)" stroke="#a7f3d0" stroke-width="2.5"/>
+              <text x="56" y="40" text-anchor="middle" fill="#041512" font-family="Orbitron, Segoe UI, sans-serif" font-size="34" font-weight="900" letter-spacing="3">3D</text>
+            </g>
+          </g>
+          <g transform="translate(0, 68)">
+            <rect x="-310" y="-20" width="620" height="38" rx="19" fill="#081226" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+            <text x="0" y="5" text-anchor="middle" fill="#bae6fd" font-family="Orbitron, Segoe UI, sans-serif" font-size="18" font-weight="700" letter-spacing="5.5">50-LEVEL MULTI-LAYER SPATIAL LOGIC PUZZLE</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Bottom Vignette & Interactive Title Menu -->
+    <div class="relative z-10 w-full bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent pt-14 pb-7 px-4 flex flex-col items-center gap-3">
+      <div id="splash-pilot-status" class="hidden text-xs font-display font-bold tracking-wider text-emerald-300 bg-emerald-950/70 border border-emerald-500/45 px-3.5 py-1 rounded-full">
+        PILOT READY
+      </div>
+
+      <button id="btn-splash-play" class="btn-gold splash-cta-glow rounded-2xl px-10 py-3.5 font-display text-sm sm:text-base font-black tracking-widest transition-all flex items-center gap-2.5">
+        <span>▶</span>
+        <span id="splash-play-label">PLAY CAMPAIGN</span>
+      </button>
+
+      <div class="flex flex-wrap items-center justify-center gap-2 mt-0.5">
+        <button id="btn-splash-login" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-cyan-200 hover:text-white flex items-center gap-1.5">
+          <span id="splash-login-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="splash-login-label">PILOT LOGIN</span>
+        </button>
+        <button id="btn-splash-levels" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-slate-200 hover:text-cyan-300">
+          50 LEVELS
+        </button>
+        <button id="btn-splash-help" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-slate-200 hover:text-cyan-300">
+          HOW TO PLAY
+        </button>
+        <button id="btn-splash-music" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-cyan-300 hover:text-white">
+          ♪ MUSIC: ON
+        </button>
+      </div>
+
+      <div class="text-[10px] sm:text-[11px] font-semibold tracking-widest text-slate-400 uppercase text-center">
+        6-Direction 3D Stride • 6×6×6 Hyper-Cubes • Crimson Sentinels • Dual Quantum Warps • Adaptive Synth
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== FULLSCREEN 3D WEBGL CANVAS ==================== -->
   <div id="webgl-container"></div>
 
@@ -256,23 +710,26 @@
       <!-- Top Header -->
       <header class="flex items-start justify-between gap-2 hud-interactive">
         <div>
-          <div class="flex items-center gap-1 font-display text-lg sm:text-xl font-black tracking-[0.14em] text-cyan-200 drop-shadow-[0_0_12px_rgba(56,189,248,0.6)]">
-            <span>TEMP</span>
-            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-cyan-300 -mx-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button id="btn-logo-home" title="Return to Title Screen" class="flex items-center gap-1 font-display text-lg sm:text-xl font-black tracking-[0.12em] text-cyan-200 drop-shadow-[0_0_12px_rgba(56,189,248,0.6)] hover:text-white transition-colors">
+            <span>TEMPO</span>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300 mx-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#38bdf8" stroke-width="1.8" />
               <line x1="12" y1="22" x2="12" y2="12" stroke="#67e8f9" stroke-width="1.5" />
               <line x1="21" y1="7" x2="12" y2="12" stroke="#67e8f9" stroke-width="1.5" />
               <line x1="3" y1="7" x2="12" y2="12" stroke="#67e8f9" stroke-width="1.5" />
             </svg>
-            <span class="ml-1">GRID</span>
+            <span>GRID</span>
             <span class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] tracking-widest">3D</span>
-          </div>
-          <div class="flex items-center gap-1.5 mt-1">
+          </button>
+          <div class="flex items-center gap-1.5 mt-1 flex-wrap">
             <div id="level-pill" class="inline-block px-2.5 py-0.5 rounded-lg bg-slate-900/85 border border-cyan-500/35 text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-200 uppercase">
               LEVEL 1: FIRST ASCENT
             </div>
             <div id="dims-pill" class="inline-block px-2 py-0.5 rounded-lg bg-slate-900/75 border border-emerald-500/30 text-[10px] font-display font-bold text-emerald-300">
               4×4×2
+            </div>
+            <div id="enemy-pill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-rose-950/85 border border-rose-500/50 text-[10px] font-display font-bold text-rose-300">
+              <span>◈</span><span id="enemy-count-text">1</span>
             </div>
           </div>
         </div>
@@ -280,12 +737,25 @@
         <!-- Right Controls & Moves Counter -->
         <div class="flex flex-col items-end">
           <div class="flex items-center gap-1.5">
+            <button id="btn-account" title="Pilot Login & Saved Progress" class="hud-btn rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-display font-bold text-cyan-200 hover:text-white">
+              <span id="account-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="account-label" class="max-w-[78px] truncate">LOGIN</span>
+            </button>
             <button id="btn-help" title="How to Play 3D" class="hud-btn rounded-xl p-2 text-slate-200 hover:text-cyan-300">
               <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </button>
-            <button id="btn-mute" title="Toggle Sound" class="hud-btn rounded-xl p-2 text-slate-200 hover:text-cyan-300">
+            <button id="btn-music" title="Toggle Background Music (M)" class="hud-btn rounded-xl p-2 text-cyan-300 hover:text-white">
+              <svg id="icon-music-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+              </svg>
+              <svg id="icon-music-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18" />
+              </svg>
+            </button>
+            <button id="btn-mute" title="Toggle Sound Effects" class="hud-btn rounded-xl p-2 text-slate-200 hover:text-cyan-300">
               <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
               </svg>
@@ -328,21 +798,28 @@
       <div id="editor-controls" class="hidden hud-interactive glass-panel rounded-2xl p-2.5 space-y-2">
         <div class="flex items-center justify-between flex-wrap gap-1.5">
           <span class="font-display text-[11px] font-bold text-cyan-300 tracking-wider">3D VOXEL EDITOR</span>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1 flex-wrap">
             <button data-preset="4x4x3" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">4×4×3</button>
             <button data-preset="5x5x3" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">5×5×3</button>
             <button data-preset="5x5x4" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">5×5×4</button>
+            <button data-preset="5x5x5" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">5×5×5</button>
+            <button data-preset="6x6x5" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-slate-300">6×6×5</button>
+            <button data-preset="6x6x6" class="editor-size-btn hud-btn px-2 py-0.5 rounded-lg text-[10px] font-bold text-amber-300">6×6×6</button>
           </div>
         </div>
-        <div class="grid grid-cols-8 gap-1">
+        <div class="grid grid-cols-6 gap-1">
           <button data-tile="S" class="palette-btn active hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-cyan-300"><span>◆</span><span>Start</span></button>
           <button data-tile="E" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-amber-300"><span>◎</span><span>Exit</span></button>
           <button data-tile="." class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-slate-200"><span>▢</span><span>Pad</span></button>
           <button data-tile="#" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-slate-400"><span>■</span><span>Wall</span></button>
           <button data-tile="P" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-slate-500"><span>◌</span><span>Void</span></button>
           <button data-tile="A" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-amber-400"><span>⚓</span><span>Anchor</span></button>
+          <button data-tile="B" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-sky-300"><span>⚡</span><span>Surge+2</span></button>
           <button data-tile="C" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-purple-300"><span>❖</span><span>Crack</span></button>
-          <button data-tile="T" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-yellow-300"><span>↱</span><span>Turn</span></button>
+          <button data-tile="T" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-yellow-300"><span>↱</span><span>CW</span></button>
+          <button data-tile="L" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-orange-300"><span>↰</span><span>CCW</span></button>
+          <button data-tile="W" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-fuchsia-300"><span>⇄</span><span>Warp 1</span></button>
+          <button data-tile="X" class="palette-btn hud-btn rounded-lg py-1 flex flex-col items-center text-[9px] font-bold text-teal-300"><span>⇄</span><span>Warp 2</span></button>
         </div>
       </div>
     </div>
@@ -355,8 +832,8 @@
 
       <div id="lockout-banner" class="hidden hud-interactive w-full max-w-sm bg-rose-950/92 border border-rose-500/75 rounded-2xl px-4 py-3 flex items-center justify-between shadow-2xl backdrop-blur-md">
         <div>
-          <div class="font-display text-xs font-extrabold text-rose-300 tracking-wider">LOCKED OUT</div>
-          <div class="text-[11px] text-rose-200/85">No legal 3D moves for Stride <span id="lockout-stride">1</span></div>
+          <div id="lockout-title" class="font-display text-xs font-extrabold text-rose-300 tracking-wider">LOCKED OUT</div>
+          <div id="lockout-desc" class="text-[11px] text-rose-200/85">No legal 3D moves for Stride <span id="lockout-stride">1</span></div>
         </div>
         <div class="flex gap-2">
           <button id="btn-lockout-undo" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white">Undo</button>
@@ -450,7 +927,7 @@
       <div class="flex items-center justify-between mb-3">
         <div>
           <h2 class="font-display text-lg font-black text-white tracking-wider">3D CAMPAIGN</h2>
-          <p class="text-xs text-slate-400">10 BFS-verified multi-layer 3D puzzles</p>
+          <p id="campaign-subtitle" class="text-xs text-slate-400">50 BFS-verified multi-layer 3D puzzles</p>
         </div>
         <button id="btn-close-levels" class="hud-btn rounded-xl p-2 text-slate-300 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -460,10 +937,12 @@
       </div>
       <div id="levels-grid" class="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1"></div>
       <div class="mt-3 pt-3 border-t border-slate-700/60 grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
-        <div><span class="text-emerald-300 font-bold">▲▼ Shafts:</span> Move Up/Down layers</div>
         <div><span class="text-amber-400 font-bold">⚓ Anchor:</span> Resets Stride to 1</div>
+        <div><span class="text-sky-300 font-bold">⚡ Surge Pad:</span> Stride jumps +2</div>
         <div><span class="text-purple-300 font-bold">❖ Cracked:</span> Shatters when left</div>
-        <div><span class="text-yellow-300 font-bold">↱ Bumper:</span> 90° CW mid-stride</div>
+        <div><span class="text-rose-400 font-bold">◈ Sentinel:</span> Patrols each turn</div>
+        <div><span class="text-orange-300 font-bold">↱/↰ Bumpers:</span> 90° CW / CCW turn</div>
+        <div><span class="text-fuchsia-300 font-bold">⇄ Warps (W/X):</span> Dual teleport pairs</div>
       </div>
     </div>
   </div>
@@ -484,13 +963,93 @@
         <p><strong class="text-white">Accelerating Tempo:</strong> Your Stride starts at <strong>1</strong> and grows by <strong>+1</strong> after every move (1 → 2 → 3 → 4…). Stride 2 leaps across 2 floors at once; Stride 3 leaps 3 floors!</p>
         <p><strong class="text-amber-300">⚓ Anchors:</strong> Land on a golden Anchor pad to reset your Stride back to <strong>1</strong> so you can step cleanly between single layers.</p>
         <p><strong class="text-purple-300">❖ Cracked Glass:</strong> Shatters into falling 3D shards the moment you leave it, severing horizontal and vertical routes through that cell.</p>
-        <p><strong class="text-yellow-300">↱ Turn Bumpers:</strong> Passing through horizontally mid-stride rotates your path <strong>90° clockwise</strong>. You cannot land directly on a bumper or pass vertically through it.</p>
+        <p><strong class="text-yellow-300">↱/↰ Turn Bumpers:</strong> Passing through horizontally mid-stride rotates your path <strong>90° clockwise (yellow)</strong> or <strong>90° counter-clockwise (orange)</strong>. Cannot land directly on bumpers or pass vertically through them.</p>
+        <p><strong class="text-fuchsia-300">⇄ Dual Quantum Warp Pads (W &amp; X):</strong> Paired violet (<strong>W</strong>) and cyber-teal (<strong>X</strong>) portals linked across 3D space. Passing through mid-stride does nothing, while <strong>landing</strong> on one instantly teleports you to its matching twin!</p>
+        <p><strong class="text-sky-300">⚡ Surge Pads (Levels 41–50):</strong> Hyper-charged pads that boost your Stride by <strong>+2</strong> instead of +1 (e.g. 1 → 3 → 5!), enabling massive 5-story vertical rocket launches across 6×6×6 Hyper-Cubes.</p>
+        <p><strong class="text-rose-400">◈ Crimson Sentinels (Levels 21–50):</strong> Patrol drones that advance 1 step along their crimson rail after every move. You cannot pass through a Sentinel's current cell, and landing on its pulsing red <strong class="text-rose-300">next-turn cell</strong> triggers an intercept!</p>
+        <p><strong class="text-cyan-300">Adaptive Soundtrack &amp; Login:</strong> Press <kbd class="px-1 bg-slate-800 rounded">M</kbd> (or the music note button) to toggle adaptive 5-Act background synth music. Click <strong>LOGIN</strong> to save &amp; auto-resume your exact level and board position.</p>
         <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/60 text-[11px] space-y-1">
           <div><span class="text-cyan-300 font-bold">Mouse / Touch:</span> Drag anywhere to orbit 360° • Scroll to zoom • Click glowing 3D targets to move.</div>
           <div><span class="text-cyan-300 font-bold">Keyboard:</span> <kbd class="px-1 bg-slate-800 rounded">WASD</kbd>/<kbd class="px-1 bg-slate-800 rounded">Arrows</kbd> move relative to camera • <kbd class="px-1 bg-slate-800 rounded">E</kbd>/<kbd class="px-1 bg-slate-800 rounded">Space</kbd> Up • <kbd class="px-1 bg-slate-800 rounded">Q</kbd>/<kbd class="px-1 bg-slate-800 rounded">Shift</kbd> Down • <kbd class="px-1 bg-slate-800 rounded">X</kbd> Layer X-Ray • <kbd class="px-1 bg-slate-800 rounded">V</kbd> Reset View • <kbd class="px-1 bg-slate-800 rounded">Z</kbd> Undo • <kbd class="px-1 bg-slate-800 rounded">R</kbd> Restart • <kbd class="px-1 bg-slate-800 rounded">H</kbd> Hint.</div>
         </div>
       </div>
       <button id="btn-help-ok" class="btn-gold w-full rounded-xl py-2.5 font-display text-xs font-black">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ==================== PILOT LOGIN & PROFILE MODAL ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-5 border-cyan-500/45 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="auth-modal-title" class="font-display text-base font-black text-cyan-200 tracking-wider">PILOT LOGIN</h2>
+          <p id="auth-modal-sub" class="text-[11px] text-slate-400">Save & resume your exact 3D level position</p>
+        </div>
+        <button id="btn-close-auth" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Login / Register Form View -->
+      <div id="auth-form-view" class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Pilot Callsign (Username)</label>
+          <input id="auth-username" type="text" maxlength="20" autocomplete="username" placeholder="e.g. Commander" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Access PIN / Password</label>
+          <input id="auth-pin" type="password" maxlength="32" autocomplete="current-password" placeholder="4+ characters" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div id="auth-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2"></div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-auth-signin" class="btn-gold rounded-xl py-2.5 font-display text-xs font-black">SIGN IN</button>
+          <button id="btn-auth-register" class="hud-btn rounded-xl py-2.5 font-display text-xs font-bold text-cyan-300">CREATE PILOT</button>
+        </div>
+
+        <!-- Existing Saved Pilots Quick-Select -->
+        <div id="saved-pilots-wrap" class="hidden pt-2 border-t border-slate-700/60 space-y-1.5">
+          <div class="text-[10px] font-display font-bold tracking-wider text-slate-400 uppercase">Saved Pilots on Device</div>
+          <div id="saved-pilots-list" class="max-h-32 overflow-y-auto space-y-1.5 pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Logged-in Pilot Profile View -->
+      <div id="auth-profile-view" class="hidden space-y-3">
+        <div class="bg-slate-900/80 border border-cyan-500/35 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+              <span id="profile-username" class="font-display text-sm font-black text-white">PILOT</span>
+            </div>
+            <span id="profile-saved-badge" class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 rounded-md">AUTO-SAVED</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+            <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800">
+              <div class="text-[9px] font-bold text-slate-400 uppercase">Position</div>
+              <div id="profile-current-lvl" class="font-display text-sm font-black text-cyan-300 mt-0.5">LVL 1</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800">
+              <div class="text-[9px] font-bold text-slate-400 uppercase">Cleared</div>
+              <div id="profile-cleared" class="font-display text-sm font-black text-emerald-300 mt-0.5">0/30</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800">
+              <div class="text-[9px] font-bold text-slate-400 uppercase">Stars</div>
+              <div id="profile-stars" class="font-display text-sm font-black text-amber-300 mt-0.5">★ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-profile-export" class="hud-btn rounded-xl py-2 text-xs font-bold text-cyan-300">Export Save</button>
+          <button id="btn-profile-import" class="hud-btn rounded-xl py-2 text-xs font-bold text-slate-200">Import Save</button>
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-auth-signout" class="hud-btn flex-1 rounded-xl py-2.5 font-display text-xs font-bold text-rose-300">SIGN OUT</button>
+          <button id="btn-auth-continue" class="btn-gold flex-1 rounded-xl py-2.5 font-display text-xs font-black">CONTINUE</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -526,8 +1085,12 @@
       VOID: 'P',
       EXIT: 'E',
       ANCHOR: 'A',
+      BOOST: 'B',
       CRUMBLE: 'C',
-      TURN: 'T'
+      TURN: 'T',
+      TURN_CCW: 'L',
+      WARP: 'W',
+      WARP2: 'X'
     };
 
     // 6 True 3D Directions:
@@ -543,10 +1106,62 @@
 
     /**
      * ============================================================================
-     * 1. PURE 3D MOVE SIMULATION & 3D BFS SOLVER
+     * 1. PURE 3D MOVE SIMULATION, SENTINEL PATROLS & 3D BFS SOLVER
      * ============================================================================
      */
-    function simulateMove3D(grid, crumbledSet, l, r, c, stride, dirIndex) {
+    function expandPatrol(enemy) {
+      const pts = enemy.path || [];
+      if (enemy.mode === 'loop' || pts.length <= 2) return pts.map(p => [...p]);
+      const full = pts.map(p => [...p]);
+      for (let i = pts.length - 2; i >= 1; i--) full.push([...pts[i]]);
+      return full;
+    }
+
+    function gcd(a, b) {
+      while (b !== 0) { const t = b; b = a % b; a = t; }
+      return a || 1;
+    }
+
+    function lcm(a, b) {
+      if (!a || !b) return 1;
+      return Math.floor((a * b) / gcd(a, b));
+    }
+
+    function compileEnemies(rawEnemies) {
+      const list = rawEnemies || [];
+      let period = 1;
+      const compiled = list.map((e, idx) => {
+        const seq = expandPatrol(e);
+        const phase = e.phase || 0;
+        period = lcm(period, seq.length || 1);
+        return { id: idx, mode: e.mode || 'pingpong', path: e.path, seq, phase };
+      });
+      return { compiled, period };
+    }
+
+    function getEnemyPos(enemy, turn) {
+      const n = enemy.seq.length;
+      if (n === 0) return null;
+      return enemy.seq[(turn + enemy.phase) % n];
+    }
+
+    function findCharCoords3D(grid, ch) {
+      const res = [];
+      for (let l = 0; l < grid.length; l++) {
+        for (let r = 0; r < grid[l].length; r++) {
+          for (let c = 0; c < grid[l][r].length; c++) {
+            if (grid[l][r][c] === ch) res.push([l, r, c]);
+          }
+        }
+      }
+      return res;
+    }
+
+    function findWarps3D(grid) {
+      return findCharCoords3D(grid, TILE.WARP);
+    }
+
+    function simulateMove3D(grid, crumbledSet, l, r, c, stride, dirIndex, enemiesExp = [], turn = 0, allowIntercept = false, warpsCache = null) {
       const layers = grid.length;
       const rows = grid[0].length;
       const cols = grid[0][0].length;
@@ -554,74 +1169,122 @@
       let curDir = dirIndex;
       const path = [];
 
+      const curEnemySet = new Set();
+      const nextEnemySet = new Set();
+      for (let i = 0; i < enemiesExp.length; i++) {
+        const pNow = getEnemyPos(enemiesExp[i], turn);
+        const pNext = getEnemyPos(enemiesExp[i], turn + 1);
+        if (pNow) curEnemySet.add(`${pNow[0]},${pNow[1]},${pNow[2]}`);
+        if (pNext) nextEnemySet.add(`${pNext[0]},${pNext[1]},${pNext[2]}`);
+      }
+
       for (let i = 1; i <= stride; i++) {
         nl += DIRS[curDir].dl;
         nr += DIRS[curDir].dr;
         nc += DIRS[curDir].dc;
 
         if (nl < 0 || nl >= layers || nr < 0 || nr >= rows || nc < 0 || nc >= cols) return null;
+        const k = `${nl},${nr},${nc}`;
         const t = grid[nl][nr][nc];
-        if (t === TILE.WALL || t === TILE.VOID || crumbledSet.has(`${nl},${nr},${nc}`)) return null;
+        if (t === TILE.WALL || t === TILE.VOID || crumbledSet.has(k) || curEnemySet.has(k)) return null;
 
         if (t === TILE.TURN) {
           if (curDir >= 4) return null; // Turn bumpers only deflect horizontal motion
           if (i === stride) return null; // Cannot end move on a Turn bumper
           path.push({ l: nl, r: nr, c: nc, isTurn: true });
           curDir = (curDir + 1) % 4; // Rotate 90° clockwise horizontally
+        } else if (t === TILE.TURN_CCW) {
+          if (curDir >= 4) return null;
+          if (i === stride) return null;
+          path.push({ l: nl, r: nr, c: nc, isTurn: true, isCCW: true });
+          curDir = (curDir + 3) % 4; // Rotate 90° counter-clockwise horizontally
         } else {
           path.push({ l: nl, r: nr, c: nc, isTurn: false });
         }
       }
+
+      // Dual Quantum Warps on landing: 'W' (Violet Pair) & 'X' (Teal Pair)
+      let fl = nl, fr = nr, fc = nc;
+      let warped = false;
+      let warpPair = 0;
+      let warpFrom = null;
+      const landedChar = grid[nl][nr][nc];
+      if (landedChar === TILE.WARP || landedChar === TILE.WARP2) {
+        const isPair2 = landedChar === TILE.WARP2;
+        const warps = warpsCache ? (isPair2 ? warpsCache.x : warpsCache.w) : findCharCoords3D(grid, landedChar);
+        if (warps.length === 2) {
+          const dest = (warps[0][0] === nl && warps[0][1] === nr && warps[0][2] === nc) ? warps[1] : warps[0];
+          fl = dest[0]; fr = dest[1]; fc = dest[2];
+          if (curEnemySet.has(`${fl},${fr},${fc}`)) return null;
+          warped = true;
+          warpPair = isPair2 ? 2 : 1;
+          warpFrom = { l: nl, r: nr, c: nc };
+        }
+      }
+
+      const intercepted = nextEnemySet.has(`${fl},${fr},${fc}`);
+      if (intercepted && !allowIntercept) return null;
 
       const newCrumbled = new Set(crumbledSet);
       if (grid[l][r][c] === TILE.CRUMBLE) {
         newCrumbled.add(`${l},${r},${c}`);
       }
 
-      const landing = grid[nl][nr][nc];
-      const nextStride = (landing === TILE.ANCHOR) ? 1 : stride + 1;
+      const landing = grid[fl][fr][fc];
+      const nextStride = (landing === TILE.ANCHOR) ? 1 : (landing === TILE.BOOST ? stride + 2 : stride + 1);
 
       return {
-        l: nl,
-        r: nr,
-        c: nc,
+        l: fl,
+        r: fr,
+        c: fc,
+        landL: nl,
+        landR: nr,
+        landC: nc,
+        warped,
+        warpPair,
+        warpFrom,
         nextStride,
         crumbledSet: newCrumbled,
         path,
-        won: landing === TILE.EXIT,
-        hitAnchor: landing === TILE.ANCHOR,
+        won: !intercepted && landing === TILE.EXIT,
+        intercepted,
+        hitAnchor: !intercepted && landing === TILE.ANCHOR,
+        hitBoost: !intercepted && landing === TILE.BOOST,
         crumbledStart: grid[l][r][c] === TILE.CRUMBLE,
         isVertical: dirIndex >= 4
       };
     }
 
-    function solveLevel3D(grid, startL, startR, startC, startStride = 1, startCrumbled = new Set(), maxStates = 45000) {
+    function solveLevel3D(grid, startL, startR, startC, startStride = 1, startCrumbled = new Set(), enemiesExp = [], startTurn = 0, period = 1, maxStates = 95000) {
       if (grid[startL]?.[startR]?.[startC] === TILE.EXIT) {
         return { solvable: true, moves: [], par: 0 };
       }
 
-      const makeKey = (l, r, c, s, cSet) => {
-        if (cSet.size === 0) return `${l},${r},${c},${s}`;
-        return `${l},${r},${c},${s}|${Array.from(cSet).sort().join(';')}`;
+      const warpsCache = { w: findCharCoords3D(grid, TILE.WARP), x: findCharCoords3D(grid, TILE.WARP2) };
+      const makeKey = (l, r, c, s, tMod, cSet) => {
+        const base = period > 1 ? `${l},${r},${c},${s},${tMod}` : `${l},${r},${c},${s}`;
+        if (cSet.size === 0) return base;
+        return `${base}|${Array.from(cSet).sort().join(';')}`;
       };
 
-      const visited = new Set([makeKey(startL, startR, startC, startStride, startCrumbled)]);
-      const queue = [{ l: startL, r: startR, c: startC, stride: startStride, crumbled: startCrumbled, moves: [] }];
+      const visited = new Set([makeKey(startL, startR, startC, startStride, startTurn % period, startCrumbled)]);
+      const queue = [{ l: startL, r: startR, c: startC, stride: startStride, turn: startTurn, crumbled: startCrumbled, moves: [] }];
       let head = 0;
 
       while (head < queue.length && visited.size < maxStates) {
         const cur = queue[head++];
         for (let d = 0; d < 6; d++) {
-          const res = simulateMove3D(grid, cur.crumbled, cur.l, cur.r, cur.c, cur.stride, d);
+          const res = simulateMove3D(grid, cur.crumbled, cur.l, cur.r, cur.c, cur.stride, d, enemiesExp, cur.turn, false, warpsCache);
           if (!res) continue;
           const nextMoves = cur.moves.concat(d);
           if (res.won) {
             return { solvable: true, moves: nextMoves, par: nextMoves.length };
           }
-          const key = makeKey(res.l, res.r, res.c, res.nextStride, res.crumbledSet);
+          const nextTurn = cur.turn + 1;
+          const key = makeKey(res.l, res.r, res.c, res.nextStride, nextTurn % period, res.crumbledSet);
           if (!visited.has(key)) {
             visited.add(key);
-            queue.push({ l: res.l, r: res.r, c: res.c, stride: res.nextStride, crumbled: res.crumbledSet, moves: nextMoves });
+            queue.push({ l: res.l, r: res.r, c: res.c, stride: res.nextStride, turn: nextTurn, crumbled: res.crumbledSet, moves: nextMoves });
           }
         }
       }
@@ -630,7 +1293,7 @@
 
     /**
      * ============================================================================
-     * 2. 10 HANDCRAFTED, BFS-VERIFIED 3D MULTI-LAYER CAMPAIGN LEVELS
+     * 2. 50 HANDCRAFTED, BFS-VERIFIED 3D CAMPAIGN LEVELS (ACTS I–V)
      * ============================================================================
      */
     const CAMPAIGN_3D_DATA = [
@@ -725,12 +1388,596 @@
           [".PP.P", "PPPPP", "PPTAP", "PP.PP", "PP.PP"],
           ["EPP.P", "PPP.P", "PPPC.", "PPPPP", "PPPPP"]
         ]
+      },
+      {
+        name: "Spiral Vault",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "PP#P", "PP#P", "...A"],
+          [".PPP", "A...", "P##.", "PPP."],
+          [".PP.", "PP#.", "PP#E", "PPPP"],
+          ["...A", "P##P", "PPPP", "PPPP"]
+        ]
+      },
+      {
+        name: "Fragile Bridge",
+        start: [0, 4, 0],
+        layers: [
+          ["PPEPP", "PP#PP", "PPPPP", "C.APP", ".PPPP"],
+          ["PP.PP", "PPCTP", "PP..P", "PPCA.", "PPPPP"],
+          ["PA.PP", "P.PPP", "P.#PP", "PC.CP", "PPPPP"]
+        ]
+      },
+      {
+        name: "Pinball Spire",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "PP#PP", "PPPPP", "PT.TP", "..ATP"],
+          ["PPPPP", "PPPTA", "PPP.P", "PPT.P", "PP.PP"],
+          ["E...P", "PPPT.", "PP#PP", "PPPPP", "PPPPP"]
+        ]
+      },
+      {
+        name: "Elevator Shafts",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "P.PP", "...A", "..PP"],
+          ["PPPP", "P..P", "A.T.", "PPPP"],
+          ["PPPP", "P..P", ".PP.", "PPPP"],
+          ["PPPP", "PA.P", "PPPE", "PPPP"]
+        ]
+      },
+      {
+        name: "Crystal Chasm",
+        start: [0, 4, 0],
+        layers: [
+          ["PC..P", "PP#PP", "PPPPP", ".PPPP", ".PPPP"],
+          ["PAPCP", "P.PPP", "P.#PP", "C..CP", "PPPPP"],
+          ["PPPCP", "PP#PP", "PPPPP", "...AP", "PPPPP"],
+          ["E..AP", "PP#PP", "PPPPP", "PPPPP", "PPPPP"]
+        ]
+      },
+      {
+        name: "Clockwork Tower",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPTA", "PPPT.", "PPPP.", "PT.A.", "..PPP"],
+          ["PPPP.", "PP#PP", "PPPPP", "PP..P", "PPPPP"],
+          ["PPPP.", "PP#PP", "PPPPP", "PP..P", "PPPPP"],
+          ["PE...", "PP#PP", "PP.TP", "PPA.P", "PPPPP"]
+        ]
+      },
+      {
+        name: "Pendulum Core",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "...EP", "PP#PP", "PPPPP", "....P"],
+          ["PPPPP", ".PA.P", "PP.PP", "PP.PP", "PP..P"],
+          ["PPPPP", ".PP.P", "PP#PP", "PPPPP", "PP..P"],
+          ["PPPPP", "A...P", "PP#PP", "PPPPP", "PP.AP"]
+        ]
+      },
+      {
+        name: "Glass Helix",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "C.TPP", ".PAP.", "CPPPP", ".PPPP"],
+          ["PPPPP", "PP#PP", "PACTP", "PT.CP", "PPPPP"],
+          ["PPPPP", "PTCTP", "PCATP", "PP#PP", "PPPPP"],
+          ["PPPPP", "PP#PP", "PPCTP", "E...P", "PPPPP"]
+        ]
+      },
+      {
+        name: "Hyper Cube",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "PP#PP", "P....", "P.PPP", "..PPP"],
+          ["PPPPP", "PP#PP", "PPPP.", "PPPPP", "PPPPP"],
+          ["PPPPP", "PP#PP", "A....", "PPPPP", "PPPPP"],
+          ["...AP", ".P#PP", ".PP..", "PPPPP", "PPPPP"],
+          ["PE..P", "PP#PP", "PPP.A", "PPPPP", "PPPPP"]
+        ]
+      },
+      {
+        name: "Omega Singularity",
+        start: [0, 4, 0],
+        layers: [
+          ["A...P", "PP#PP", "PPPPP", "CTPPP", "....."],
+          [".PP.P", "PP#PP", "..CAP", "PPPPP", "PPPP."],
+          [".PP.P", "PP#PP", ".PP.P", "PPPPP", "PPPP."],
+          [".PPE.", ".P#PP", "CPP.P", "PPPPP", "PPPP."],
+          ["PPPPP", "PP#PP", "APP.P", "PPPTC", "PPPPA"]
+        ]
+      },
+      // ==================== ACT III: SENTINEL GAUNTLET (21–30) ====================
+      {
+        name: "Sentinel Bridge",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "PP#P", "..AA", ".APP"],
+          ["A...", "P...", "PP..", "PPPP"],
+          ["..EP", "PP#P", "PPPP", "PPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 2, path: [[1,1,1], [1,1,2], [1,1,3]] }
+        ]
+      },
+      {
+        name: "Shaft Watcher",
+        start: [0, 3, 0],
+        layers: [
+          ["PPPP", "P.PP", "P.PP", "..AP"],
+          ["APPP", "...P", ".#PP", "...P"],
+          ["..EP", "P..P", "PP.P", "PP.P"],
+          ["PPPP", "PA.P", "PP.P", "PP.P"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[1,1,1], [2,1,1], [2,1,2], [1,1,2]] }
+        ]
+      },
+      {
+        name: "Crossfire Deck",
+        start: [0, 4, 0],
+        layers: [
+          ["PPAPP", "PP.PP", "P....", "C.APP", ".APPP"],
+          ["PPC..", "PP#P.", "PPPP.", "PPPPA", "PPPPP"],
+          ["PPEPP", "PP.PP", "....P", "PPC..", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 0, path: [[0,2,1], [0,2,2], [0,2,3], [0,2,4]] },
+          { mode: "pingpong", phase: 1, path: [[2,2,0], [2,2,1], [2,2,2], [2,2,3]] }
+        ]
+      },
+      {
+        name: "Bumper Ambush",
+        start: [0, 4, 0],
+        layers: [
+          ["A...P", "P.#.P", "P.P.P", "PT.AP", "..APP"],
+          [".PPPP", "PP#PP", "PPPPP", "PP..P", "PPPPP"],
+          [".PPPP", "PP#PP", "PPPPP", "PP..P", "PPPPP"],
+          ["...EP", "P.#PP", "P..TP", "PPA.P", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 0, path: [[0,0,1], [0,1,1], [0,2,1]] },
+          { mode: "pingpong", phase: 1, path: [[3,0,1], [3,1,1], [3,2,1]] }
+        ]
+      },
+      {
+        name: "Twin Wardens",
+        start: [0, 4, 1],
+        layers: [
+          ["PPPPP", "...PP", "A....", "PAPPP", "P.PPP"],
+          ["PPPPP", "PP.PP", "..P..", "PPPPP", "PPPPP"],
+          ["PPPPP", "PP.PP", "P...A", "PPPPP", "PPPPP"],
+          ["PPPPP", "PPA..", "PP#.P", "E...P", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[0,2,1], [1,2,1], [1,2,0], [0,2,0]] },
+          { mode: "loop", phase: 2, path: [[0,2,3], [1,2,3], [1,2,4], [0,2,4]] }
+        ]
+      },
+      {
+        name: "Orbital Citadel",
+        start: [0, 4, 1],
+        layers: [
+          ["PPP.P", "P...P", "P.#.P", "P..AP", "P.APP"],
+          ["PP..P", "PP.PP", "PP.PP", "PPAPP", "PPPPP"],
+          ["E...P", ".P.PP", ".P#PP", "...PP", "P..PP"],
+          ["PP.AP", "PP#PP", "PPPPP", "PPPPP", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[0,1,1], [0,2,1], [0,3,1], [0,3,2], [0,3,3], [0,2,3], [0,1,3], [0,1,2]] },
+          { mode: "pingpong", phase: 3, path: [[2,3,1], [2,4,1], [2,4,2]] }
+        ]
+      },
+      {
+        name: "Shatter Gauntlet",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "PP#PP", "P.PPP", "C.APP", ".APPP"],
+          ["PPPPP", "PPCTP", "PP..P", "PPCA.", "PPPPP"],
+          ["PAPPP", "P.PPP", "P.#PP", "PC.CP", "PP.PP"],
+          ["P...P", "PP#.P", "PP..P", "PPPEP", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 1, path: [[0,2,1], [0,3,1], [0,4,1]] },
+          { mode: "pingpong", phase: 1, path: [[2,3,2], [2,4,2]] },
+          { mode: "pingpong", phase: 0, path: [[3,2,2], [3,2,3]] }
+        ]
+      },
+      {
+        name: "Crimson Helix",
+        start: [0, 4, 2],
+        layers: [
+          ["PPPPP", "PP#PP", "PPPPP", "PT.PP", "P..AP"],
+          ["PPPPP", "PP#PP", "PP..P", "P..TP", "PPPAP"],
+          ["PPPPP", "PAPPP", "PT...", "PP...", "PPP.P"],
+          ["PPPPP", "P..EP", "PP#..", "P.APP", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 1, path: [[1,3,2], [2,3,2], [2,2,3], [1,2,3]] },
+          { mode: "pingpong", phase: 0, path: [[2,2,3], [2,2,4], [2,3,4]] },
+          { mode: "pingpong", phase: 0, path: [[3,1,3], [3,2,3], [3,2,4]] }
+        ]
+      },
+      {
+        name: "Hyper Sentinel",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "PPP.P", "PPP.P", "APP.P", "....P"],
+          ["PPPEP", "PPP.P", "PP#PP", "PPPPP", "PPPPP"],
+          ["PPP.P", "PP..P", "PP.PP", "P...P", "P.A.P"],
+          ["PPP.P", "PP...", "PP#PP", "PPPPP", "P.PPP"],
+          ["P....", "PA.A.", "P.#PP", "P.PPP", "P.PPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 3, path: [[2,1,3], [3,1,3], [3,1,4]] },
+          { mode: "pingpong", phase: 0, path: [[2,3,1], [2,3,2], [2,3,3]] },
+          { mode: "pingpong", phase: 0, path: [[4,0,3], [4,0,4], [4,1,4]] }
+        ]
+      },
+      {
+        name: "Apex Gauntlet",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "PP#PP", "PPPPP", "CT.PP", "....."],
+          ["...PP", "PPAPP", "..CAP", "PPPPP", "PPPP."],
+          [".PP.P", "P#.PP", ".PP..", "PPPPP", "PPP.."],
+          [".PP.P", "P#.PP", ".PP.P", "PPPPP", "PPP.."],
+          ["E..PP", "...PP", "APP.P", "PPP.P", "PPPCA"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 0, path: [[0,3,2], [0,4,2]] },
+          { mode: "loop", phase: 0, path: [[2,4,4], [3,4,4], [3,4,3], [2,4,3]] },
+          { mode: "pingpong", phase: 1, path: [[2,2,3], [2,2,4]] },
+          { mode: "pingpong", phase: 0, path: [[4,0,1], [4,1,1]] }
+        ]
+      },
+      // ==================== ACT IV: ABYSSAL SINGULARITY (31–40) ====================
+      {
+        name: "Quantum Rift",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "PP#PP", "P...W", "P.PPP", "..APP"],
+          ["P.PPP", "P.E..", "P...A", "PP#.P", "PPPPP"],
+          ["PA...", "PP.#.", "PP...", "PP#PP", "PPPPP"],
+          ["PPPPP", "PP#PP", "W...A", "PP..P", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 0, path: [[3,2,2], [3,3,2], [3,3,3]] },
+          { mode: "pingpong", phase: 2, path: [[2,0,2], [2,1,2], [2,2,2]] }
+        ]
+      },
+      {
+        name: "Counterspin",
+        start: [0, 4, 2],
+        layers: [
+          ["PPPPP", "PP#PP", "APPPP", "TL.PP", "P..AP"],
+          ["PPPPP", "P.TPP", ".LLAP", "PP..P", "PPPPP"],
+          ["PPPPP", "PP.LP", "PLT.P", "PAPPP", "PPPPP"],
+          ["PPTE.", "P.LP.", "P.PPP", "P.PPP", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 0, path: [[1,2,3], [1,3,3], [1,3,2]] },
+          { mode: "pingpong", phase: 2, path: [[3,0,3], [3,0,4], [3,1,4]] }
+        ]
+      },
+      {
+        name: "Phase Paradox",
+        start: [0, 4, 0],
+        layers: [
+          ["P.PPP", "P.#PP", "P.WPP", "PPTLP", ".C..A"],
+          ["P.PPP", "PLLP.", "CA.PP", "PPPPP", "PPPPP"],
+          ["P.PPP", "PP#PP", "A...W", "PP..P", "PPPPP"],
+          ["PAC..", "PP#P.", "PPPP.", "PP..E", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 0, path: [[2,2,2], [2,3,2], [2,3,3]] },
+          { mode: "pingpong", phase: 0, path: [[3,3,4], [3,3,3], [3,3,2]] }
+        ]
+      },
+      {
+        name: "Stride-4 Crucible",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPW", "PP#PP", "P...W", "P.PPP", "..APP"],
+          ["PPPP.", "PP#PP", "PP.AP", "PP..P", "PP..P"],
+          ["PPPP.", "PP#.P", "PPP.P", "PP.PP", "PP.PP"],
+          ["PPPP.", "PP#.P", "PPP.P", "PP.PP", "PP.PP"],
+          ["EP.CA", ".P#..", ".P...", ".LPPP", "P.A.."]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,0,4], [3,0,4], [3,1,4], [2,1,4]] },
+          { mode: "pingpong", phase: 0, path: [[1,4,2], [1,4,3], [1,3,3]] },
+          { mode: "pingpong", phase: 0, path: [[4,4,2], [4,4,3], [4,4,4]] }
+        ]
+      },
+      {
+        name: "Shattered Labyrinth",
+        start: [0, 4, 0],
+        layers: [
+          ["PPW..", "P#.P.", "PP.AC", "C.CPP", ".APPP"],
+          ["PPPP.", "PP#P.", "PP..P", "PPPPP", "PPPPP"],
+          ["PPPP.", "PP#P.", "PA..P", "PTLPP", "C..PP"],
+          ["E....", "P.#PP", "PC..P", "PP.PP", "A...W"],
+          ["PPPPP", "PP#PP", "PPPPP", "PPPPP", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 1, path: [[3,3,2], [3,4,2], [3,4,3]] },
+          { mode: "loop", phase: 1, path: [[1,0,4], [2,0,4], [2,1,4], [1,1,4]] },
+          { mode: "pingpong", phase: 1, path: [[3,0,1], [3,1,1], [3,2,1]] }
+        ]
+      },
+      {
+        name: "Orbital Vortex",
+        start: [0, 4, 1],
+        layers: [
+          ["PPP.P", "P...P", "P.#.P", "P..AP", "P.APP"],
+          ["PP..P", "PP.PP", "PP.PP", "PPAPP", "PPPPP"],
+          ["PP..P", "P...P", "P.#.P", "W...P", "PPPPP"],
+          ["PP.AP", "PP#PP", "PPPPP", "PPPPP", "PPPPP"],
+          ["PPPPP", "PEPPP", "P.PPP", "W..AP", "P...P"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[0,1,1], [0,2,1], [0,3,1], [0,3,2], [0,3,3], [0,2,3], [0,1,3], [0,1,2]] },
+          { mode: "loop", phase: 4, path: [[2,1,1], [2,1,2], [2,1,3], [2,2,3], [2,3,3], [2,3,2], [2,3,1], [2,2,1]] },
+          { mode: "pingpong", phase: 2, path: [[4,4,2], [4,3,2], [4,3,1]] }
+        ]
+      },
+      {
+        name: "Double Helix Abyss",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "PP#PP", "PPALP", "PT.LP", "..APP"],
+          ["PPPPP", "P.APP", "P..TP", "P.P.P", "PPPPP"],
+          ["PPPPP", "PP.PP", "P.P.P", "P....", "A...W"],
+          ["PPPPP", "PP..P", "...EP", "..P..", ".PPPP"],
+          ["PPPPP", "PP..P", "PPT.P", "PW.AP", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 2, path: [[2,3,3], [3,3,3], [3,3,4], [2,3,4]] },
+          { mode: "pingpong", phase: 1, path: [[2,4,2], [2,3,2], [2,3,1]] },
+          { mode: "pingpong", phase: 0, path: [[3,2,2], [3,1,2], [3,1,3]] },
+          { mode: "pingpong", phase: 2, path: [[4,1,2], [4,1,3], [4,2,3]] }
+        ]
+      },
+      {
+        name: "Prism Citadel",
+        start: [0, 5, 0],
+        layers: [
+          ["PP..PP", "A.....", "PP#PP.", "P...W.", "P.PPP.", "..APPW"],
+          ["PPPPPP", ".PPPPP", ".PAPP.", "..LPPP", "PPPPP.", "PPPPPP"],
+          ["PPPPPA", "PP#PP.", "PP.P..", "PP.P..", "PP....", "PPP..P"],
+          ["PPP...", "PP...E", "PP...P", "PP.A.P", "PPPPPP", "PPPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 2, path: [[0,1,2], [0,0,2], [0,0,3]] },
+          { mode: "pingpong", phase: 0, path: [[2,4,3], [2,5,3], [2,5,4]] },
+          { mode: "pingpong", phase: 0, path: [[2,2,5], [2,2,4], [2,3,4]] },
+          { mode: "pingpong", phase: 1, path: [[3,1,3], [3,2,3], [3,2,4]] }
+        ]
+      },
+      {
+        name: "Chronos Monolith",
+        start: [0, 5, 0],
+        layers: [
+          ["PPPPPP", "PP.PPP", "PP.PPP", "PP.PPP", "C..PPW", ".APPPP"],
+          ["PPPPPP", "PP.PPP", "PP.PPP", "P.TPPP", "PPPPP.", "PPPPPP"],
+          ["PPPPPP", "PP..PP", "PPA.PP", "P.TLPP", "PPP..C", "W....A"],
+          ["PPPPPP", "PP..PP", "PPPPPP", "P.#PPP", "PPPPP.", "PPPPPP"],
+          ["PPPPPP", "PPAC..", "PP#PP.", "P....A", "PP....", "PE...P"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,1,2], [3,1,2], [3,1,3], [2,1,3]] },
+          { mode: "pingpong", phase: 3, path: [[2,5,3], [2,4,3], [2,4,4]] },
+          { mode: "pingpong", phase: 0, path: [[4,3,3], [4,4,3], [4,4,2]] },
+          { mode: "pingpong", phase: 2, path: [[4,5,3], [4,4,3], [4,4,2]] }
+        ]
+      },
+      {
+        name: "Singularity Zero",
+        start: [0, 5, 0],
+        layers: [
+          ["PA...W", "PP..PP", "PP....", "PP#.PP", "PT....", ".CPPPP"],
+          ["PPPPPP", "PPP.PP", "PP.LP.", "PPAPPP", "PPPPP.", "PPPPPP"],
+          ["PPPPPP", "PPP.PP", "PP.PP.", "PP.PPP", "PPPP..", "PPPPPP"],
+          ["PPPPPP", "PPP.PP", "PP.PP.", "PP.PPP", "PPPP..", "PPPPPP"],
+          ["PE...P", "PP.W.P", "PP.P.A", "C..PPP", "A.....", "PP..PP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,4,5], [3,4,5], [3,4,4], [2,4,4]] },
+          { mode: "pingpong", phase: 2, path: [[4,4,2], [4,5,2], [4,5,3]] },
+          { mode: "pingpong", phase: 1, path: [[0,0,3], [0,1,3], [0,2,3]] },
+          { mode: "pingpong", phase: 1, path: [[0,2,3], [0,3,3], [0,4,3]] },
+          { mode: "pingpong", phase: 1, path: [[4,0,2], [4,1,2], [4,2,2]] }
+        ]
+      },
+      // ==================== ACT V: TRANSCENDENTAL OBLIVION (41–50) ====================
+      {
+        name: "Hyperdrive Surge",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "P.PPP", "P.PPP", "P.PPP", ".BAPP"],
+          ["P...B", "P.#P.", "P..P.", "PB.P.", "PA.P."],
+          ["PPPPA", "P.#P.", "P..P.", "P...B", "W...A"],
+          ["PPPPP", "P.#PP", "PPPPP", "P.PPP", "PPPPP"],
+          ["PPPPP", "PABPP", "PP.PP", "PE.PP", "PPWPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,1,1], [3,1,1], [3,2,1], [2,2,1]] },
+          { mode: "pingpong", phase: 2, path: [[2,4,2], [2,3,2], [2,3,3]] },
+          { mode: "pingpong", phase: 3, path: [[1,0,2], [1,1,2], [1,2,2]] }
+        ]
+      },
+      {
+        name: "Twin Singularities",
+        start: [0, 4, 0],
+        layers: [
+          ["PPPPP", "E..BA", "PP#P.", "B..W.", ".APPP"],
+          ["A...X", "CT.P.", "P..P.", "PP#P.", "PPPPP"],
+          ["PPPPP", "P..P.", "P.PP.", "PP#PP", "PPPPP"],
+          ["PPPPP", "PP.P.", "PX..B", "W...A", "PPPPP"],
+          ["PPPPP", "PPPT.", "PABL.", "PP#PP", "PPPPP"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 1, path: [[3,3,2], [3,2,2], [3,1,2]] },
+          { mode: "loop", phase: 0, path: [[1,1,4], [2,1,4], [2,2,4], [1,2,4]] },
+          { mode: "pingpong", phase: 0, path: [[0,1,2], [0,2,2], [0,2,3]] }
+        ]
+      },
+      {
+        name: "Six-Story Abyss",
+        start: [0, 5, 0],
+        layers: [
+          ["PPPPAP", "PX..BP", "PBPPP.", "P.PPP.", "P.PPP.", ".BAPPP"],
+          ["PPPP.P", "P.#PP.", "P.PPP.", "PPPPP.", "PPPPP.", "PPPPPP"],
+          ["PPPP.P", "P.#PP.", "P..PP.", "PPPPP.", "PPPPP.", "PPPPPP"],
+          ["PAB...", "P.#PP.", "P..PP.", "P..PP.", "PE..BA", "P....X"],
+          ["PPPP.P", "P.#PP.", "P.PPP.", "PPPPP.", "PPPPP.", "PPPPPP"],
+          ["W....P", "PP#PP.", "PAC..P", "PPPP.P", "PPPP.P", "PPPPWP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,2,1], [3,2,1], [3,2,2], [2,2,2]] },
+          { mode: "loop", phase: 3, path: [[2,0,4], [3,0,4], [3,1,4], [2,1,4]] },
+          { mode: "pingpong", phase: 1, path: [[3,5,3], [3,4,3], [3,3,3]] },
+          { mode: "pingpong", phase: 0, path: [[5,0,2], [5,1,2], [5,2,2]] }
+        ]
+      },
+      {
+        name: "Ricochet Overclock",
+        start: [0, 5, 0],
+        layers: [
+          ["AB...X", "PP#PP.", "PP.PP.", "PP.PP.", "B.LPP.", ".APPP."],
+          ["PPPP.P", "PP#PP.", "PP.PP.", "PP.PP.", "PPPPP.", "PPPPPP"],
+          ["PAB...", "P.#PP.", "P.PPP.", "P..PP.", "P.PP.X", "P....W"],
+          ["PPPP.P", "PP#PP.", "PP.PP.", "PP..P.", "PPPPP.", "PPPPPP"],
+          ["PPPPEP", "P..T.P", "PTCWP.", "PPAPP.", "PPPPP.", "PPPPPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,3,2], [3,3,2], [3,3,3], [2,3,3]] },
+          { mode: "pingpong", phase: 0, path: [[2,5,3], [2,4,3], [2,4,4]] },
+          { mode: "pingpong", phase: 1, path: [[0,0,2], [0,1,2], [0,2,2]] },
+          { mode: "loop", phase: 0, path: [[1,0,4], [2,0,4], [2,1,4], [1,1,4]] }
+        ]
+      },
+      {
+        name: "Glass Centrifuge",
+        start: [0, 5, 1],
+        layers: [
+          ["PPPPPP", "P....P", "P...AP", "P...BP", "PC..PP", "P.APPP"],
+          ["PPBPPP", "P.#PPP", "P.PPPP", "P.PPPP", "PPPPPP", "PPPPPP"],
+          ["PPAPPP", "P....P", "P..#.P", "C....P", "A....W", "PPPPPP"],
+          ["PP.PPP", "P.#PPP", "P.PPPP", "P.PPPP", "PPPPPP", "PPPPPP"],
+          ["PP.PPP", "PE.PPP", "P..PPP", "PW.PPP", "PBAPPP", "PPPPPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[0,1,1], [0,1,2], [0,1,3], [0,1,4], [0,2,4], [0,3,4], [0,3,3], [0,3,2], [0,3,1], [0,2,1]] },
+          { mode: "loop", phase: 2, path: [[2,1,1], [2,2,1], [2,3,1], [2,3,2], [2,3,3], [2,3,4], [2,2,4], [2,1,4], [2,1,3], [2,1,2]] },
+          { mode: "pingpong", phase: 3, path: [[2,4,2], [2,4,3], [2,3,3]] },
+          { mode: "pingpong", phase: 3, path: [[4,2,1], [4,2,2], [4,1,2]] }
+        ]
+      },
+      {
+        name: "Vertical Storm",
+        start: [0, 5, 0],
+        layers: [
+          ["PPPPPW", "PP#PP.", "PPPPP.", "B.PPP.", "A.....", ".B..BP"],
+          ["PA....", "PP#PP.", "PPPPP.", ".PPPP.", "PPPPPP", "PPPP.P"],
+          ["PBPPP.", "PP#PP.", "PPPPP.", ".PPWPP", "PPPPPP", "PPPP.."],
+          ["P..PP.", "PP#PP.", "PPPPP.", "....XP", "PPPPPP", "PPPP.."],
+          ["P..PPB", "PP#PP.", "PPPPP.", "PPP.PP", "PPPPPP", "PPPP.P"],
+          ["XE...A", "PP#..P", "PPPPP.", "PPP.PP", "PPP.PP", "PPP.AP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,5,4], [3,5,4], [3,5,5], [2,5,5]] },
+          { mode: "loop", phase: 2, path: [[2,0,5], [3,0,5], [3,1,5], [2,1,5]] },
+          { mode: "loop", phase: 1, path: [[3,0,1], [4,0,1], [4,0,2], [3,0,2]] },
+          { mode: "pingpong", phase: 2, path: [[0,4,2], [0,3,2], [0,3,3]] },
+          { mode: "pingpong", phase: 0, path: [[5,0,3], [5,1,3], [5,1,4]] }
+        ]
+      },
+      {
+        name: "Labyrinth of Echoes",
+        start: [0, 5, 0],
+        layers: [
+          ["PPPPPP", "PP#PPP", "PPPPP.", "P...WP", "CLPPP.", ".APPPP"],
+          ["PPPPBP", "PP#P.P", "PP...P", "X....P", "PPP..P", "PPP.AP"],
+          ["PE...X", "P.#PP.", "P..PP.", "P...P.", "P...BA", "PPPPPP"],
+          ["PPPP.P", "PP#P.P", "PPPP.P", "PPPPP.", "PPPPPP", "PPPPPP"],
+          ["PAC..P", "P.#P.P", "P.PP.P", "P.PP.P", "P.PP.P", "P....W"]
+        ],
+        enemies: [
+          { mode: "pingpong", phase: 2, path: [[4,5,3], [4,4,3], [4,4,4]] },
+          { mode: "loop", phase: 2, path: [[2,0,4], [3,0,4], [3,1,4], [2,1,4]] },
+          { mode: "pingpong", phase: 0, path: [[1,3,2], [1,2,2], [1,2,3]] },
+          { mode: "pingpong", phase: 0, path: [[2,4,2], [2,3,2], [2,3,3]] },
+          { mode: "pingpong", phase: 2, path: [[2,2,1], [2,2,2], [2,1,2]] }
+        ]
+      },
+      {
+        name: "Quantum Pendulum",
+        start: [0, 5, 0],
+        layers: [
+          ["PPPPPX", "PP#PP.", "PBPP..", "P.PP..", "P.PP..", ".B..BA"],
+          ["PPPPP.", "PP#PP.", "P.PP.W", "P.PP.P", "X.PP.P", "PPPPPP"],
+          ["PPPPP.", "P.#PP.", "P.PP..", "P.PP..", "..PP.P", "PPPPPP"],
+          ["PPPPP.", "P.#PP.", "P.PP..", "P.PP..", "..PP.P", "PPPPPP"],
+          ["PPPPP.", "PP#PP.", "P.PPAB", "P.PPP.", ".PP...", "PE...."],
+          ["A....W", "B.#..P", ".AB...", ".PPPP.", ".PPPP.", "PPPPPP"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,2,1], [3,2,1], [3,1,1], [2,1,1]] },
+          { mode: "loop", phase: 0, path: [[2,2,5], [3,2,5], [3,3,5], [2,3,5]] },
+          { mode: "pingpong", phase: 0, path: [[5,0,2], [5,1,2], [5,1,3]] },
+          { mode: "loop", phase: 2, path: [[2,4,0], [3,4,0], [3,4,1], [2,4,1]] },
+          { mode: "pingpong", phase: 0, path: [[4,5,3], [4,4,3], [4,4,4]] }
+        ]
+      },
+      {
+        name: "Tesseract Nexus",
+        start: [0, 5, 0],
+        layers: [
+          ["PPPPPX", "PP#.WP", "PPPPP.", "P..T.P", "CL..PP", ".APPPP"],
+          ["PA....", "PB#..P", "P.PP.P", "P.PP.P", "P....E", "PPPPPP"],
+          ["P.PPP.", "P.#P..", "PPPP.P", "PPPP.P", "PPP..P", "PPPPPP"],
+          ["P.PPP.", "P.#P..", "PPPP.P", "PPPP.P", "PPP..P", "PPPPPP"],
+          ["P.PPP.", "P.#P..", "PPPP.P", "PPPP.P", "PPPAB.", "PPPPPP"],
+          ["P...BA", "....XP", ".PP..P", ".PPPP.", "BP..P.", "A....W"]
+        ],
+        enemies: [
+          { mode: "loop", phase: 0, path: [[2,4,3], [3,4,3], [3,4,4], [2,4,4]] },
+          { mode: "loop", phase: 0, path: [[2,1,4], [3,1,4], [3,2,4], [2,2,4]] },
+          { mode: "pingpong", phase: 0, path: [[5,5,2], [5,4,2], [5,4,3]] },
+          { mode: "pingpong", phase: 2, path: [[5,1,2], [5,2,2], [5,2,3]] },
+          { mode: "pingpong", phase: 0, path: [[1,4,3], [1,3,3], [1,3,4]] }
+        ]
+      },
+      {
+        name: "Omega Tesseract",
+        start: [0, 5, 2],
+        layers: [
+          ["PBAP.W", "P....P", "P..#.P", "B....P", "A.....", "PB..BP"],
+          ["PP.PPP", "PP#PPP", "PPPPP.", "P.P.PP", "PPPPPP", "PPPP.P"],
+          ["PP.PPP", "PP#PPP", "PPPPP.", "P.P..P", "PPPPPP", "PPPP.."],
+          ["PP.PPP", "PP#PPP", "PPPPP.", "P.P..P", "PPPPPP", "PPPP.."],
+          ["PP...B", "P#...P", "PB..EP", "PA.XPP", "PPPPPP", "PPPP.P"],
+          ["X....A", "PPW.PP", "PP.PPP", "PP.PPP", "PP.LPP", "PPPCA."]
+        ],
+        enemies: [
+          { mode: "loop", phase: 3, path: [[2,5,4], [3,5,4], [3,5,5], [2,5,5]] },
+          { mode: "loop", phase: 3, path: [[0,1,1], [0,2,1], [0,3,1], [0,3,2], [0,3,3], [0,2,3], [0,1,3], [0,1,2]] },
+          { mode: "loop", phase: 0, path: [[2,3,3], [3,3,3], [3,3,4], [2,3,4]] },
+          { mode: "pingpong", phase: 3, path: [[5,0,2], [5,0,3], [5,1,3]] },
+          { mode: "pingpong", phase: 1, path: [[4,0,3], [4,1,3], [4,1,4]] },
+          { mode: "pingpong", phase: 3, path: [[4,2,2], [4,1,2], [4,0,2]] }
+        ]
       }
     ];
 
     const LEVELS = CAMPAIGN_3D_DATA.map((lvl, idx) => {
       const grid = lvl.layers.map(layer => layer.map(row => row.split('')));
-      const sol = solveLevel3D(grid, lvl.start[0], lvl.start[1], lvl.start[2]);
+      const { compiled, period } = compileEnemies(lvl.enemies);
+      const sol = solveLevel3D(grid, lvl.start[0], lvl.start[1], lvl.start[2], 1, new Set(), compiled, 0, period);
       if (!sol.solvable) {
         console.error(`3D Level ${idx + 1} (${lvl.name}) is NOT solvable!`);
       }
@@ -739,7 +1986,10 @@
         name: lvl.name,
         start: lvl.start,
         grid,
-        par: sol.par || 5
+        enemiesRaw: lvl.enemies || [],
+        enemiesExp: compiled,
+        enemyPeriod: period,
+        par: sol.par || 8
       };
     });
 
@@ -794,9 +2044,23 @@
         this.playTone(740, 0.09, 'square', 0.055, 0);
         this.playTone(987.77, 0.12, 'triangle', 0.08, 0.03);
       }
+      warp() {
+        this.playTone(320, 0.22, 'sine', 0.10, 0, 960);
+        this.playTone(640, 0.24, 'triangle', 0.08, 0.05, 1280);
+      }
+      boost() {
+        this.playTone(440, 0.14, 'sawtooth', 0.075, 0, 660);
+        this.playTone(660, 0.18, 'triangle', 0.10, 0.06, 1046.5);
+        this.playTone(880, 0.22, 'sine', 0.09, 0.12, 1318.5);
+      }
       lockout() {
         this.playTone(150, 0.24, 'sawtooth', 0.11, 0);
         this.playTone(102, 0.34, 'sawtooth', 0.11, 0.12);
+      }
+      alarm() {
+        this.playTone(320, 0.14, 'sawtooth', 0.12, 0, 180);
+        this.playTone(260, 0.18, 'square', 0.10, 0.12, 110);
+        this.playTone(190, 0.26, 'sawtooth', 0.11, 0.26, 85);
       }
       win() {
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) =>
@@ -806,6 +2070,212 @@
       ui() { this.playTone(640, 0.045, 'sine', 0.045); }
     }
     const sfx = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * 3B. ADAPTIVE 5-ACT PROCEDURAL SCI-FI BACKGROUND MUSIC ENGINE
+     * ============================================================================
+     */
+    const MUSIC_PREF_KEY = 'tempo_grid_3d_music_v1';
+    class MusicEngine {
+      constructor() {
+        this.enabled = true;
+        try {
+          const saved = localStorage.getItem(MUSIC_PREF_KEY);
+          if (saved === 'off') this.enabled = false;
+        } catch (e) {}
+        this.running = false;
+        this.timer = null;
+        this.stepIdx = 0;
+        this.act = 0; // 0..4 corresponding to Acts I..V
+        this.masterGain = null;
+
+        // 5 Act-specific musical palettes (BPM, bass progression, pad chords, arp notes, pulse intensity)
+        this.tracks = [
+          // Act I: Ethereal C-Minor Cosmic Ambient
+          {
+            bpm: 92,
+            bass: [65.41, 65.41, 51.91, 58.27], // C2, C2, Ab1, Bb1
+            chords: [[261.63, 311.13, 392.00], [261.63, 311.13, 466.16], [207.65, 261.63, 311.13], [233.08, 293.66, 349.23]],
+            arp: [523.25, 622.25, 783.99, 932.33, 783.99, 622.25, 587.33, 466.16],
+            arpWave: 'sine', bassWave: 'triangle', hat: false, drive: 0.55
+          },
+          // Act II: Deep Space A-Minor Pulse
+          {
+            bpm: 100,
+            bass: [55.00, 65.41, 73.42, 61.74], // A1, C2, D2, B1
+            chords: [[220.00, 261.63, 329.63], [261.63, 329.63, 392.00], [293.66, 349.23, 440.00], [246.94, 329.63, 392.00]],
+            arp: [440.00, 523.25, 659.25, 783.99, 880.00, 659.25, 587.33, 523.25],
+            arpWave: 'triangle', bassWave: 'triangle', hat: false, drive: 0.65
+          },
+          // Act III: Sentinel Tension (D-Minor Driving Synth)
+          {
+            bpm: 110,
+            bass: [73.42, 73.42, 58.27, 65.41], // D2, D2, Bb1, C2
+            chords: [[293.66, 349.23, 440.00], [293.66, 349.23, 523.25], [233.08, 293.66, 349.23], [261.63, 329.63, 392.00]],
+            arp: [587.33, 698.46, 880.00, 698.46, 523.25, 659.25, 783.99, 659.25],
+            arpWave: 'triangle', bassWave: 'sawtooth', hat: true, drive: 0.78
+          },
+          // Act IV: Abyssal Quantum (F-Minor Hypnotic)
+          {
+            bpm: 118,
+            bass: [87.31, 69.30, 77.78, 65.41], // F2, Db2, Eb2, C2
+            chords: [[174.61, 207.65, 261.63], [277.18, 349.23, 415.30], [311.13, 392.00, 466.16], [261.63, 329.63, 392.00]],
+            arp: [349.23, 415.30, 523.25, 698.46, 622.25, 523.25, 466.16, 415.30],
+            arpWave: 'sawtooth', bassWave: 'sawtooth', hat: true, drive: 0.85
+          },
+          // Act V: Transcendental Oblivion (E-Phrygian Boss Symphony)
+          {
+            bpm: 126,
+            bass: [82.41, 87.31, 73.42, 65.41], // E2, F2, D2, C2
+            chords: [[164.81, 196.00, 246.94], [174.61, 220.00, 261.63], [146.83, 174.61, 220.00], [164.81, 207.65, 246.94]],
+            arp: [329.63, 349.23, 493.88, 659.25, 698.46, 659.25, 493.88, 392.00],
+            arpWave: 'sawtooth', bassWave: 'sawtooth', hat: true, drive: 0.95
+          }
+        ];
+      }
+
+      ensureMaster() {
+        sfx.init();
+        if (!sfx.ctx) return false;
+        if (!this.masterGain) {
+          this.masterGain = sfx.ctx.createGain();
+          this.masterGain.gain.value = 0.0001;
+          this.masterGain.connect(sfx.ctx.destination);
+        }
+        return true;
+      }
+
+      setActForLevel(levelIndex) {
+        const newAct = Math.max(0, Math.min(4, Math.floor(levelIndex / 10)));
+        if (this.act !== newAct) {
+          this.act = newAct;
+          if (this.running) {
+            clearInterval(this.timer);
+            this.scheduleLoop();
+          }
+        }
+      }
+
+      start() {
+        if (!this.enabled) return;
+        if (!this.ensureMaster()) return;
+        if (sfx.ctx.state === 'suspended') sfx.ctx.resume();
+        const now = sfx.ctx.currentTime;
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setTargetAtTime(0.24, now, 0.35);
+        if (this.running) return;
+        this.running = true;
+        this.scheduleLoop();
+      }
+
+      stop() {
+        this.running = false;
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        if (this.masterGain && sfx.ctx) {
+          const now = sfx.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(0.0001, now, 0.15);
+        }
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        try { localStorage.setItem(MUSIC_PREF_KEY, this.enabled ? 'on' : 'off'); } catch (e) {}
+        if (this.enabled) this.start();
+        else this.stop();
+        return this.enabled;
+      }
+
+      scheduleLoop() {
+        const tr = this.tracks[this.act];
+        const stepMs = (60 / tr.bpm / 2) * 1000; // 8th-note pulse
+        this.timer = setInterval(() => this.tick(), stepMs);
+      }
+
+      playVoice(freq, dur, type, vol, cutoff = 1800, detune = 0) {
+        if (!sfx.ctx || !this.masterGain || !this.enabled) return;
+        const now = sfx.ctx.currentTime;
+        const osc = sfx.ctx.createOscillator();
+        const filter = sfx.ctx.createBiquadFilter();
+        const gain = sfx.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (detune) osc.detune.setValueAtTime(detune, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(cutoff, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(180, cutoff * 0.4), now + dur);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + Math.min(0.04, dur * 0.25));
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.04);
+      }
+
+      playHat(vol = 0.03) {
+        if (!sfx.ctx || !this.masterGain || !this.enabled) return;
+        const now = sfx.ctx.currentTime;
+        const len = Math.floor(sfx.ctx.sampleRate * 0.035);
+        const buf = sfx.ctx.createBuffer(1, len, sfx.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        const src = sfx.ctx.createBufferSource();
+        src.buffer = buf;
+        const hp = sfx.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 6500;
+        const g = sfx.ctx.createGain();
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+        src.connect(hp); hp.connect(g); g.connect(this.masterGain);
+        src.start(now);
+      }
+
+      tick() {
+        if (!this.enabled || !sfx.ctx || sfx.ctx.state !== 'running') return;
+        const tr = this.tracks[this.act];
+        const s = this.stepIdx;
+        const bar = Math.floor(s / 8) % tr.bass.length;
+        const beatInBar = s % 8;
+        const stepSec = 60 / tr.bpm / 2;
+
+        // Warm ambient chord pad on beat 0 of every bar
+        if (beatInBar === 0) {
+          tr.chords[bar].forEach((f, idx) => {
+            this.playVoice(f, stepSec * 7.8, 'triangle', 0.075, 950, idx === 1 ? 5 : -4);
+          });
+        }
+
+        // Bass pulse
+        const bassNote = tr.bass[bar];
+        if (beatInBar % 2 === 0 || (tr.drive > 0.75 && beatInBar === 7)) {
+          const octMult = (beatInBar === 6 && tr.drive > 0.7) ? 2 : 1;
+          this.playVoice(bassNote * octMult, stepSec * 1.45, tr.bassWave, 0.14 * tr.drive, 520);
+        }
+
+        // Crystalline / cyber arpeggio
+        const playArp = tr.drive >= 0.78 || (beatInBar % 2 === 0) || (beatInBar === 5);
+        if (playArp) {
+          const arpNote = tr.arp[(s + bar * 2) % tr.arp.length];
+          this.playVoice(arpNote, stepSec * 1.15, tr.arpWave, 0.052 * tr.drive, 2200);
+        }
+
+        // Soft rhythmic hi-hat pulse in Acts III–V
+        if (tr.hat && (beatInBar % 2 === 1 || (this.act === 4 && beatInBar === 6))) {
+          this.playHat(this.act === 4 ? 0.032 : 0.02);
+        }
+
+        this.stepIdx = (this.stepIdx + 1) % 64;
+      }
+    }
+    const music = new MusicEngine();
 
     /**
      * ============================================================================
@@ -963,9 +2433,17 @@
       Textures.crumble = createStoneTexture('#2b1e3e', 'rgba(192, 132, 252, 0.45)', true);
       Textures.anchorPad = createStoneTexture('#232d40', 'rgba(250, 204, 21, 0.65)', false);
       Textures.turnPad = createStoneTexture('#2d2214', 'rgba(245, 158, 11, 0.7)', false);
+      Textures.turnCCWPad = createStoneTexture('#311810', 'rgba(251, 146, 60, 0.75)', false);
+      Textures.warpPad = createStoneTexture('#241236', 'rgba(232, 121, 249, 0.75)', false);
+      Textures.warp2Pad = createStoneTexture('#0d2b30', 'rgba(45, 212, 191, 0.8)', false);
+      Textures.boostPad = createStoneTexture('#112645', 'rgba(56, 189, 248, 0.9)', false);
       Textures.reticleHoriz = createReticleTexture('#67e8f9', 'rgba(56, 189, 248, 0.18)', false);
       Textures.reticleVert = createReticleTexture('#34d399', 'rgba(16, 185, 129, 0.22)', true);
+      Textures.reticleWarp = createReticleTexture('#e879f9', 'rgba(217, 70, 239, 0.24)', true);
+      Textures.reticleWarp2 = createReticleTexture('#2dd4bf', 'rgba(20, 184, 166, 0.26)', true);
       Textures.reticleHover = createReticleTexture('#fde047', 'rgba(250, 204, 21, 0.28)', false);
+      Textures.reticleDanger = createReticleTexture('#fb7185', 'rgba(244, 63, 94, 0.26)', false);
+      Textures.reticleEnemyNext = createReticleTexture('#f43f5e', 'rgba(225, 29, 72, 0.16)', true);
     }
 
     /**
@@ -1016,11 +2494,12 @@
     const backdropGroup = new THREE.Group();
     const boardGroup = new THREE.Group();
     const railsGroup = new THREE.Group();
+    const enemiesGroup = new THREE.Group();
     const guidesGroup = new THREE.Group();
     const trailGroup = new THREE.Group();
     const effectsGroup = new THREE.Group();
     const editorBlueprintGroup = new THREE.Group();
-    scene.add(backdropGroup, boardGroup, railsGroup, guidesGroup, trailGroup, effectsGroup, editorBlueprintGroup);
+    scene.add(backdropGroup, boardGroup, railsGroup, enemiesGroup, guidesGroup, trailGroup, effectsGroup, editorBlueprintGroup);
 
     // Deep Cosmic Backdrop (Stars + Rotating Architectural Halo Rings + Abyss Grid)
     const starCount = 260;
@@ -1210,6 +2689,154 @@
       return g;
     }
 
+    // Sculpted 3D Counter-Clockwise Turn Bumper Arrow (Neon Orange 90° CCW)
+    function createSculptedTurnCCWArrow3D() {
+      const g = new THREE.Group();
+      const arrowMat = new THREE.MeshStandardMaterial({
+        color: 0xffedd5,
+        emissive: 0xf97316,
+        emissiveIntensity: 0.9,
+        metalness: 0.45,
+        roughness: 0.2
+      });
+
+      const sweep = Math.PI * 1.35;
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.036, 10, 24, sweep), arrowMat);
+      arc.rotation.x = -Math.PI / 2; // Mirror to sweep counter-clockwise when viewed from +Y
+      arc.position.y = 0.16;
+      g.add(arc);
+
+      const tipX = Math.cos(sweep) * 0.22;
+      const tipZ = -Math.sin(sweep) * 0.22;
+      const tanDir = new THREE.Vector3(-Math.sin(sweep), 0, -Math.cos(sweep)).normalize();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.19, 10), arrowMat);
+      cone.position.set(tipX, 0.16, tipZ);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tanDir);
+      g.add(cone);
+
+      return g;
+    }
+
+    // Sculpted 3D Quantum Warp Portal Builder (Pair 1 = Violet W, Pair 2 = Teal X)
+    function createSculptedWarp3D(isSecondPair = false) {
+      const g = new THREE.Group();
+      const c1 = isSecondPair ? 0xccfbf1 : 0xf5d0fe;
+      const e1 = isSecondPair ? 0x14b8a6 : 0xd946ef;
+      const c2 = isSecondPair ? 0xe0f2fe : 0xe0e7ff;
+      const e2 = isSecondPair ? 0x06b6d4 : 0x8b5cf6;
+
+      const outer = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.026, 8, 28),
+        new THREE.MeshStandardMaterial({ color: c1, emissive: e1, emissiveIntensity: 1.0, metalness: 0.6, roughness: 0.15 })
+      );
+      outer.rotation.x = Math.PI / 2;
+      outer.position.y = 0.22;
+      g.add(outer);
+
+      const inner = new THREE.Mesh(
+        new THREE.TorusGeometry(0.2, 0.02, 8, 24),
+        new THREE.MeshStandardMaterial({ color: c2, emissive: e2, emissiveIntensity: 1.0 })
+      );
+      inner.position.y = 0.34;
+      g.add(inner);
+
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.085, 12, 12),
+        new THREE.MeshBasicMaterial({ color: isSecondPair ? 0x99f6e4 : 0xfef08a })
+      );
+      orb.position.y = 0.34;
+      g.add(orb);
+
+      const light = new THREE.PointLight(e1, 1.4, 3.4);
+      light.position.y = 0.45;
+      g.add(light);
+
+      g.userData = { outer, inner, orb };
+      return g;
+    }
+
+    // Sculpted 3D Surge Pad Builder (+2 Stride Overclock!)
+    function createSculptedBoost3D() {
+      const g = new THREE.Group();
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: 0xbae6fd,
+        emissive: 0x0ea5e9,
+        emissiveIntensity: 1.0,
+        metalness: 0.7,
+        roughness: 0.15
+      });
+
+      const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.022, 6, 6), ringMat);
+      r1.rotation.x = Math.PI / 2;
+      r1.position.y = 0.18;
+      g.add(r1);
+
+      const r2 = new THREE.Mesh(
+        new THREE.TorusGeometry(0.21, 0.02, 6, 6),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0x38bdf8, emissiveIntensity: 1.1 })
+      );
+      r2.rotation.x = Math.PI / 2;
+      r2.position.y = 0.32;
+      g.add(r2);
+
+      const spire = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.24, 6),
+        new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+      );
+      spire.position.y = 0.42;
+      g.add(spire);
+
+      g.userData = { r1, r2, spire };
+      return g;
+    }
+
+    // Sculpted 3D Crimson Sentinel Drone Builder
+    function createSentinelMesh3D() {
+      const g = new THREE.Group();
+
+      // Dark obsidian-crimson hovering base ring
+      const baseRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.028, 6, 6),
+        new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xbe123c, emissiveIntensity: 0.75, metalness: 0.75, roughness: 0.25 })
+      );
+      baseRing.rotation.x = Math.PI / 2;
+      baseRing.position.y = 0.24;
+      g.add(baseRing);
+
+      // Spiked inverted obsidian core
+      const core = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.24, 0),
+        new THREE.MeshStandardMaterial({ color: 0x1e1120, emissive: 0x881337, emissiveIntensity: 0.5, metalness: 0.85, roughness: 0.2 })
+      );
+      core.scale.set(1.0, 1.35, 1.0);
+      core.position.y = 0.56;
+      core.castShadow = true;
+      g.add(core);
+
+      // Glowing crimson scanner eye
+      const eye = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xff2a55 })
+      );
+      eye.position.y = 0.56;
+      g.add(eye);
+
+      // Outer jagged orbital defense ring
+      const orbitRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.35, 0.02, 6, 4),
+        new THREE.MeshStandardMaterial({ color: 0xfda4af, emissive: 0xf43f5e, emissiveIntensity: 0.95, metalness: 0.6, roughness: 0.2 })
+      );
+      orbitRing.position.y = 0.56;
+      g.add(orbitRing);
+
+      const light = new THREE.PointLight(0xf43f5e, 1.8, 3.6);
+      light.position.y = 0.6;
+      g.add(light);
+
+      g.userData = { core, eye, orbitRing, baseRing };
+      return g;
+    }
+
     // ==================== 3D COORDINATE & CAMERA SYSTEM ====================
     const TILE_SIZE = 1.18;
     const LAYER_HEIGHT = 1.48;
@@ -1247,7 +2874,7 @@
       if (aspect < 0.72) dist *= (0.78 / Math.max(aspect, 0.45));
       camState.targetYaw = 0.64;
       camState.targetPitch = 0.54;
-      camState.targetDist = Math.min(18, Math.max(7.2, dist));
+      camState.targetDist = Math.min(30, Math.max(7.2, dist));
       camState.targetLookAtY = 0;
     }
 
@@ -1276,12 +2903,83 @@
 
     /**
      * ============================================================================
-     * 6. GAME STATE & PERSISTENCE
+     * 6. PILOT ACCOUNTS, LOGIN, PERSISTENCE & GAME STATE
      * ============================================================================
      */
-    const STORAGE_KEY = 'tempo_grid_3d_spatial_v1';
+    const LEGACY_STORAGE_KEY = 'tempo_grid_3d_spatial_v1';
+    const ACCOUNTS_KEY = 'tempo_grid_3d_accounts_v1';
+    const SESSION_KEY = 'tempo_grid_3d_session_v1';
+
+    let accountsDB = {};
+    try { accountsDB = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (e) {}
+
+    let currentPilot = null; // lowercase username key when logged in, or null for Guest
     let progress = {};
-    try { progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+    try { progress = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}'); } catch (e) {}
+
+    function hashPin(username, pin) {
+      const str = `${username.toLowerCase()}::tempo3d::${pin}`;
+      let h1 = 0x811c9dc5, h2 = 0x1000193;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i * 31);
+        h2 = Math.imul(h2, 0x27d4eb2d);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, '0')) + ((h2 >>> 0).toString(16).padStart(8, '0'));
+    }
+
+    function persistAccountsDB() {
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountsDB)); } catch (e) {}
+    }
+
+    function getCurrentAccount() {
+      return currentPilot ? accountsDB[currentPilot] || null : null;
+    }
+
+    function updateAccountHeaderUI() {
+      const dot = document.getElementById('account-dot');
+      const label = document.getElementById('account-label');
+      const acc = getCurrentAccount();
+      if (acc) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        label.textContent = acc.displayName.toUpperCase();
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        label.textContent = 'LOGIN';
+      }
+      if (typeof updateSplashUI === 'function') updateSplashUI();
+    }
+
+    function savePilotState() {
+      if (state.isCustomTest || state.mode !== 'PLAY') return;
+      const acc = getCurrentAccount();
+      if (!acc) {
+        try { localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+        return;
+      }
+      acc.currentLevelIndex = state.levelIndex;
+      acc.progress = progress;
+      acc.activeRun = state.won ? null : {
+        levelIndex: state.levelIndex,
+        playerL: state.playerL,
+        playerR: state.playerR,
+        playerC: state.playerC,
+        stride: state.stride,
+        moves: state.moves,
+        turn: state.turn,
+        captured: state.captured,
+        crumbledList: Array.from(state.crumbledSet),
+        trailCoords: state.trailCoords.slice(-12),
+        history: state.history.slice(-24).map(h => ({
+          l: h.l, r: h.r, c: h.c, stride: h.stride, moves: h.moves, turn: h.turn,
+          crumbledList: Array.from(h.crumbledSet), trailCoords: h.trailCoords.slice(-12)
+        }))
+      };
+      acc.updatedAt = Date.now();
+      persistAccountsDB();
+    }
 
     function saveProgress(levelId, moves, par) {
       const stars = moves <= par ? 3 : (moves <= par + 2 ? 2 : 1);
@@ -1292,8 +2990,53 @@
           stars: Math.max(stars, prev?.stars || 0),
           bestMoves: prev ? Math.min(moves, prev.bestMoves) : moves
         };
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
       }
+      const acc = getCurrentAccount();
+      if (acc) {
+        acc.progress = progress;
+        // Advance saved position to next level if available
+        acc.currentLevelIndex = Math.min(LEVELS.length - 1, Math.max(acc.currentLevelIndex || 0, levelId + 1));
+        acc.activeRun = null;
+        acc.updatedAt = Date.now();
+        persistAccountsDB();
+      } else {
+        try { localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+      }
+    }
+
+    function resumePilotAccount(usernameKey, showWelcome = true) {
+      const acc = accountsDB[usernameKey];
+      if (!acc) return false;
+      currentPilot = usernameKey;
+      try { localStorage.setItem(SESSION_KEY, usernameKey); } catch (e) {}
+      progress = acc.progress ? JSON.parse(JSON.stringify(acc.progress)) : {};
+      updateAccountHeaderUI();
+
+      const targetIdx = Math.max(0, Math.min(LEVELS.length - 1, acc.currentLevelIndex || 0));
+      const run = acc.activeRun;
+      if (run && run.levelIndex === targetIdx && run.moves > 0 && !run.captured) {
+        loadLevel(targetIdx, false);
+        state.playerL = run.playerL;
+        state.playerR = run.playerR;
+        state.playerC = run.playerC;
+        state.stride = run.stride;
+        state.moves = run.moves;
+        state.turn = run.turn || run.moves;
+        state.captured = false;
+        state.crumbledSet = new Set(run.crumbledList || []);
+        state.trailCoords = run.trailCoords && run.trailCoords.length ? run.trailCoords : [{ l: state.playerL, r: state.playerR, c: state.playerC }];
+        state.history = (run.history || []).map(h => ({
+          l: h.l, r: h.r, c: h.c, stride: h.stride, moves: h.moves, turn: h.turn || h.moves,
+          crumbledSet: new Set(h.crumbledList || []), trailCoords: h.trailCoords || []
+        }));
+        build3DBoard();
+        updateHUD();
+        if (showWelcome) showToast(`Welcome back, ${acc.displayName}! Resumed Level ${targetIdx + 1} (Move ${state.moves})`, 2800);
+      } else {
+        loadLevel(targetIdx, false);
+        if (showWelcome) showToast(`Welcome back, ${acc.displayName}! Level ${targetIdx + 1} ready.`, 2600);
+      }
+      return true;
     }
 
     const XRAY_MODES = ['SMART', 'ALL', 'FOCUS'];
@@ -1311,22 +3054,30 @@
       playerC: 0,
       stride: 1,
       moves: 0,
+      turn: 0,
       par: 4,
       crumbledSet: new Set(),
       history: [],
       trailCoords: [],
       isAnimating: false,
       won: false,
+      captured: false,
       legalMoves: {},
+      enemiesExp: [],
+      enemyPeriod: 1,
       xrayModeIdx: 0, // 0=SMART (dim upper layers), 1=ALL (solid), 2=FOCUS (isolate player layer)
 
       // 3D Live References
       tileEntries: {}, // "l,r,c" -> { group, type, l, materials: [] }
+      enemyMeshes: [],
+      enemyNextRings: [],
       targetMeshes: [],
       targetGuideGroups: {}, // dirIndex -> { group, reticle, origMat, endWorldPos }
       hoveredDir: null,
       animatedAnchors: [],
       animatedTurns: [],
+      animatedWarps: [],
+      animatedBoosts: [],
       exitVortex: null,
       exitParticles: null,
       shockwaves: [],
@@ -1401,7 +3152,7 @@
 
     function isPassableForShaft(grid, l, r, c) {
       const t = grid[l][r][c];
-      if (t === TILE.VOID || t === TILE.WALL || t === TILE.TURN) return false;
+      if (t === TILE.VOID || t === TILE.WALL || t === TILE.TURN || t === TILE.TURN_CCW) return false;
       if (state.mode === 'PLAY' && state.crumbledSet.has(`${l},${r},${c}`)) return false;
       return true;
     }
@@ -1409,13 +3160,18 @@
     function build3DBoard() {
       clearGroup(boardGroup);
       clearGroup(railsGroup);
+      clearGroup(enemiesGroup);
       clearGroup(guidesGroup);
       clearGroup(trailGroup);
       clearGroup(editorBlueprintGroup);
 
       state.tileEntries = {};
+      state.enemyMeshes = [];
+      state.enemyNextRings = [];
       state.animatedAnchors = [];
       state.animatedTurns = [];
+      state.animatedWarps = [];
+      state.animatedBoosts = [];
       state.exitVortex = null;
       state.exitParticles = null;
       state.editorSlots = [];
@@ -1568,6 +3324,44 @@
               arrow3D.position.y = 0.12;
               tileGroup.add(arrow3D);
               state.animatedTurns.push(arrow3D);
+            } else if (t === TILE.TURN_CCW) {
+              const pad = new THREE.Mesh(
+                new THREE.BoxGeometry(0.94, 0.28, 0.94),
+                new THREE.MeshStandardMaterial({ map: Textures.turnCCWPad, roughness: 0.35, metalness: 0.55 })
+              );
+              pad.position.y = 0.04;
+              pad.castShadow = true;
+              tileGroup.add(pad);
+
+              const arrow3D = createSculptedTurnCCWArrow3D();
+              arrow3D.position.y = 0.12;
+              tileGroup.add(arrow3D);
+              state.animatedTurns.push(arrow3D);
+            } else if (t === TILE.WARP || t === TILE.WARP2) {
+              const isPair2 = t === TILE.WARP2;
+              const pad = new THREE.Mesh(
+                padGeo,
+                new THREE.MeshStandardMaterial({ map: isPair2 ? Textures.warp2Pad : Textures.warpPad, roughness: 0.35, metalness: 0.45 })
+              );
+              pad.receiveShadow = true;
+              tileGroup.add(pad);
+
+              const warp3D = createSculptedWarp3D(isPair2);
+              warp3D.position.y = 0.06;
+              tileGroup.add(warp3D);
+              state.animatedWarps.push(warp3D);
+            } else if (t === TILE.BOOST) {
+              const pad = new THREE.Mesh(
+                padGeo,
+                new THREE.MeshStandardMaterial({ map: Textures.boostPad, roughness: 0.35, metalness: 0.5 })
+              );
+              pad.receiveShadow = true;
+              tileGroup.add(pad);
+
+              const boost3D = createSculptedBoost3D();
+              boost3D.position.y = 0.08;
+              tileGroup.add(boost3D);
+              state.animatedBoosts.push(boost3D);
             } else if (t === TILE.EXIT) {
               const dais = new THREE.Mesh(
                 padGeo,
@@ -1642,8 +3436,8 @@
               tileGroup.add(lip);
             }
 
-            // Keep Exit always clearly visible even in X-Ray mode
-            const finalOp = t === TILE.EXIT ? Math.max(layerOp, 0.88) : layerOp;
+            // Keep Exit and Quantum Warps clearly visible even in X-Ray mode
+            const finalOp = (t === TILE.EXIT || t === TILE.WARP || t === TILE.WARP2) ? Math.max(layerOp, 0.88) : layerOp;
             applyLayerOpacityToMesh(tileGroup, finalOp);
 
             boardGroup.add(tileGroup);
@@ -1687,10 +3481,36 @@
         }
       }
 
+      // Draw Quantum Warp Tether Arcs connecting paired W (Violet) & X (Teal) portals across 3D space
+      [
+        { ch: TILE.WARP, color: 0xe879f9, lift: 0.95 },
+        { ch: TILE.WARP2, color: 0x2dd4bf, lift: 1.25 }
+      ].forEach(({ ch, color, lift }) => {
+        const pair = findCharCoords3D(grid, ch);
+        if (pair.length === 2) {
+          const w1 = gridToWorld3D(pair[0][0], pair[0][1], pair[0][2], layers, rows, cols);
+          const w2 = gridToWorld3D(pair[1][0], pair[1][1], pair[1][2], layers, rows, cols);
+          const mid = new THREE.Vector3().addVectors(w1, w2).multiplyScalar(0.5);
+          mid.y += lift;
+          const curve = new THREE.QuadraticBezierCurve3(
+            new THREE.Vector3(w1.x, w1.y + 0.38, w1.z),
+            mid,
+            new THREE.Vector3(w2.x, w2.y + 0.38, w2.z)
+          );
+          const tether = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(curve.getPoints(28)),
+            new THREE.LineDashedMaterial({ color, dashSize: 0.22, gapSize: 0.14, transparent: true, opacity: 0.48 })
+          );
+          tether.computeLineDistances();
+          railsGroup.add(tether);
+        }
+      });
+
       if (state.mode === 'PLAY') {
         playerGroup.visible = true;
         const pPos = gridToWorld3D(state.playerL, state.playerR, state.playerC, layers, rows, cols);
         playerGroup.position.set(pPos.x, pPos.y + 0.1, pPos.z);
+        buildEnemies3D();
         buildMoveGuides3D();
         buildTrail3D();
       } else {
@@ -1699,6 +3519,67 @@
       }
 
       updateLayerLadder();
+    }
+
+    function buildEnemies3D() {
+      clearGroup(enemiesGroup);
+      state.enemyMeshes = [];
+      state.enemyNextRings = [];
+      if (state.mode !== 'PLAY' || !state.enemiesExp || state.enemiesExp.length === 0) return;
+
+      state.enemiesExp.forEach((enemy) => {
+        // Subtle crimson patrol rail connecting waypoints
+        const railPts = enemy.path.map(pt => {
+          const wp = gridToWorld3D(pt[0], pt[1], pt[2], state.layers, state.rows, state.cols);
+          return new THREE.Vector3(wp.x, wp.y + 0.18, wp.z);
+        });
+        if (enemy.mode === 'loop' && railPts.length > 2) railPts.push(railPts[0].clone());
+        const railLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(railPts),
+          new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.32 })
+        );
+        enemiesGroup.add(railLine);
+
+        // Current & Next-Turn Positions
+        const curCoord = getEnemyPos(enemy, state.turn);
+        const nextCoord = getEnemyPos(enemy, state.turn + 1);
+        if (!curCoord) return;
+
+        const curWorld = gridToWorld3D(curCoord[0], curCoord[1], curCoord[2], state.layers, state.rows, state.cols);
+        const mesh = createSentinelMesh3D();
+        mesh.position.set(curWorld.x, curWorld.y + 0.1, curWorld.z);
+        enemiesGroup.add(mesh);
+        state.enemyMeshes.push({ mesh, enemy });
+
+        // Next-Turn Danger Indicator Ring + Directional Threat Vector
+        if (nextCoord && !state.won && !state.captured) {
+          const nextWorld = gridToWorld3D(nextCoord[0], nextCoord[1], nextCoord[2], state.layers, state.rows, state.cols);
+          const warnRing = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.84, 0.84),
+            new THREE.MeshBasicMaterial({ map: Textures.reticleEnemyNext, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+          );
+          warnRing.rotation.x = -Math.PI / 2;
+          warnRing.position.set(nextWorld.x, nextWorld.y + 0.13, nextWorld.z);
+          warnRing.renderOrder = 4;
+          enemiesGroup.add(warnRing);
+          state.enemyNextRings.push(warnRing);
+
+          // Glowing crimson intent beam from Sentinel -> next tile
+          const a = new THREE.Vector3(curWorld.x, curWorld.y + 0.34, curWorld.z);
+          const b = new THREE.Vector3(nextWorld.x, nextWorld.y + 0.22, nextWorld.z);
+          const seg = new THREE.Vector3().subVectors(b, a);
+          const len = seg.length();
+          if (len > 0.05) {
+            const beam = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.022, 0.042, len, 6),
+              new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.55 })
+            );
+            beam.position.copy(a).add(b).multiplyScalar(0.5);
+            beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), seg.clone().normalize());
+            enemiesGroup.add(beam);
+          }
+        }
+      });
     }
 
     function buildMoveGuides3D() {
@@ -1710,19 +3591,27 @@
       state.hoveredDir = null;
       ghostPreview.visible = false;
 
-      if (state.mode !== 'PLAY' || state.isAnimating || state.won) {
+      if (state.mode !== 'PLAY' || state.isAnimating || state.won || state.captured) {
         updateVerticalButtons();
+        if (state.captured) checkLockout();
         return;
       }
 
       for (let d = 0; d < 6; d++) {
-        const res = simulateMove3D(state.grid, state.crumbledSet, state.playerL, state.playerR, state.playerC, state.stride, d);
+        const res = simulateMove3D(
+          state.grid, state.crumbledSet,
+          state.playerL, state.playerR, state.playerC,
+          state.stride, d, state.enemiesExp, state.turn, true
+        );
         if (!res) continue;
         state.legalMoves[d] = res;
 
         const isVert = d >= 4;
-        const guideColor = isVert ? 0x34d399 : 0x38bdf8;
-        const badgeColor = isVert ? '#6ee7b7' : '#67e8f9';
+        const isDanger = !!res.intercepted;
+        const isWarp = !!res.warped;
+        const isWarp2 = res.warpPair === 2;
+        const guideColor = isDanger ? 0xf43f5e : (isWarp ? (isWarp2 ? 0x2dd4bf : 0xe879f9) : (isVert ? 0x34d399 : 0x38bdf8));
+        const badgeColor = isDanger ? '#fda4af' : (isWarp ? (isWarp2 ? '#5eead4' : '#f0abfc') : (isVert ? '#6ee7b7' : '#67e8f9'));
         const dirGroup = new THREE.Group();
 
         // Build 3D trajectory points
@@ -1740,7 +3629,7 @@
           const segLen = segVec.length();
           const tube = new THREE.Mesh(
             new THREE.CylinderGeometry(isVert ? 0.045 : 0.032, isVert ? 0.045 : 0.032, segLen, 8),
-            new THREE.MeshBasicMaterial({ color: guideColor, transparent: true, opacity: isVert ? 0.72 : 0.58 })
+            new THREE.MeshBasicMaterial({ color: guideColor, transparent: true, opacity: isDanger ? 0.55 : (isVert ? 0.72 : 0.58) })
           );
           tube.position.copy(a).add(b).multiplyScalar(0.5);
           tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), segVec.clone().normalize());
@@ -1750,39 +3639,44 @@
         // Animated Flowing Energy Orb along the path
         const orb = new THREE.Mesh(
           new THREE.SphereGeometry(0.085, 10, 10),
-          new THREE.MeshBasicMaterial({ color: 0xffffff })
+          new THREE.MeshBasicMaterial({ color: isDanger ? 0xfb7185 : (isWarp ? (isWarp2 ? 0x99f6e4 : 0xf5d0fe) : 0xffffff) })
         );
         dirGroup.add(orb);
         state.flowOrbs.push({ mesh: orb, pts, phase: d * 0.17 });
 
-        // Clickable Landing Target Reticle + Invisible 3D Hit Box for Effortless Clicking
+        // Clickable Landing Target Reticle (placed on the clicked landing tile, i.e., warp entry if warping)
+        const clickL = isWarp ? res.landL : res.l;
+        const clickR = isWarp ? res.landR : res.r;
+        const clickC = isWarp ? res.landC : res.c;
+        const clickWorld = gridToWorld3D(clickL, clickR, clickC, state.layers, state.rows, state.cols);
         const endWorld = gridToWorld3D(res.l, res.r, res.c, state.layers, state.rows, state.cols);
+
         const retMat = new THREE.MeshBasicMaterial({
-          map: isVert ? Textures.reticleVert : Textures.reticleHoriz,
+          map: isDanger ? Textures.reticleDanger : (isWarp ? (isWarp2 ? Textures.reticleWarp2 : Textures.reticleWarp) : (isVert ? Textures.reticleVert : Textures.reticleHoriz)),
           transparent: true,
           depthWrite: false,
           side: THREE.DoubleSide
         });
         const reticle = new THREE.Mesh(new THREE.PlaneGeometry(0.98, 0.98), retMat);
         reticle.rotation.x = -Math.PI / 2;
-        reticle.position.set(endWorld.x, endWorld.y + 0.14, endWorld.z);
+        reticle.position.set(clickWorld.x, clickWorld.y + 0.15, clickWorld.z);
         reticle.renderOrder = 5;
         dirGroup.add(reticle);
 
-        // Generous 3D Hit Volume (easier to tap/click from any 3D angle!)
+        // Generous 3D Hit Volume
         const hitBox = new THREE.Mesh(
           new THREE.BoxGeometry(1.02, 0.56, 1.02),
           new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
         );
-        hitBox.position.set(endWorld.x, endWorld.y + 0.25, endWorld.z);
+        hitBox.position.set(clickWorld.x, clickWorld.y + 0.25, clickWorld.z);
         hitBox.userData = { isTarget: true, dirIndex: d };
         dirGroup.add(hitBox);
         state.targetMeshes.push(hitBox);
 
-        // Floating +N Label (with ▲/▼ for vertical moves)
-        const labelStr = isVert ? `+${state.stride} ${DIRS[d].arrow}` : `+${state.stride}`;
-        const label = createTextSprite(labelStr, badgeColor, 50);
-        label.position.set(endWorld.x, endWorld.y + 0.72, endWorld.z);
+        // Floating +N Label (with ⇄ for Quantum Warp or ⚠ for Sentinel Intercept)
+        const labelStr = isDanger ? `⚠ +${state.stride}` : (isWarp ? `⇄ +${state.stride}` : (isVert ? `+${state.stride} ${DIRS[d].arrow}` : `+${state.stride}`));
+        const label = createTextSprite(labelStr, badgeColor, 48);
+        label.position.set(clickWorld.x, clickWorld.y + 0.72, clickWorld.z);
         dirGroup.add(label);
 
         guidesGroup.add(dirGroup);
@@ -1948,8 +3842,8 @@
       btnUp.classList.remove('hidden');
       btnDn.classList.remove('hidden');
 
-      const canUp = !!state.legalMoves[4] && !state.isAnimating && !state.won;
-      const canDn = !!state.legalMoves[5] && !state.isAnimating && !state.won;
+      const canUp = !!state.legalMoves[4] && !state.isAnimating && !state.won && !state.captured;
+      const canDn = !!state.legalMoves[5] && !state.isAnimating && !state.won && !state.captured;
 
       btnUp.disabled = !canUp;
       btnDn.disabled = !canDn;
@@ -2000,16 +3894,36 @@
         badge.classList.add('hidden');
       }
       document.getElementById('xray-label').textContent = XRAY_MODES[state.xrayModeIdx];
+      const enemyPill = document.getElementById('enemy-pill');
+      if (state.mode === 'PLAY' && state.enemiesExp && state.enemiesExp.length > 0) {
+        enemyPill.classList.remove('hidden');
+        document.getElementById('enemy-count-text').textContent = state.enemiesExp.length;
+      } else {
+        enemyPill.classList.add('hidden');
+      }
     }
 
     function checkLockout() {
-      const hasMoves = Object.keys(state.legalMoves).length > 0;
+      const hasSafeMoves = Object.values(state.legalMoves).some(m => !m.intercepted);
+      const hasAnyMoves = Object.keys(state.legalMoves).length > 0;
       const banner = document.getElementById('lockout-banner');
-      if (!hasMoves && !state.won) {
-        document.getElementById('lockout-stride').textContent = state.stride;
+      const titleEl = document.getElementById('lockout-title');
+      const descEl = document.getElementById('lockout-desc');
+
+      if (state.captured) {
+        titleEl.textContent = 'SENTINEL INTERCEPT!';
+        descEl.textContent = 'A Crimson Sentinel caught you. Undo or Restart!';
+        banner.classList.remove('hidden');
+      } else if (!hasAnyMoves && !state.won) {
+        titleEl.textContent = 'LOCKED OUT';
+        descEl.innerHTML = `No legal 3D moves for Stride <span id="lockout-stride">${state.stride}</span>`;
         banner.classList.remove('hidden');
         camState.shake = 0.12;
         sfx.lockout();
+      } else if (!hasSafeMoves && !state.won && state.enemiesExp.length > 0) {
+        titleEl.textContent = 'TRAPPED BY SENTINELS';
+        descEl.textContent = 'Every move is intercepted. Try Undo or Restart!';
+        banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
       }
@@ -2020,23 +3934,27 @@
      * 9. GAMEPLAY FLOW & SMOOTH 3D ANIMATIONS
      * ============================================================================
      */
-    function loadLevel(index) {
+    function loadLevel(index, shouldPersist = true) {
       const lvl = LEVELS[index];
       state.mode = 'PLAY';
       state.isCustomTest = false;
       state.levelIndex = index;
       state.grid = lvl.grid.map(layer => layer.map(row => [...row]));
+      state.enemiesExp = lvl.enemiesExp || [];
+      state.enemyPeriod = lvl.enemyPeriod || 1;
       state.playerL = lvl.start[0];
       state.playerR = lvl.start[1];
       state.playerC = lvl.start[2];
       state.stride = 1;
       state.moves = 0;
+      state.turn = 0;
       state.par = lvl.par;
       state.crumbledSet = new Set();
       state.history = [];
       state.trailCoords = [{ l: state.playerL, r: state.playerR, c: state.playerC }];
       state.isAnimating = false;
       state.won = false;
+      state.captured = false;
 
       document.getElementById('test-play-banner').classList.add('hidden');
       document.getElementById('stride-section').classList.remove('hidden');
@@ -2052,23 +3970,29 @@
       build3DBoard();
       resetCameraFraming();
       updateHUD();
+      music.setActForLevel(index);
+      if (shouldPersist) savePilotState();
     }
 
     function loadCustomLevelForTest(grid, start, par) {
       state.mode = 'PLAY';
       state.isCustomTest = true;
       state.grid = grid.map(layer => layer.map(row => [...row]));
+      state.enemiesExp = [];
+      state.enemyPeriod = 1;
       state.playerL = start[0];
       state.playerR = start[1];
       state.playerC = start[2];
       state.stride = 1;
       state.moves = 0;
+      state.turn = 0;
       state.par = par || '?';
       state.crumbledSet = new Set();
       state.history = [];
       state.trailCoords = [{ l: state.playerL, r: state.playerR, c: state.playerC }];
       state.isAnimating = false;
       state.won = false;
+      state.captured = false;
 
       document.getElementById('test-play-banner').classList.remove('hidden');
       document.getElementById('stride-section').classList.remove('hidden');
@@ -2087,7 +4011,7 @@
     }
 
     async function executeMove(dirIndex) {
-      if (state.mode !== 'PLAY' || state.isAnimating || state.won) return;
+      if (state.mode !== 'PLAY' || state.isAnimating || state.won || state.captured) return;
       const res = state.legalMoves[dirIndex];
       if (!res) return;
 
@@ -2097,6 +4021,7 @@
         c: state.playerC,
         stride: state.stride,
         moves: state.moves,
+        turn: state.turn,
         crumbledSet: new Set(state.crumbledSet),
         trailCoords: [...state.trailCoords]
       });
@@ -2119,7 +4044,14 @@
         spawnCrumbleShards3D(oldL, oldR, oldC);
       }
 
-      // Smooth 3D Step-by-Step Animation
+      // Start synchronized Sentinel patrol glide alongside player movement
+      const totalMoveMs = res.path.reduce((acc, s, idx) => {
+        const prevL = idx === 0 ? oldL : res.path[idx - 1].l;
+        return acc + (s.l !== prevL ? 145 : 120);
+      }, 0);
+      const sentinelAnimPromise = animateSentinelsAdvance(state.turn, state.turn + 1, Math.max(160, totalMoveMs));
+
+      // Smooth 3D Step-by-Step Player Animation
       let prevPos = gridToWorld3D(oldL, oldR, oldC, state.layers, state.rows, state.cols);
       for (let i = 0; i < res.path.length; i++) {
         const step = res.path[i];
@@ -2134,28 +4066,53 @@
         prevPos = nextPos;
       }
 
+      await sentinelAnimPromise;
+
+      // Quantum Warp Flash Effect when landing on a paired Warp Portal (W or X)
+      if (res.warped) {
+        sfx.warp();
+        const wc = res.warpPair === 2 ? 0x2dd4bf : 0xe879f9;
+        spawnShockwave3D(res.landL, res.landR, res.landC, wc);
+        const warpDestWorld = gridToWorld3D(res.l, res.r, res.c, state.layers, state.rows, state.cols);
+        playerGroup.position.set(warpDestWorld.x, warpDestWorld.y + 0.1, warpDestWorld.z);
+        spawnShockwave3D(res.l, res.r, res.c, wc);
+        showToast(`⇄ Quantum Warp to Layer ${res.l + 1}!`, 1900);
+      }
+
       state.playerL = res.l;
       state.playerR = res.r;
       state.playerC = res.c;
       state.stride = res.nextStride;
       state.moves += 1;
+      state.turn += 1;
       state.crumbledSet = res.crumbledSet;
       state.trailCoords.push({ l: res.l, r: res.r, c: res.c });
       state.won = res.won;
+      state.captured = !!res.intercepted;
       state.isAnimating = false;
 
       // Gently shift camera vertical focus slightly toward player's layer
       const newWorld = gridToWorld3D(state.playerL, state.playerR, state.playerC, state.layers, state.rows, state.cols);
       camState.targetLookAtY = newWorld.y * 0.35;
 
-      if (res.hitAnchor && !res.won) {
+      if (state.captured) {
+        sfx.alarm();
+        camState.shake = 0.24;
+        spawnShockwave3D(res.l, res.r, res.c, 0xf43f5e);
+        showToast('◈ Intercepted by Crimson Sentinel!', 2600);
+      } else if (res.hitAnchor && !res.won) {
         sfx.anchor();
         spawnShockwave3D(res.l, res.r, res.c, 0xfacc15);
         showToast('⚓ Anchor! Stride reset to 1');
+      } else if (res.hitBoost && !res.won) {
+        sfx.boost();
+        spawnShockwave3D(res.l, res.r, res.c, 0x38bdf8);
+        showToast(`⚡ Surge Overclock! Stride jumped +2 to ${state.stride}!`, 2100);
       }
 
       build3DBoard();
       updateHUD();
+      savePilotState();
 
       if (state.won) {
         sfx.win();
@@ -2163,6 +4120,36 @@
         spawnVictoryFountain3D(res.l, res.r, res.c);
         handleWin();
       }
+    }
+
+    function animateSentinelsAdvance(fromTurn, toTurn, durationMs) {
+      if (!state.enemyMeshes || state.enemyMeshes.length === 0) return Promise.resolve();
+      const transitions = state.enemyMeshes.map(({ mesh, enemy }) => {
+        const c1 = getEnemyPos(enemy, fromTurn);
+        const c2 = getEnemyPos(enemy, toTurn);
+        return {
+          mesh,
+          from: gridToWorld3D(c1[0], c1[1], c1[2], state.layers, state.rows, state.cols),
+          to: gridToWorld3D(c2[0], c2[1], c2[2], state.layers, state.rows, state.cols)
+        };
+      });
+      return new Promise(resolve => {
+        const start = performance.now();
+        function tick(now) {
+          const t = Math.min((now - start) / durationMs, 1);
+          const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+          transitions.forEach(tr => {
+            tr.mesh.position.set(
+              tr.from.x + (tr.to.x - tr.from.x) * ease,
+              tr.from.y + (tr.to.y - tr.from.y) * ease + 0.1,
+              tr.from.z + (tr.to.z - tr.from.z) * ease
+            );
+          });
+          if (t < 1) requestAnimationFrame(tick);
+          else resolve();
+        }
+        requestAnimationFrame(tick);
+      });
     }
 
     function animatePlayerStep3D(fromPos, toPos, durationMs, isVert) {
@@ -2194,13 +4181,16 @@
       state.playerC = prev.c;
       state.stride = prev.stride;
       state.moves = prev.moves;
+      state.turn = prev.turn !== undefined ? prev.turn : prev.moves;
       state.crumbledSet = prev.crumbledSet;
       state.trailCoords = prev.trailCoords;
       state.won = false;
+      state.captured = false;
       const wp = gridToWorld3D(state.playerL, state.playerR, state.playerC, state.layers, state.rows, state.cols);
       camState.targetLookAtY = wp.y * 0.35;
       build3DBoard();
       updateHUD();
+      savePilotState();
     }
 
     function restartLevel() {
@@ -2214,22 +4204,29 @@
     }
 
     function triggerHint() {
-      if (state.mode !== 'PLAY' || state.isAnimating || state.won) return;
+      if (state.mode !== 'PLAY' || state.isAnimating || state.won || state.captured) return;
       sfx.ui();
-      const sol = solveLevel3D(state.grid, state.playerL, state.playerR, state.playerC, state.stride, state.crumbledSet);
+      const sol = solveLevel3D(
+        state.grid, state.playerL, state.playerR, state.playerC,
+        state.stride, state.crumbledSet, state.enemiesExp, state.turn, state.enemyPeriod
+      );
       if (!sol.solvable || sol.moves.length === 0) {
-        showToast('No winning 3D path from here — try Undo or Restart!', 2600);
+        showToast('No safe 3D winning path from here — try Undo or Restart!', 2600);
         sfx.lockout();
         return;
       }
       const bestDir = sol.moves[0];
       const targetRes = state.legalMoves[bestDir];
       if (!targetRes) return;
+      if (targetRes.warped) {
+        spawnShockwave3D(targetRes.landL, targetRes.landR, targetRes.landC, 0xe879f9);
+      }
       spawnShockwave3D(targetRes.l, targetRes.r, targetRes.c, 0xfde047);
       const wp = gridToWorld3D(targetRes.l, targetRes.r, targetRes.c, state.layers, state.rows, state.cols);
       ghostPreview.position.set(wp.x, wp.y + 0.65, wp.z);
       ghostPreview.visible = true;
-      showToast(`Hint: Move ${DIRS[bestDir].name} ${DIRS[bestDir].arrow} (${sol.par} moves left)`, 2800);
+      const warpNote = targetRes.warped ? ' ⇄ Warp' : '';
+      showToast(`Hint: Move ${DIRS[bestDir].name} ${DIRS[bestDir].arrow}${warpNote} (${sol.par} moves left)`, 2800);
     }
 
     function handleWin() {
@@ -2269,16 +4266,46 @@
       sfx.ui();
       const gridEl = document.getElementById('levels-grid');
       gridEl.innerHTML = '';
+
+      let totalStars = 0;
+      LEVELS.forEach((_, idx) => { totalStars += progress[idx]?.stars || 0; });
+      const subEl = document.getElementById('campaign-subtitle');
+      if (subEl) subEl.textContent = `50 BFS-verified 3D puzzles • ★ ${totalStars} / ${LEVELS.length * 3}`;
+
       LEVELS.forEach((lvl, idx) => {
+        if (idx === 0 || idx === 10 || idx === 20 || idx === 30 || idx === 40) {
+          const header = document.createElement('div');
+          header.className = 'col-span-2 flex items-center gap-2 pt-1 pb-0.5';
+          if (idx === 0) {
+            header.innerHTML = '<span class="font-display text-[10px] font-extrabold tracking-widest text-cyan-300">ACT I — FOUNDATIONS (1–10)</span><span class="flex-1 h-px bg-cyan-500/25"></span>';
+          } else if (idx === 10) {
+            header.innerHTML = '<span class="font-display text-[10px] font-extrabold tracking-widest text-emerald-300 mt-1">ACT II — MASTER & 5-LAYER SECTORS (11–20)</span><span class="flex-1 h-px bg-emerald-500/25 mt-1"></span>';
+          } else if (idx === 20) {
+            header.innerHTML = '<span class="font-display text-[10px] font-extrabold tracking-widest text-rose-400 mt-1">ACT III — SENTINEL GAUNTLET (21–30)</span><span class="flex-1 h-px bg-rose-500/35 mt-1"></span>';
+          } else if (idx === 30) {
+            header.innerHTML = '<span class="font-display text-[10px] font-extrabold tracking-widest text-fuchsia-300 mt-1">ACT IV — ABYSSAL SINGULARITY (31–40)</span><span class="flex-1 h-px bg-fuchsia-500/40 mt-1"></span>';
+          } else {
+            header.innerHTML = '<span class="font-display text-[10px] font-extrabold tracking-widest text-amber-300 mt-1">ACT V — TRANSCENDENTAL OBLIVION (41–50)</span><span class="flex-1 h-px bg-amber-400/45 mt-1"></span>';
+          }
+          gridEl.appendChild(header);
+        }
+
         const p = progress[idx];
         const isCurrent = state.mode === 'PLAY' && !state.isCustomTest && state.levelIndex === idx;
         const btn = document.createElement('button');
-        btn.className = `hud-btn rounded-2xl p-3 text-left flex flex-col justify-between ${isCurrent ? 'border-cyan-400 ring-1 ring-cyan-400/50' : ''}`;
+        const borderAccent = idx >= 40 ? 'border-amber-400/45' : (idx >= 30 ? 'border-fuchsia-500/40' : (idx >= 20 ? 'border-rose-500/30' : ''));
+        btn.className = `hud-btn rounded-2xl p-3 text-left flex flex-col justify-between ${isCurrent ? 'border-cyan-400 ring-1 ring-cyan-400/50' : ''} ${borderAccent}`;
         const starsHtml = [1, 2, 3].map(i => `<span class="${p && i <= p.stars ? 'text-amber-400' : 'text-slate-700'}">★</span>`).join('');
         const L = lvl.grid.length, R = lvl.grid[0].length, C = lvl.grid[0][0].length;
+        const badgeBig = L >= 6 ? '<span class="ml-1 px-1 rounded bg-amber-400/25 text-amber-300 text-[8px]">6L</span>'
+          : (C >= 6 ? '<span class="ml-1 px-1 rounded bg-fuchsia-500/25 text-fuchsia-300 text-[8px]">6×6</span>'
+          : (L >= 5 ? '<span class="ml-1 px-1 rounded bg-emerald-500/20 text-emerald-300 text-[8px]">5L</span>' : ''));
+        const eCount = lvl.enemiesExp ? lvl.enemiesExp.length : 0;
+        const badgeEnemy = eCount > 0 ? `<span class="ml-1 px-1 rounded bg-rose-500/25 text-rose-300 text-[8px]">◈${eCount}</span>` : '';
+        const lvlColor = idx >= 40 ? 'text-amber-300' : (idx >= 30 ? 'text-fuchsia-300' : (idx >= 20 ? 'text-rose-300' : (idx >= 10 ? 'text-emerald-300' : 'text-cyan-300')));
         btn.innerHTML = `
           <div class="flex items-center justify-between w-full">
-            <span class="font-display text-xs font-black text-cyan-300">LVL ${idx + 1}</span>
+            <span class="font-display text-xs font-black ${lvlColor}">LVL ${idx + 1}${badgeBig}${badgeEnemy}</span>
             <span class="text-xs">${starsHtml}</span>
           </div>
           <div class="text-xs font-bold text-white mt-1 truncate">${lvl.name}</div>
@@ -2287,6 +4314,7 @@
         btn.addEventListener('click', () => {
           sfx.ui();
           document.getElementById('levels-modal').classList.add('hidden');
+          dismissSplashScreen();
           loadLevel(idx);
         });
         gridEl.appendChild(btn);
@@ -2358,6 +4386,13 @@
           }
         }
         state.editorGrid[l][r][c] = TILE.EXIT;
+      } else if (brush === TILE.WARP || brush === TILE.WARP2) {
+        const existingWarps = findCharCoords3D(state.editorGrid, brush);
+        if (existingWarps.length >= 2 && state.editorGrid[l][r][c] !== brush) {
+          const oldest = existingWarps[0];
+          state.editorGrid[oldest[0]][oldest[1]][oldest[2]] = TILE.FLOOR;
+        }
+        state.editorGrid[l][r][c] = brush;
       } else {
         state.editorGrid[l][r][c] = brush;
       }
@@ -2489,7 +4524,7 @@
 
     renderer.domElement.addEventListener('wheel', (e) => {
       e.preventDefault();
-      camState.targetDist = Math.max(5.5, Math.min(20, camState.targetDist + e.deltaY * 0.008));
+      camState.targetDist = Math.max(5.5, Math.min(32, camState.targetDist + e.deltaY * 0.008));
     }, { passive: false });
 
     renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
@@ -2531,10 +4566,19 @@
       if (!document.getElementById('levels-modal').classList.contains('hidden')) return;
       if (!document.getElementById('help-modal').classList.contains('hidden')) return;
       if (!document.getElementById('share-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('auth-modal').classList.contains('hidden')) return;
+
+      const splashEl = document.getElementById('splash-screen');
+      if (splashEl && !splashEl.classList.contains('hidden')) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissSplashScreen(); }
+        else if (e.key.toLowerCase() === 'm') { e.preventDefault(); toggleMusicUI(); }
+        return;
+      }
 
       const k = e.key.toLowerCase();
       if (k === 'v') { e.preventDefault(); sfx.ui(); resetCameraFraming(); return; }
       if (k === 'x') { e.preventDefault(); cycleXRayMode(); return; }
+      if (k === 'm') { e.preventDefault(); toggleMusicUI(); return; }
 
       if (state.mode !== 'PLAY') return;
       if (k === 'arrowup' || k === 'w') { e.preventDefault(); executeMove(getCameraRelativeCardinal('up')); }
@@ -2554,6 +4598,239 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    // ==================== PILOT LOGIN / PROFILE MODAL LOGIC ====================
+    const authModal = document.getElementById('auth-modal');
+    const authFormView = document.getElementById('auth-form-view');
+    const authProfileView = document.getElementById('auth-profile-view');
+    const authUsernameInput = document.getElementById('auth-username');
+    const authPinInput = document.getElementById('auth-pin');
+    const authErrorEl = document.getElementById('auth-error');
+
+    function showAuthError(msg) {
+      if (!msg) {
+        authErrorEl.classList.add('hidden');
+        authErrorEl.textContent = '';
+      } else {
+        authErrorEl.textContent = msg;
+        authErrorEl.classList.remove('hidden');
+      }
+    }
+
+    function renderSavedPilotsList() {
+      const wrap = document.getElementById('saved-pilots-wrap');
+      const list = document.getElementById('saved-pilots-list');
+      const keys = Object.keys(accountsDB);
+      if (keys.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      list.innerHTML = '';
+      keys.sort((a, b) => (accountsDB[b].updatedAt || 0) - (accountsDB[a].updatedAt || 0)).forEach(k => {
+        const acc = accountsDB[k];
+        const stars = Object.values(acc.progress || {}).reduce((s, v) => s + (v.stars || 0), 0);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full hud-btn rounded-xl px-3 py-1.5 flex items-center justify-between text-left text-xs';
+        row.innerHTML = `
+          <span class="font-display font-bold text-cyan-200 truncate">${acc.displayName}</span>
+          <span class="text-[10px] text-slate-300 shrink-0 ml-2">LVL ${(acc.currentLevelIndex || 0) + 1} • <span class="text-amber-300">★${stars}</span></span>
+        `;
+        row.addEventListener('click', () => {
+          sfx.ui();
+          authUsernameInput.value = acc.displayName;
+          authPinInput.value = '';
+          authPinInput.focus();
+          showAuthError('');
+        });
+        list.appendChild(row);
+      });
+    }
+
+    function openAuthModal() {
+      sfx.ui();
+      showAuthError('');
+      const acc = getCurrentAccount();
+      if (acc) {
+        savePilotState();
+        document.getElementById('auth-modal-title').textContent = 'PILOT PROFILE';
+        document.getElementById('auth-modal-sub').textContent = 'Progress & level position auto-saved';
+        document.getElementById('profile-username').textContent = acc.displayName;
+        document.getElementById('profile-current-lvl').textContent = `LVL ${(acc.currentLevelIndex || 0) + 1}`;
+        const vals = Object.values(acc.progress || {});
+        const cleared = vals.filter(v => v.completed).length;
+        const stars = vals.reduce((s, v) => s + (v.stars || 0), 0);
+        document.getElementById('profile-cleared').textContent = `${cleared}/${LEVELS.length}`;
+        document.getElementById('profile-stars').textContent = `★ ${stars}`;
+        authFormView.classList.add('hidden');
+        authProfileView.classList.remove('hidden');
+      } else {
+        document.getElementById('auth-modal-title').textContent = 'PILOT LOGIN';
+        document.getElementById('auth-modal-sub').textContent = 'Sign in or create a pilot to keep your level position';
+        authFormView.classList.remove('hidden');
+        authProfileView.classList.add('hidden');
+        renderSavedPilotsList();
+      }
+      authModal.classList.remove('hidden');
+    }
+
+    function handleAuthSignIn() {
+      const rawName = authUsernameInput.value.trim();
+      const pin = authPinInput.value;
+      if (rawName.length < 2) { showAuthError('Enter a Pilot Callsign (at least 2 characters).'); return; }
+      if (pin.length < 4) { showAuthError('Enter your Access PIN / Password (at least 4 characters).'); return; }
+      const key = rawName.toLowerCase();
+      const acc = accountsDB[key];
+      if (!acc) { showAuthError('Pilot not found. Click "CREATE PILOT" to register.'); return; }
+      if (acc.passHash !== hashPin(key, pin)) { showAuthError('Incorrect PIN / Password.'); sfx.lockout(); return; }
+
+      sfx.anchor();
+      authPinInput.value = '';
+      authModal.classList.add('hidden');
+      resumePilotAccount(key, true);
+    }
+
+    function handleAuthRegister() {
+      const rawName = authUsernameInput.value.trim();
+      const pin = authPinInput.value;
+      if (rawName.length < 2) { showAuthError('Choose a Pilot Callsign (2–20 characters).'); return; }
+      if (pin.length < 4) { showAuthError('Choose a PIN / Password (at least 4 characters).'); return; }
+      const key = rawName.toLowerCase();
+      if (accountsDB[key]) { showAuthError('Callsign already exists! Click "SIGN IN" instead.'); return; }
+
+      // Carry over current guest level & earned progress into the new account!
+      accountsDB[key] = {
+        displayName: rawName,
+        passHash: hashPin(key, pin),
+        currentLevelIndex: state.isCustomTest ? 0 : state.levelIndex,
+        progress: JSON.parse(JSON.stringify(progress)),
+        activeRun: null,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+      currentPilot = key;
+      try { localStorage.setItem(SESSION_KEY, key); } catch (e) {}
+      savePilotState();
+      updateAccountHeaderUI();
+      sfx.win();
+      authPinInput.value = '';
+      authModal.classList.add('hidden');
+      showToast(`Pilot "${rawName}" created! Position saved at Level ${state.levelIndex + 1}.`, 2800);
+    }
+
+    document.getElementById('btn-account').addEventListener('click', openAuthModal);
+    document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
+    document.getElementById('btn-auth-continue').addEventListener('click', () => authModal.classList.add('hidden'));
+    document.getElementById('btn-auth-signin').addEventListener('click', handleAuthSignIn);
+    document.getElementById('btn-auth-register').addEventListener('click', handleAuthRegister);
+    authPinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuthSignIn(); });
+
+    document.getElementById('btn-auth-signout').addEventListener('click', () => {
+      sfx.ui();
+      savePilotState();
+      currentPilot = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      progress = {};
+      try { progress = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}'); } catch (e) {}
+      updateAccountHeaderUI();
+      authModal.classList.add('hidden');
+      loadLevel(0, false);
+      showToast('Signed out. Playing as Guest.', 2000);
+    });
+
+    document.getElementById('btn-profile-export').addEventListener('click', () => {
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      savePilotState();
+      const payload = JSON.stringify({
+        type: 'tempo_grid_3d_pilot_backup',
+        displayName: acc.displayName,
+        currentLevelIndex: acc.currentLevelIndex,
+        progress: acc.progress,
+        activeRun: acc.activeRun
+      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(() => showToast('Pilot save JSON copied to clipboard!')).catch(() => {
+          window.prompt('Copy your Pilot Save JSON:', payload);
+        });
+      } else {
+        window.prompt('Copy your Pilot Save JSON:', payload);
+      }
+    });
+
+    document.getElementById('btn-profile-import').addEventListener('click', () => {
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      const raw = window.prompt('Paste Pilot Save JSON to restore progress & level position:');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw.trim());
+        if (parsed.type !== 'tempo_grid_3d_pilot_backup') throw new Error('Invalid');
+        acc.currentLevelIndex = Math.max(0, Math.min(LEVELS.length - 1, parsed.currentLevelIndex || 0));
+        acc.progress = parsed.progress || {};
+        acc.activeRun = parsed.activeRun || null;
+        acc.updatedAt = Date.now();
+        persistAccountsDB();
+        authModal.classList.add('hidden');
+        resumePilotAccount(currentPilot, false);
+        showToast(`Save restored! Resumed Level ${acc.currentLevelIndex + 1}.`, 2600);
+      } catch (e) {
+        showToast('Invalid Pilot Save JSON.', 2200);
+      }
+    });
+
+    // ==================== INTERACTIVE TITLE / SPLASH SCREEN ====================
+    const splashScreenEl = document.getElementById('splash-screen');
+
+    function updateSplashUI() {
+      const acc = getCurrentAccount();
+      const statusEl = document.getElementById('splash-pilot-status');
+      const playLabel = document.getElementById('splash-play-label');
+      const loginDot = document.getElementById('splash-login-dot');
+      const loginLabel = document.getElementById('splash-login-label');
+
+      if (acc) {
+        const lvlNum = (acc.currentLevelIndex || 0) + 1;
+        const stars = Object.values(acc.progress || {}).reduce((s, v) => s + (v.stars || 0), 0);
+        statusEl.textContent = `PILOT ${acc.displayName.toUpperCase()} • LEVEL ${lvlNum} • ★ ${stars}/${LEVELS.length * 3}`;
+        statusEl.classList.remove('hidden');
+        playLabel.textContent = `RESUME LEVEL ${lvlNum}`;
+        loginDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+        loginLabel.textContent = acc.displayName.toUpperCase();
+      } else {
+        const hasGuestProgress = Object.keys(progress || {}).length > 0 || state.moves > 0;
+        statusEl.classList.add('hidden');
+        playLabel.textContent = hasGuestProgress ? `CONTINUE LEVEL ${state.levelIndex + 1}` : 'PLAY CAMPAIGN';
+        loginDot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        loginLabel.textContent = 'PILOT LOGIN';
+      }
+    }
+
+    function dismissSplashScreen() {
+      if (!splashScreenEl || splashScreenEl.classList.contains('hidden')) return;
+      sfx.ui();
+      if (music.enabled && !music.running) music.start();
+      splashScreenEl.classList.add('splash-hiding');
+      setTimeout(() => {
+        splashScreenEl.classList.add('hidden');
+        splashScreenEl.classList.remove('splash-hiding');
+      }, 450);
+    }
+
+    function showSplashScreen() {
+      if (!splashScreenEl) return;
+      sfx.ui();
+      updateSplashUI();
+      splashScreenEl.classList.remove('hidden', 'splash-hiding');
+    }
+
+    document.getElementById('btn-splash-play').addEventListener('click', dismissSplashScreen);
+    document.getElementById('btn-splash-login').addEventListener('click', openAuthModal);
+    document.getElementById('btn-splash-levels').addEventListener('click', openLevelsModal);
+    document.getElementById('btn-splash-help').addEventListener('click', () => { sfx.ui(); document.getElementById('help-modal').classList.remove('hidden'); });
+    document.getElementById('btn-splash-music').addEventListener('click', toggleMusicUI);
+    document.getElementById('btn-logo-home').addEventListener('click', showSplashScreen);
+
     // ==================== UI BUTTON BINDINGS ====================
     document.getElementById('btn-move-up').addEventListener('click', () => executeMove(4));
     document.getElementById('btn-move-down').addEventListener('click', () => executeMove(5));
@@ -2571,6 +4848,28 @@
     document.getElementById('btn-help').addEventListener('click', () => { sfx.ui(); document.getElementById('help-modal').classList.remove('hidden'); });
     document.getElementById('btn-close-help').addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden'));
     document.getElementById('btn-help-ok').addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden'));
+
+    function updateMusicButtonUI() {
+      document.getElementById('icon-music-on').classList.toggle('hidden', !music.enabled);
+      document.getElementById('icon-music-off').classList.toggle('hidden', music.enabled);
+      const spBtn = document.getElementById('btn-splash-music');
+      if (spBtn) spBtn.textContent = music.enabled ? '♪ MUSIC: ON' : '♪ MUSIC: OFF';
+    }
+
+    function toggleMusicUI() {
+      const on = music.toggle();
+      updateMusicButtonUI();
+      showToast(on ? '♪ Adaptive Soundtrack ON' : '♪ Background Music OFF', 1600);
+    }
+
+    document.getElementById('btn-music').addEventListener('click', toggleMusicUI);
+
+    // Auto-start adaptive background music smoothly on first user interaction (browser autoplay policy)
+    ['pointerdown', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (music.enabled && !music.running) music.start();
+      }, { once: true });
+    });
 
     document.getElementById('btn-mute').addEventListener('click', () => {
       sfx.muted = !sfx.muted;
@@ -2646,7 +4945,7 @@
         const L = parsed.layers.length;
         const R = parsed.layers[0].length;
         const C = parsed.layers[0][0].length;
-        if (L < 2 || L > 5 || R < 3 || R > 6 || C < 3 || C > 6) throw new Error('Dims');
+        if (L < 2 || L > 6 || R < 3 || R > 6 || C < 3 || C > 6) throw new Error('Dims');
         state.editorDims = [L, R, C];
         state.editorGrid = parsed.layers.map(layer => layer.map(row => row.split('')));
         state.editorStart = parsed.start;
@@ -2697,6 +4996,61 @@
       // Sculpted Turn Arrows subtle hover pulse
       state.animatedTurns.forEach((tr, i) => {
         tr.position.y = 0.12 + Math.sin(t * 3.0 + i) * 0.025;
+      });
+
+      // Quantum Warp Portal Rings rotation & pulse
+      state.animatedWarps.forEach((w, i) => {
+        const { outer, inner, orb } = w.userData;
+        if (outer) outer.rotation.z = t * 1.8 + i;
+        if (inner) {
+          inner.rotation.y = -t * 2.4 + i;
+          inner.rotation.x = Math.sin(t * 1.5 + i) * 0.5;
+        }
+        if (orb) {
+          const s = 0.88 + Math.sin(t * 4.5 + i) * 0.16;
+          orb.scale.set(s, s, s);
+        }
+      });
+
+      // Surge Overclock Pads rapid ascending rings & crystal spin
+      state.animatedBoosts.forEach((b, i) => {
+        const { r1, r2, spire } = b.userData;
+        if (r1) {
+          r1.rotation.z = t * 2.6 + i;
+          r1.position.y = 0.14 + ((t * 0.45 + i * 0.3) % 0.24);
+        }
+        if (r2) {
+          r2.rotation.z = -t * 3.2 + i;
+          r2.position.y = 0.18 + ((t * 0.45 + 0.12 + i * 0.3) % 0.24);
+        }
+        if (spire) {
+          spire.rotation.y = t * 3.5;
+          spire.position.y = 0.42 + Math.sin(t * 5.0 + i) * 0.05;
+        }
+      });
+
+      // Crimson Sentinel Drones animation & next-turn warning pulse
+      state.enemyMeshes.forEach(({ mesh }, i) => {
+        const { core, eye, orbitRing, baseRing } = mesh.userData;
+        const bobY = 0.56 + Math.sin(t * 3.4 + i) * 0.055;
+        if (core) {
+          core.rotation.y = -t * 1.9 + i;
+          core.position.y = bobY;
+        }
+        if (eye) eye.position.y = bobY;
+        if (orbitRing) {
+          orbitRing.rotation.x = t * 2.4 + i;
+          orbitRing.rotation.y = -t * 1.7;
+          orbitRing.position.y = bobY;
+        }
+        if (baseRing) {
+          baseRing.rotation.z = t * 1.5;
+        }
+      });
+
+      state.enemyNextRings.forEach((ring, i) => {
+        const s = 0.88 + Math.sin(t * 6.0 + i) * 0.12;
+        ring.scale.set(s, s, 1);
       });
 
       // Exit Portal Vortex
@@ -2787,7 +5141,16 @@
 
     window.onload = () => {
       initTextures();
-      loadLevel(0);
+      updateMusicButtonUI();
+      let savedSession = null;
+      try { savedSession = localStorage.getItem(SESSION_KEY); } catch (e) {}
+      if (savedSession && accountsDB[savedSession]) {
+        resumePilotAccount(savedSession, false);
+      } else {
+        updateAccountHeaderUI();
+        loadLevel(0, false);
+      }
+      updateSplashUI();
       animate();
     };
   </script>

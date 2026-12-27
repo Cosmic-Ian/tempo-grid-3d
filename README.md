@@ -1,19 +1,42 @@
 # TEMPO GRID 3D
 
-A multi-layer 3D spatial movement logic puzzle built with Three.js, Tailwind CSS, and procedural Web Audio.
+![TEMPO GRID 3D Cover](./cover.svg)
+
+A 50-level multi-layer 3D spatial movement logic puzzle built with Three.js, Tailwind CSS, and procedural Web Audio.
 
 **[Play Online on GitHub Pages](https://cosmic-ian.github.io/tempo-grid-3d/)**
 
-## Gameplay
+## 5-Act Campaign (50 BFS-Verified Levels · 150 Stars)
 
-Navigate a 3D multi-layer voxel grid to reach the golden Exit portal:
+Every level in the campaign is mathematically verified solvable by a 3D Breadth-First Search solver:
+
+| Act | Levels | Theme | Grid Scale | Key Additions |
+| :--- | :---: | :--- | :---: | :--- |
+| **Act I** | 1 – 10 | Foundations | `4×4×2` – `5×5×4` | Accelerating Stride, Vertical Shafts, Anchors, Cracked Glass, CW Bumpers |
+| **Act II** | 11 – 20 | Master & 5-Layer Sectors | `4×4×4` – `5×5×5` | Deep 5-layer routing, precision bumper chains & glass traps |
+| **Act III** | 21 – 30 | Sentinel Gauntlet | `4×4×3` – `5×5×5` | Patrolling **Crimson Sentinels** (1–4 enemies) with synchronized turn steps |
+| **Act IV** | 31 – 40 | Abyssal Singularity | `5×5×4` – `6×6×5` | **Quantum Warps (`W`)**, **CCW Bumpers (`L`)**, up to 5 Sentinels |
+| **Act V** | 41 – 50 | Transcendental Oblivion | `5×5×5` – `6×6×6` | **Hyper-Cubes**, **Surge Pads (`+2 Stride`)**, **Dual Warps (`W` & `X`)**, up to 6 Sentinels |
+
+## Core Mechanics & Tiles
+
+Navigate stacked 3D voxel layers to reach the golden Exit portal:
 
 - **6-Direction 3D Movement**: Move horizontally (North, South, East, West) or ascend/descend vertically through stacked energy-rail shafts.
 - **Accelerating Stride**: Your stride starts at `1` and increases by `+1` after every move (`1 → 2 → 3 → 4…`).
-- **Anchors (`⚓`)**: Landing on a golden Anchor pad resets your stride back to `1`.
-- **Cracked Glass (`❖`)**: Shatters as soon as you leave it, cutting off horizontal and vertical paths through that cell.
-- **Turn Bumpers (`↱`)**: Deflect horizontal movement `90°` clockwise mid-stride.
-- **10 BFS-Verified Campaign Levels** plus a **3D Voxel Level Editor** with built-in BFS solvability checking and JSON import/export.
+- **Anchors (`⚓`)**: Resets your stride back to `1`.
+- **Surge Pads (`⚡`)**: Instantly boosts your stride by `+2` on landing.
+- **Cracked Glass (`❖`)**: Shatters as soon as you leave it, blocking future horizontal and vertical transit through that cell.
+- **Turn Bumpers (`↱` / `↰`)**: Deflect horizontal movement `90°` clockwise or counter-clockwise mid-stride.
+- **Quantum Warps (`W` Violet / `X` Teal)**: Teleport instantaneously across layers to the paired portal node.
+- **Crimson Sentinels**: Patrol along deterministic routes each turn — avoid colliding with or crossing into their path.
+
+## Features
+
+- **Interactive Title / Splash Screen**: Widescreen `TEMPO ⬡ GRID 3D` cover art with instant Play / Resume CTA, Pilot Login, Level Select, and Music controls.
+- **Adaptive 5-Act Procedural Music**: Synthesized Web Audio soundtrack that shifts tempo (`92–126 BPM`) and harmonic mood across Acts I–V, with an independent Music toggle (`M`).
+- **Pilot Login & Persistent Auto-Resume**: Local multi-pilot accounts with PIN protection that automatically save your campaign progress, stars, current level, and live mid-level board state—plus JSON Save Export/Import.
+- **3D Voxel Level Editor**: Design custom `4×4×3` up to `6×6×6` puzzles using every tile type, validate solvability with the built-in 3D BFS solver, test-play live, and export/import level JSON.
 
 ## Controls
 
@@ -27,7 +50,18 @@ Navigate a 3D multi-layer voxel grid to reach the golden Exit portal:
   - `Z`: Undo move
   - `R`: Restart level
   - `H`: Show optimal 3D BFS hint
+  - `M`: Toggle procedural background music
 
 ## Running Locally
 
-Open `index.html` directly in any modern browser (requires an internet connection for Three.js, Tailwind CSS, and Google Fonts CDNs).
+Open `index.html` directly in any modern browser (uses CDN links for Three.js r128, Tailwind CSS, and Google Fonts).
+
+## GitHub Pages Distribution
+
+This repository is structured for zero-build static hosting on GitHub Pages from the `main` branch root (`/`):
+
+- `index.html` — Self-contained 3D game with Open Graph / Twitter metadata, favicon, and manifest links
+- `cover.svg` — 1920×1080 widescreen cover artwork
+- `favicon.svg` — Vector cube emblem icon
+- `manifest.webmanifest` — Web app manifest
+- `.nojekyll` — Disables Jekyll preprocessing for direct static delivery

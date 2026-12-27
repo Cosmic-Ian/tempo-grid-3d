@@ -1,0 +1,496 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <!-- Deep Cosmic Background Gradient -->
+    <radialGradient id="bgSpace" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#172c52"/>
+      <stop offset="45%" stop-color="#0b152c"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </radialGradient>
+
+    <!-- Nebula Accent Glows -->
+    <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#0284c7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+      <stop offset="40%" stop-color="#f59e0b" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e879f9" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#9333ea" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#9333ea" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCrimson" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff2a55" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#be123c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#be123c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#0d9488" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Metallic Title Gradient -->
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#bae6fd"/>
+      <stop offset="72%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="badge3DGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef9c3"/>
+      <stop offset="45%" stop-color="#facc15"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+
+    <!-- Platform Gradients -->
+    <linearGradient id="padTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334869"/>
+      <stop offset="100%" stop-color="#1e2d45"/>
+    </linearGradient>
+    <linearGradient id="padTopActive" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b5b84"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="padLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#162236"/>
+      <stop offset="100%" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="padRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22334d"/>
+      <stop offset="100%" stop-color="#101a2d"/>
+    </linearGradient>
+    <linearGradient id="wallTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#293548"/>
+      <stop offset="100%" stop-color="#141c2b"/>
+    </linearGradient>
+    <linearGradient id="exitBeam" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#fde047" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="crystalLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="crystalRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="sentinelLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="100%" stop-color="#150712"/>
+    </linearGradient>
+    <linearGradient id="sentinelRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9f1239"/>
+      <stop offset="100%" stop-color="#2a0818"/>
+    </linearGradient>
+
+    <!-- Bloom Filters -->
+    <filter id="bloomStrong" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="bloomSoft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="titleShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#0284c7" flood-opacity="0.55"/>
+    </filter>
+
+    <!-- Reusable Isometric Platform Symbol (width ~140, depth ~70, thickness 24) -->
+    <g id="isoPad">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="url(#padTop)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="url(#padLeft)" stroke="#1e3a5f" stroke-width="1"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="url(#padRight)" stroke="#254870" stroke-width="1"/>
+      <polygon points="0,-24 48,0 0,24 -48,0" fill="none" stroke="#67e8f9" stroke-opacity="0.22" stroke-width="1.2"/>
+    </g>
+
+    <g id="isoPadActive">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="url(#padTopActive)" stroke="#67e8f9" stroke-opacity="0.8" stroke-width="1.8"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#132542" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#1f3b63" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+      <polygon points="0,-24 48,0 0,24 -48,0" fill="none" stroke="#67e8f9" stroke-opacity="0.5" stroke-width="1.4"/>
+    </g>
+
+    <g id="isoWall">
+      <polygon points="0,-102 64,-70 0,-38 -64,-70" fill="url(#wallTop)" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.4"/>
+      <polygon points="-64,-70 0,-38 0,48 -64,16" fill="#0f172a" stroke="#475569" stroke-opacity="0.45" stroke-width="1.2"/>
+      <polygon points="64,-70 0,-38 0,48 64,16" fill="#1e293b" stroke="#64748b" stroke-opacity="0.55" stroke-width="1.2"/>
+    </g>
+  </defs>
+
+  <!-- ==================== 1. COSMIC BACKGROUND ==================== -->
+  <rect width="1920" height="1080" fill="url(#bgSpace)"/>
+
+  <!-- Atmospheric Nebula Washes -->
+  <ellipse cx="960" cy="560" rx="760" ry="420" fill="url(#glowCyan)" opacity="0.55"/>
+  <ellipse cx="1290" cy="310" rx="340" ry="260" fill="url(#glowGold)" opacity="0.38"/>
+  <ellipse cx="520" cy="610" rx="320" ry="240" fill="url(#glowViolet)" opacity="0.35"/>
+  <ellipse cx="1430" cy="660" rx="310" ry="230" fill="url(#glowCrimson)" opacity="0.32"/>
+  <ellipse cx="700" cy="380" rx="260" ry="200" fill="url(#glowTeal)" opacity="0.28"/>
+
+  <!-- Abyssal Perspective Grid & Colossal Orbital Halo Rings -->
+  <g opacity="0.22" stroke="#38bdf8" fill="none">
+    <ellipse cx="960" cy="880" rx="780" ry="185" stroke-width="2" stroke-dasharray="14 10"/>
+    <ellipse cx="960" cy="900" rx="960" ry="230" stroke="#34d399" stroke-width="1.5" opacity="0.65"/>
+    <ellipse cx="960" cy="860" rx="540" ry="125" stroke-width="1.2" opacity="0.8"/>
+    <!-- Subtle radial grid spokes -->
+    <line x1="960" y1="735" x2="960" y2="1080" stroke-opacity="0.35"/>
+    <line x1="420" y1="880" x2="1500" y2="880" stroke-opacity="0.25"/>
+    <line x1="560" y1="780" x2="1360" y2="980" stroke-opacity="0.22"/>
+    <line x1="1360" y1="780" x2="560" y2="980" stroke-opacity="0.22"/>
+  </g>
+
+  <!-- Starfield & Floating Dust Motes -->
+  <g fill="#e0f2fe">
+    <circle cx="140" cy="110" r="1.8" opacity="0.7"/><circle cx="260" cy="210" r="1.2" opacity="0.5"/>
+    <circle cx="380" cy="95" r="2.2" opacity="0.85"/><circle cx="490" cy="180" r="1.4" opacity="0.6"/>
+    <circle cx="1520" cy="120" r="2.1" opacity="0.8"/><circle cx="1680" cy="195" r="1.5" opacity="0.6"/>
+    <circle cx="1790" cy="90" r="1.9" opacity="0.75"/><circle cx="1820" cy="340" r="1.3" opacity="0.5"/>
+    <circle cx="110" cy="380" r="1.6" opacity="0.55"/><circle cx="210" cy="540" r="2.0" opacity="0.65"/>
+    <circle cx="1690" cy="490" r="1.8" opacity="0.65"/><circle cx="1760" cy="720" r="2.1" opacity="0.6"/>
+    <circle cx="185" cy="790" r="1.5" opacity="0.5"/><circle cx="340" cy="920" r="1.8" opacity="0.55"/>
+    <circle cx="1580" cy="910" r="1.6" opacity="0.55"/><circle cx="1410" cy="170" r="1.4" opacity="0.6"/>
+    <circle cx="620" cy="250" r="1.6" opacity="0.65"/><circle cx="1270" cy="120" r="1.8" opacity="0.7"/>
+    <circle cx="810" cy="70" r="1.3" opacity="0.5"/><circle cx="1110" cy="80" r="1.5" opacity="0.6"/>
+    <!-- Cyan & gold ambient dust motes -->
+    <circle cx="450" cy="450" r="3" fill="#67e8f9" opacity="0.7" filter="url(#bloomSoft)"/>
+    <circle cx="1480" cy="410" r="3.2" fill="#fde047" opacity="0.75" filter="url(#bloomSoft)"/>
+    <circle cx="620" cy="790" r="2.6" fill="#34d399" opacity="0.7" filter="url(#bloomSoft)"/>
+    <circle cx="1320" cy="820" r="2.8" fill="#e879f9" opacity="0.7" filter="url(#bloomSoft)"/>
+    <circle cx="1120" cy="480" r="2.5" fill="#67e8f9" opacity="0.65" filter="url(#bloomSoft)"/>
+  </g>
+
+  <!-- ==================== 2. MULTI-LAYER 3D FLOATING ARCHITECTURAL TOWER ==================== -->
+
+  <!-- LAYER 0 (BOTTOM DECK, y ~ 790-900) -->
+  <g id="layer0">
+    <!-- Subtle layer floor boundary frame -->
+    <polygon points="960,670 1320,850 960,1030 600,850" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1.5"/>
+
+    <!-- Back tiles -->
+    <use href="#isoPad" x="960" y="750"/>
+    <use href="#isoPad" x="1044" y="792"/>
+    <use href="#isoPad" x="876" y="792"/>
+
+    <!-- Left Warp W1 (Violet) on L0 -->
+    <g transform="translate(708, 834)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#2c1444" stroke="#e879f9" stroke-width="2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#170a26"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#220f38"/>
+      <ellipse cx="0" cy="-10" rx="44" ry="20" fill="none" stroke="#f0abfc" stroke-width="3.5" filter="url(#bloomSoft)"/>
+      <ellipse cx="0" cy="-22" rx="26" ry="12" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+      <circle cx="0" cy="-22" r="7" fill="#fef08a" filter="url(#bloomSoft)"/>
+    </g>
+
+    <!-- Front L0 tiles -->
+    <use href="#isoPad" x="792" y="876"/>
+    <use href="#isoPad" x="960" y="834"/>
+    <use href="#isoPad" x="1128" y="834"/>
+    <use href="#isoPad" x="1044" y="876"/>
+
+    <!-- Cracked Glass Tile with Shattering Shards on L0 -->
+    <g transform="translate(876, 918)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#2a193d" stroke="#c084fc" stroke-width="2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#180d26"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#221235"/>
+      <!-- Glowing violet cracks -->
+      <path d="M-32,-4 L-8,6 L14,-10 L36,4 M-8,6 L4,22 M14,-10 L2,-24" stroke="#d8b4fe" stroke-width="2.2" fill="none" filter="url(#bloomSoft)"/>
+      <!-- Tumbling 3D shards below -->
+      <polygon points="-24,68 -10,62 -14,78" fill="#9333ea" opacity="0.85"/>
+      <polygon points="18,74 32,68 28,84" fill="#c084fc" opacity="0.8"/>
+      <polygon points="-4,88 10,82 4,98" fill="#7e22ce" opacity="0.75"/>
+    </g>
+
+    <!-- Golden Anchor Tile on L0 front-right -->
+    <g transform="translate(1212, 876)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#243046" stroke="#facc15" stroke-width="2.2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#131c2e"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#1c2940"/>
+      <ellipse cx="0" cy="0" rx="44" ry="20" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.85" filter="url(#bloomSoft)"/>
+      <!-- Sculpted Golden Anchor -->
+      <g stroke="url(#goldMetal)" stroke-width="4.5" fill="none" stroke-linecap="round" filter="url(#bloomSoft)">
+        <circle cx="0" cy="-34" r="7"/>
+        <line x1="0" y1="-27" x2="0" y2="2"/>
+        <line x1="-14" y1="-18" x2="14" y2="-18"/>
+        <path d="M-20,-6 Q0,14 20,-6"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- VERTICAL EMERALD ENERGY LIFT RAILS (L0 -> L1 -> L2 -> L3) -->
+  <g stroke="#34d399" stroke-linecap="round" filter="url(#bloomSoft)">
+    <!-- Left-center shaft (792, 876 -> 792, 666 -> 792, 456) -->
+    <line x1="760" y1="868" x2="760" y2="466" stroke-width="2.5" opacity="0.5"/>
+    <line x1="824" y1="868" x2="824" y2="466" stroke-width="2.5" opacity="0.5"/>
+    <!-- Right shaft (1128, 834 -> 1128, 624 -> 1128, 414) -->
+    <line x1="1096" y1="826" x2="1096" y2="424" stroke-width="2.8" opacity="0.65"/>
+    <line x1="1160" y1="826" x2="1160" y2="424" stroke-width="2.8" opacity="0.65"/>
+    <!-- Center-back shaft (960, 750 -> 960, 540 -> 960, 330) -->
+    <line x1="930" y1="742" x2="930" y2="340" stroke-width="2.2" opacity="0.4"/>
+    <line x1="990" y1="742" x2="990" y2="340" stroke-width="2.2" opacity="0.4"/>
+  </g>
+
+  <!-- LAYER 1 (HERO ACTIVE DECK, y ~ 540-690) -->
+  <g id="layer1">
+    <polygon points="960,460 1320,640 960,820 600,640" fill="none" stroke="#67e8f9" stroke-opacity="0.32" stroke-width="1.8"/>
+
+    <!-- Obsidian Wall Monolith in back-center -->
+    <use href="#isoWall" x="960" y="540"/>
+
+    <!-- Surrounding L1 Active Platforms -->
+    <use href="#isoPadActive" x="792" y="666"/>
+    <use href="#isoPadActive" x="876" y="624"/>
+    <use href="#isoPadActive" x="960" y="666"/>
+    <use href="#isoPadActive" x="1044" y="624"/>
+    <use href="#isoPadActive" x="1128" y="624"/>
+
+    <!-- Turn Bumper CW (Yellow) on L1 -->
+    <g transform="translate(876, 708)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#352815" stroke="#facc15" stroke-width="2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#1c140a"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#291d0e"/>
+      <path d="M-24,4 A26,13 0 1,1 20,-10" fill="none" stroke="#fde047" stroke-width="5.5" stroke-linecap="round" filter="url(#bloomSoft)"/>
+      <polygon points="28,-13 10,-16 17,-2" fill="#fef08a" filter="url(#bloomSoft)"/>
+    </g>
+
+    <!-- Surge Overclock Pad (+2 Stride) on L1 right -->
+    <g transform="translate(1212, 666)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#122b4d" stroke="#38bdf8" stroke-width="2.2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#09172b"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#0e223d"/>
+      <ellipse cx="0" cy="-8" rx="38" ry="17" fill="none" stroke="#38bdf8" stroke-width="3" filter="url(#bloomSoft)"/>
+      <ellipse cx="0" cy="-22" rx="26" ry="12" fill="none" stroke="#fef08a" stroke-width="2.8" filter="url(#bloomSoft)"/>
+      <polygon points="0,-46 12,-24 -12,-24" fill="#7dd3fc" filter="url(#bloomSoft)"/>
+    </g>
+
+    <!-- Glowing Cyan Horizontal Trajectory Guide & Target Reticle on L1 -->
+    <g filter="url(#bloomSoft)">
+      <!-- Energy tube from Hero (960, 666) -> Turn Bumper (876, 708) -> (792, 666) -->
+      <path d="M960,656 L876,698 L792,656" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="14 8" opacity="0.9"/>
+      <circle cx="918" cy="677" r="6" fill="#ffffff"/>
+      <circle cx="834" cy="677" r="6" fill="#ffffff"/>
+      <!-- Cyan Landing Target Reticle on (792, 666) -->
+      <g transform="translate(792, 666)">
+        <polygon points="0,-30 60,0 0,30 -60,0" fill="#38bdf8" fill-opacity="0.2" stroke="#67e8f9" stroke-width="3"/>
+        <ellipse cx="0" cy="0" rx="16" ry="8" fill="none" stroke="#e0f2fe" stroke-width="2.5"/>
+      </g>
+      <!-- +2 Floating Badge -->
+      <g transform="translate(792, 608)">
+        <rect x="-34" y="-17" width="68" height="32" rx="10" fill="#060e1f" fill-opacity="0.88" stroke="#67e8f9" stroke-width="2"/>
+        <text x="0" y="5" text-anchor="middle" fill="#67e8f9" font-family="Orbitron, Segoe UI, sans-serif" font-size="18" font-weight="900">+2</text>
+      </g>
+
+      <!-- Energy tube from Hero (960, 666) -> Right Lift (1128, 624) -->
+      <line x1="960" y1="656" x2="1128" y2="614" stroke="#38bdf8" stroke-width="4.5" stroke-dasharray="12 8" opacity="0.85"/>
+      <circle cx="1044" cy="635" r="6" fill="#ffffff"/>
+    </g>
+
+    <!-- HERO PLAYER CRYSTAL PIECE (Centerpiece on 960, 666) -->
+    <g transform="translate(960, 660)">
+      <ellipse cx="0" cy="4" rx="78" ry="38" fill="url(#glowCyan)"/>
+      <!-- Hexagonal Gold Pedestal Base -->
+      <ellipse cx="0" cy="4" rx="34" ry="15" fill="#b45309" stroke="#fde047" stroke-width="2"/>
+      <rect x="-20" y="-26" width="40" height="28" rx="6" fill="#0ea5e9" opacity="0.85"/>
+      <ellipse cx="0" cy="-26" rx="22" ry="9" fill="#fde047"/>
+      <!-- Spinning Golden Gyroscope Rings -->
+      <ellipse cx="0" cy="-64" rx="46" ry="16" fill="none" stroke="url(#goldMetal)" stroke-width="4" transform="rotate(-24 0 -64)" filter="url(#bloomSoft)"/>
+      <ellipse cx="0" cy="-64" rx="38" ry="14" fill="none" stroke="#67e8f9" stroke-width="3" transform="rotate(28 0 -64)" filter="url(#bloomSoft)"/>
+      <!-- Faceted Glowing Cyan Octahedron Crystal -->
+      <g filter="url(#bloomStrong)">
+        <polygon points="0,-116 -26,-66 0,-46" fill="url(#crystalLeft)"/>
+        <polygon points="0,-116 26,-66 0,-46" fill="url(#crystalRight)"/>
+        <polygon points="0,-24 -26,-66 0,-46" fill="#0369a1"/>
+        <polygon points="0,-24 26,-66 0,-46" fill="#38bdf8"/>
+        <line x1="0" y1="-116" x2="0" y2="-24" stroke="#ffffff" stroke-width="1.6" opacity="0.85"/>
+      </g>
+    </g>
+
+    <!-- CRIMSON SENTINEL DRONE #1 (Patrolling L1 Right-Front) -->
+    <g transform="translate(1310, 610)">
+      <!-- Crimson Patrol Rail -->
+      <line x1="-120" y1="60" x2="90" y2="-45" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="8 6" opacity="0.65"/>
+      <ellipse cx="0" cy="8" rx="66" ry="32" fill="url(#glowCrimson)"/>
+      <!-- Next-turn red danger ring ahead -->
+      <g transform="translate(-85, 42)">
+        <ellipse cx="0" cy="0" rx="36" ry="16" fill="#f43f5e" fill-opacity="0.16" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="8 5" filter="url(#bloomSoft)"/>
+      </g>
+      <!-- Sentinel Base Ring -->
+      <ellipse cx="0" cy="-12" rx="36" ry="15" fill="none" stroke="#f43f5e" stroke-width="3.5" filter="url(#bloomSoft)"/>
+      <!-- Sentinel Faceted Obsidian-Crimson Diamond -->
+      <polygon points="0,-84 -28,-42 0,-26" fill="url(#sentinelLeft)" stroke="#f43f5e" stroke-width="1.4"/>
+      <polygon points="0,-84 28,-42 0,-26" fill="url(#sentinelRight)" stroke="#fda4af" stroke-width="1.4"/>
+      <polygon points="0,-4 -28,-42 0,-26" fill="#2a0818"/>
+      <polygon points="0,-4 28,-42 0,-26" fill="#881337"/>
+      <!-- Glowing Red Scanner Eye -->
+      <circle cx="0" cy="-42" r="10" fill="#ff2a55" filter="url(#bloomStrong)"/>
+      <circle cx="0" cy="-42" r="4.5" fill="#ffffff"/>
+      <!-- Jagged Orbital Halo -->
+      <polygon points="0,-70 42,-42 0,-16 -42,-42" fill="none" stroke="#fda4af" stroke-width="2.5" filter="url(#bloomSoft)"/>
+    </g>
+  </g>
+
+  <!-- LAYER 2 (UPPER DECK, y ~ 390-510) -->
+  <g id="layer2">
+    <polygon points="960,295 1270,450 960,605 650,450" fill="none" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1.4"/>
+
+    <!-- Teal Warp X1 on L2 Left -->
+    <g transform="translate(708, 466)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#0d2f35" stroke="#2dd4bf" stroke-width="2.2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#071b1f"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#0b262b"/>
+      <ellipse cx="0" cy="-10" rx="44" ry="20" fill="none" stroke="#5eead4" stroke-width="3.5" filter="url(#bloomSoft)"/>
+      <ellipse cx="0" cy="-22" rx="26" ry="12" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+      <circle cx="0" cy="-22" r="7" fill="#ccfbf1" filter="url(#bloomSoft)"/>
+    </g>
+
+    <use href="#isoPad" x="792" y="456"/>
+
+    <!-- CCW Bumper (Neon Orange) on L2 -->
+    <g transform="translate(876, 414)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#361a10" stroke="#fb923c" stroke-width="2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#1c0d08"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#2b140b"/>
+      <path d="M24,4 A26,13 0 1,0 -20,-10" fill="none" stroke="#fb923c" stroke-width="5.5" stroke-linecap="round" filter="url(#bloomSoft)"/>
+      <polygon points="-28,-13 -10,-16 -17,-2" fill="#ffedd5" filter="url(#bloomSoft)"/>
+    </g>
+
+    <!-- Emerald Vertical Landing Target on L2 Right Shaft (1128, 414) -->
+    <use href="#isoPad" x="1128" y="414"/>
+    <g transform="translate(1128, 414)" filter="url(#bloomSoft)">
+      <ellipse cx="0" cy="0" rx="46" ry="22" fill="#10b981" fill-opacity="0.22" stroke="#34d399" stroke-width="3.2"/>
+      <ellipse cx="0" cy="0" rx="22" ry="10" fill="none" stroke="#a7f3d0" stroke-width="2.2"/>
+      <!-- +3 ▲ Floating Emerald Badge -->
+      <g transform="translate(0, -54)">
+        <rect x="-42" y="-17" width="84" height="32" rx="10" fill="#041914" fill-opacity="0.9" stroke="#34d399" stroke-width="2"/>
+        <text x="0" y="5" text-anchor="middle" fill="#6ee7b7" font-family="Orbitron, Segoe UI, sans-serif" font-size="17" font-weight="900">+3 ▲</text>
+      </g>
+    </g>
+
+    <!-- Violet Warp W2 on L2 Far Right -->
+    <g transform="translate(1212, 456)">
+      <polygon points="0,-36 72,0 0,36 -72,0" fill="#2c1444" stroke="#e879f9" stroke-width="2"/>
+      <polygon points="-72,0 0,36 0,58 -72,22" fill="#170a26"/>
+      <polygon points="72,0 0,36 0,58 72,22" fill="#220f38"/>
+      <ellipse cx="0" cy="-10" rx="44" ry="20" fill="none" stroke="#f0abfc" stroke-width="3.5" filter="url(#bloomSoft)"/>
+      <circle cx="0" cy="-20" r="6.5" fill="#fef08a" filter="url(#bloomSoft)"/>
+    </g>
+
+    <!-- CRIMSON SENTINEL DRONE #2 (L2 Left Sentinel) -->
+    <g transform="translate(615, 515) scale(0.84)">
+      <ellipse cx="0" cy="8" rx="64" ry="30" fill="url(#glowCrimson)"/>
+      <ellipse cx="0" cy="-12" rx="34" ry="14" fill="none" stroke="#f43f5e" stroke-width="3.5" filter="url(#bloomSoft)"/>
+      <polygon points="0,-82 -26,-42 0,-26" fill="url(#sentinelLeft)" stroke="#f43f5e" stroke-width="1.4"/>
+      <polygon points="0,-82 26,-42 0,-26" fill="url(#sentinelRight)" stroke="#fda4af" stroke-width="1.4"/>
+      <polygon points="0,-4 -26,-42 0,-26" fill="#2a0818"/>
+      <polygon points="0,-4 26,-42 0,-26" fill="#881337"/>
+      <circle cx="0" cy="-42" r="9.5" fill="#ff2a55" filter="url(#bloomStrong)"/>
+      <circle cx="0" cy="-42" r="4" fill="#ffffff"/>
+      <polygon points="0,-68 40,-42 0,-16 -40,-42" fill="none" stroke="#fda4af" stroke-width="2.4" filter="url(#bloomSoft)"/>
+    </g>
+  </g>
+
+  <!-- LAYER 3 (SUMMIT EXIT PORTAL, y ~ 310-370) -->
+  <g id="layer3">
+    <use href="#isoPad" x="1044" y="372"/>
+    <use href="#isoPad" x="1128" y="330"/>
+
+    <!-- GOLDEN EXIT PORTAL DAIS AT SUMMIT (1212, 300) -->
+    <g transform="translate(1250, 326)">
+      <!-- Rising Golden Vertical Light Beacon -->
+      <polygon points="-46,-10 46,-10 26,-260 -26,-260" fill="url(#exitBeam)"/>
+      <ellipse cx="0" cy="-40" rx="110" ry="60" fill="url(#glowGold)"/>
+      <!-- Stepped Ornate Gold Dais -->
+      <polygon points="0,-36 74,0 0,36 -74,0" fill="url(#goldMetal)" stroke="#fef9c3" stroke-width="2.4"/>
+      <polygon points="-74,0 0,36 0,58 -74,22" fill="#92400e"/>
+      <polygon points="74,0 0,36 0,58 74,22" fill="#b45309"/>
+      <!-- Rotating Twin Holographic Golden Vortex Rings -->
+      <ellipse cx="0" cy="-58" rx="48" ry="22" fill="none" stroke="#fef08a" stroke-width="5" transform="rotate(-18 0 -58)" filter="url(#bloomStrong)"/>
+      <ellipse cx="0" cy="-58" rx="34" ry="44" fill="none" stroke="#facc15" stroke-width="3.5" transform="rotate(24 0 -58)" filter="url(#bloomSoft)"/>
+      <!-- Radiant White-Gold Portal Core -->
+      <polygon points="0,-78 16,-58 0,-38 -16,-58" fill="#ffffff" filter="url(#bloomStrong)"/>
+      <!-- EXIT Floating Tag -->
+      <g transform="translate(0, -122)">
+        <rect x="-42" y="-17" width="84" height="30" rx="10" fill="#1c1205" fill-opacity="0.88" stroke="#fde047" stroke-width="2"/>
+        <text x="0" y="4" text-anchor="middle" fill="#fde047" font-family="Orbitron, Segoe UI, sans-serif" font-size="16" font-weight="900" letter-spacing="2">EXIT</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- QUANTUM WARP TETHER ARCS (Violet W1 <-> W2 & Teal X1 <-> Summit) -->
+  <g fill="none" filter="url(#bloomSoft)">
+    <path d="M708,814 Q950,510 1212,438" stroke="#e879f9" stroke-width="3.5" stroke-dasharray="14 10" opacity="0.78"/>
+    <path d="M708,446 Q920,255 1128,318" stroke="#2dd4bf" stroke-width="3" stroke-dasharray="12 9" opacity="0.65"/>
+  </g>
+
+  <!-- ==================== 3. HERO TITLE TYPOGRAPHY & BADGE ==================== -->
+  <g transform="translate(960, 152)" filter="url(#titleShadow)">
+    <!-- Subtle Horizontal Energy Accent Lines -->
+    <line x1="-740" y1="-6" x2="-555" y2="-6" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65"/>
+    <line x1="400" y1="-6" x2="585" y2="-6" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65"/>
+    <circle cx="-555" cy="-6" r="4" fill="#67e8f9"/>
+    <circle cx="400" cy="-6" r="4" fill="#67e8f9"/>
+
+    <!-- Main Logo Text: TEMPO [CUBE] GRID 3D -->
+    <g transform="translate(-44, 22)">
+      <text x="-126" y="0" text-anchor="end" fill="url(#titleGrad)" font-family="Orbitron, Impact, Segoe UI, sans-serif" font-size="90" font-weight="900" letter-spacing="8">TEMPO</text>
+
+      <!-- Stylized 3D Cube Separator Emblem -->
+      <g transform="translate(-68, -31)" filter="url(#bloomSoft)">
+        <polygon points="0,-34 30,-17 30,17 0,34 -30,17 -30,-17" fill="#0c1c36" stroke="#67e8f9" stroke-width="4"/>
+        <line x1="0" y1="0" x2="0" y2="34" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="0" y1="0" x2="30" y2="-17" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="0" y1="0" x2="-30" y2="-17" stroke="#38bdf8" stroke-width="3"/>
+        <circle cx="0" cy="0" r="6" fill="#fef08a"/>
+      </g>
+
+      <text x="-14" y="0" text-anchor="start" fill="url(#titleGrad)" font-family="Orbitron, Impact, Segoe UI, sans-serif" font-size="90" font-weight="900" letter-spacing="8">GRID</text>
+
+      <!-- Emerald 3D Pill Badge -->
+      <g transform="translate(300, -54)">
+        <rect x="0" y="0" width="112" height="58" rx="14" fill="url(#badge3DGrad)" stroke="#a7f3d0" stroke-width="2.5"/>
+        <text x="56" y="40" text-anchor="middle" fill="#041512" font-family="Orbitron, Segoe UI, sans-serif" font-size="34" font-weight="900" letter-spacing="3">3D</text>
+      </g>
+    </g>
+
+    <!-- Subtitle Banner -->
+    <g transform="translate(0, 68)">
+      <rect x="-310" y="-20" width="620" height="38" rx="19" fill="#081226" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+      <text x="0" y="5" text-anchor="middle" fill="#bae6fd" font-family="Orbitron, Segoe UI, sans-serif" font-size="18" font-weight="700" letter-spacing="5.5">50-LEVEL MULTI-LAYER SPATIAL LOGIC PUZZLE</text>
+    </g>
+  </g>
+
+  <!-- ==================== 4. BOTTOM FEATURE STRIP ==================== -->
+  <g transform="translate(960, 1028)">
+    <rect x="-560" y="-26" width="1120" height="44" rx="22" fill="#071022" fill-opacity="0.84" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.4"/>
+    <text x="0" y="2" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="17" font-weight="700" letter-spacing="2.2" fill="#cbd5e1">
+      <tspan fill="#67e8f9">6-DIRECTION 3D STRIDE</tspan>
+      <tspan fill="#475569">  •  </tspan>
+      <tspan fill="#34d399">6×6×6 HYPER-CUBES</tspan>
+      <tspan fill="#475569">  •  </tspan>
+      <tspan fill="#fb7185">CRIMSON SENTINELS</tspan>
+      <tspan fill="#475569">  •  </tspan>
+      <tspan fill="#f0abfc">QUANTUM WARPS</tspan>
+      <tspan fill="#475569">  •  </tspan>
+      <tspan fill="#fde047">ADAPTIVE SYNTH</tspan>
+    </text>
+  </g>
+</svg>
