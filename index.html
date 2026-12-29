@@ -2110,7 +2110,7 @@
         let stride = 1;
         let crumbled = new Set();
         let turn = 0;
-        const warpsCache = { w1: findCharCoords3D(grid, TILE.WARP), w2: findCharCoords3D(grid, TILE.WARP2) };
+        const warpsCache = { w: findCharCoords3D(grid, TILE.WARP), x: findCharCoords3D(grid, TILE.WARP2) };
 
         for (let m = 0; m < sol.moves.length; m++) {
           const res = simulateMove3D(grid, crumbled, cl, cr, cc, stride, sol.moves[m], enemiesExp, turn, false, warpsCache);
