@@ -33,7 +33,9 @@ Navigate stacked 3D voxel layers to reach the golden Exit portal:
 
 ## Features
 
-- **Interactive Title / Splash Screen**: Widescreen `TEMPO ⬡ GRID 3D` cover art with instant Play / Resume CTA, Pilot Login, Level Select, and Music controls.
+- **5-Tier 3D Chrono-Eggs**: Every sector hides a collectible 3D Egg (**Bronze 10**, **Silver 25**, **Gold 50**, **Diamond 100**, **Platinum 250** Tokens). Sweep through or land on it and clear the level to bank its tokens and unlock Prestige Rank tiers.
+- **Global Online Leaderboard**: Powered by Supabase Postgres with Row-Level Security and server-verified scoring. Records **Name**, **Score**, **Level**, **Deaths**, and **Eggs Acquired** (sortable by Score, Level, Eggs, or Fewest Deaths).
+- **Interactive Title / Splash Screen**: Widescreen `TEMPO ⬡ GRID 3D` cover art with instant Play / Resume CTA, Pilot Login, Global Leaderboard, Level Select, and Music controls.
 - **Adaptive 5-Act Procedural Music**: Synthesized Web Audio soundtrack that shifts tempo (`92–126 BPM`) and harmonic mood across Acts I–V, with an independent Music toggle (`M`).
 - **Pilot Login & Persistent Auto-Resume**: Local multi-pilot accounts with PIN protection that automatically save your campaign progress, stars, current level, and live mid-level board state—plus JSON Save Export/Import.
 - **3D Voxel Level Editor**: Design custom `4×4×3` up to `6×6×6` puzzles using every tile type, validate solvability with the built-in 3D BFS solver, test-play live, and export/import level JSON.
@@ -50,6 +52,7 @@ Navigate stacked 3D voxel layers to reach the golden Exit portal:
   - `Z`: Undo move
   - `R`: Restart level
   - `H`: Show optimal 3D BFS hint
+  - `L`: Open Global Leaderboard
   - `M`: Toggle procedural background music
 
 ## Running Locally
