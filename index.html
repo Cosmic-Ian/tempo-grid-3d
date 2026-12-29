@@ -80,10 +80,34 @@
     }
 
     .glass-panel {
-      background: linear-gradient(180deg, rgba(20, 32, 54, 0.84) 0%, rgba(9, 16, 30, 0.92) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(10px);
+      background: linear-gradient(165deg, rgba(24, 34, 68, 0.86) 0%, rgba(11, 17, 38, 0.93) 100%);
+      border: 1px solid rgba(103, 232, 249, 0.32);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), 0 0 22px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(186, 230, 253, 0.22);
+      backdrop-filter: blur(12px);
+    }
+
+    .aurora-top-accent {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .aurora-top-accent::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #facc15, #f472b6, #a855f7, #38bdf8);
+      background-size: 220% 100%;
+      animation: auroraSlide 6s linear infinite;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    @keyframes auroraSlide {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 220% 50%; }
     }
 
     .stride-wrapper {
@@ -96,39 +120,89 @@
 
     .stride-line {
       flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.55) 100%);
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent 0%, var(--stride-glow, rgba(56, 189, 248, 0.7)) 100%);
+      transition: background 0.35s ease;
     }
 
     .stride-line.right {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, transparent 100%);
+      background: linear-gradient(90deg, var(--stride-glow, rgba(56, 189, 248, 0.7)) 0%, transparent 100%);
     }
 
     .stride-banner {
-      background: linear-gradient(180deg, rgba(16, 30, 50, 0.88) 0%, rgba(8, 16, 30, 0.94) 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 0 24px rgba(6, 182, 212, 0.22), inset 0 1px 0 rgba(103, 232, 249, 0.25);
-      backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(18, 30, 62, 0.9) 0%, rgba(10, 15, 34, 0.95) 100%);
+      border: 1.5px solid var(--stride-border, rgba(56, 189, 248, 0.6));
+      box-shadow: 0 0 26px var(--stride-shadow, rgba(6, 182, 212, 0.3)), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
     }
 
     .stride-active {
-      color: #67e8f9;
-      text-shadow: 0 0 10px rgba(103, 232, 249, 0.9);
+      color: var(--stride-text, #67e8f9);
+      text-shadow: 0 0 12px var(--stride-glow, rgba(103, 232, 249, 0.95));
       font-weight: 900;
     }
 
+    .stride-prism-text {
+      background: linear-gradient(90deg, #38bdf8, #34d399, #facc15, #fb7185, #e879f9, #38bdf8);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: auroraSlide 3s linear infinite;
+    }
+
     .hud-btn {
-      background: linear-gradient(180deg, rgba(26, 39, 62, 0.88) 0%, rgba(12, 20, 36, 0.94) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.15s ease;
-      backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(30, 42, 76, 0.88) 0%, rgba(13, 20, 42, 0.94) 100%);
+      border: 1px solid rgba(99, 179, 237, 0.34);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.16s ease;
+      backdrop-filter: blur(10px);
     }
 
     .hud-btn:hover:not(:disabled) {
-      border-color: rgba(103, 232, 249, 0.8);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      border-color: rgba(125, 211, 252, 0.85);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       transform: translateY(-1px);
+    }
+
+    .btn-undo-jewel {
+      background: linear-gradient(180deg, rgba(67, 56, 202, 0.42) 0%, rgba(30, 27, 75, 0.85) 100%);
+      border-color: rgba(129, 140, 248, 0.58);
+      color: #e0e7ff;
+    }
+    .btn-undo-jewel:hover:not(:disabled) {
+      border-color: #a5b4fc;
+      box-shadow: 0 0 20px rgba(129, 140, 248, 0.52);
+    }
+
+    .btn-restart-jewel {
+      background: linear-gradient(180deg, rgba(194, 65, 12, 0.38) 0%, rgba(67, 20, 7, 0.82) 100%);
+      border-color: rgba(251, 146, 60, 0.58);
+      color: #ffedd5;
+    }
+    .btn-restart-jewel:hover:not(:disabled) {
+      border-color: #fdba74;
+      box-shadow: 0 0 20px rgba(251, 146, 60, 0.5);
+    }
+
+    .btn-hint-jewel {
+      background: linear-gradient(180deg, rgba(202, 138, 4, 0.4) 0%, rgba(66, 32, 6, 0.85) 100%);
+      border-color: rgba(250, 204, 21, 0.65);
+      color: #fef08a;
+    }
+    .btn-hint-jewel:hover:not(:disabled) {
+      border-color: #fde047;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
+    }
+
+    .btn-levels-jewel {
+      background: linear-gradient(180deg, rgba(5, 150, 105, 0.38) 0%, rgba(6, 78, 59, 0.82) 100%);
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #a7f3d0;
+    }
+    .btn-levels-jewel:hover:not(:disabled) {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.5);
     }
 
     .hud-btn:active:not(:disabled) {
@@ -643,23 +717,23 @@
       </button>
 
       <div class="flex flex-wrap items-center justify-center gap-2 mt-0.5">
-        <button id="btn-splash-login" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-cyan-200 hover:text-white flex items-center gap-1.5">
+        <button id="btn-splash-login" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-cyan-200 border-cyan-400/55 hover:text-white flex items-center gap-1.5">
           <span id="splash-login-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           <span id="splash-login-label">PILOT LOGIN</span>
         </button>
-        <button id="btn-splash-leaderboard" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-amber-300 hover:text-amber-100">
+        <button id="btn-splash-leaderboard" class="hud-btn btn-hint-jewel rounded-xl px-4 py-2 font-display text-[11px] font-bold">
           🏆 LEADERBOARD
         </button>
-        <button id="btn-splash-vault" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-fuchsia-300 hover:text-white">
+        <button id="btn-splash-vault" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-fuchsia-200 border-fuchsia-400/60 bg-fuchsia-950/55 hover:text-white">
           💎 VAULT
         </button>
-        <button id="btn-splash-levels" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-slate-200 hover:text-cyan-300">
+        <button id="btn-splash-levels" class="hud-btn btn-levels-jewel rounded-xl px-4 py-2 font-display text-[11px] font-bold">
           50 LEVELS
         </button>
-        <button id="btn-splash-help" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-slate-200 hover:text-cyan-300">
+        <button id="btn-splash-help" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-sky-200 border-sky-400/50 hover:text-white">
           HOW TO PLAY
         </button>
-        <button id="btn-splash-music" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-cyan-300 hover:text-white">
+        <button id="btn-splash-music" class="hud-btn btn-undo-jewel rounded-xl px-4 py-2 font-display text-[11px] font-bold">
           ♪ MUSIC: ON
         </button>
       </div>
@@ -819,8 +893,8 @@
       <!-- Stride Banner (Play Mode) -->
       <div id="stride-section" class="stride-wrapper">
         <div class="stride-line"></div>
-        <div class="stride-banner rounded-2xl px-5 py-1.5 text-center mx-2">
-          <div class="font-display text-sm sm:text-base font-extrabold tracking-widest text-cyan-200">
+        <div id="stride-banner-box" class="stride-banner aurora-top-accent rounded-2xl px-5 py-1.5 text-center mx-2">
+          <div id="stride-heading" class="font-display text-sm sm:text-base font-extrabold tracking-widest text-cyan-200">
             STRIDE: <span id="stride-value" class="text-white">1</span> <span id="stride-unit">SPACE</span>
           </div>
           <div id="tempo-bar" class="flex items-center justify-center gap-2 mt-0.5 font-display text-xs font-semibold text-slate-400"></div>
@@ -879,30 +953,30 @@
     <!-- BOTTOM SECTION (Play Mode) -->
     <footer id="play-footer" class="space-y-1.5 hud-interactive">
       <div class="flex items-center justify-center gap-2">
-        <button id="btn-undo" class="hud-btn relative flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-slate-200" title="Undo (Z)">
-          <span id="undo-badge" class="hidden absolute -top-2 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-cyan-400 text-slate-950 font-display text-[10px] font-black flex items-center justify-center shadow-lg">0</span>
-          <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="btn-undo" class="hud-btn btn-undo-jewel relative flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5" title="Undo (Z)">
+          <span id="undo-badge" class="hidden absolute -top-2 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-indigo-400 text-slate-950 font-display text-[10px] font-black flex items-center justify-center shadow-lg">0</span>
+          <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
           </svg>
           <span class="font-display text-[11px] font-bold tracking-wider">UNDO</span>
         </button>
 
-        <button id="btn-restart" class="hud-btn flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-slate-200" title="Restart (R)">
-          <svg class="w-4 h-4 text-cyan-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="btn-restart" class="hud-btn btn-restart-jewel flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5" title="Restart (R)">
+          <svg class="w-4 h-4 text-orange-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
           <span class="font-display text-[11px] font-bold tracking-wider">RESTART</span>
         </button>
 
-        <button id="btn-hint" class="hud-btn flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5 text-amber-300" title="3D BFS Hint (H)">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="btn-hint" class="hud-btn btn-hint-jewel flex-1 rounded-xl py-2.5 px-3 flex items-center justify-center gap-1.5" title="3D BFS Hint (H)">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
           </svg>
           <span class="font-display text-[11px] font-bold tracking-wider">HINT</span>
         </button>
 
-        <button id="btn-levels" class="hud-btn rounded-xl py-2.5 px-3.5 flex items-center justify-center text-slate-200 hover:text-cyan-300" title="Campaign Levels">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="btn-levels" class="hud-btn btn-levels-jewel rounded-xl py-2.5 px-3.5 flex items-center justify-center" title="Campaign Levels">
+          <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
@@ -1114,8 +1188,8 @@
   </div>
 
   <!-- ==================== CINEMATIC ACT TRANSMISSION BANNER ==================== -->
-  <div id="act-transmission-banner" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-30 opacity-0 -translate-y-3 max-w-md w-[90%] text-center">
-    <div id="act-banner-card" class="glass-panel rounded-2xl px-4 py-2.5 border-cyan-400/50 shadow-2xl">
+  <div id="act-transmission-banner" class="pointer-events-none fixed bottom-28 left-1/2 -translate-x-1/2 z-30 opacity-0 translate-y-3 max-w-md w-[90%] text-center">
+    <div id="act-banner-card" class="glass-panel aurora-top-accent rounded-2xl px-4 py-2.5 border-cyan-400/50 shadow-2xl">
       <div id="act-banner-kicker" class="font-display text-[10px] font-extrabold tracking-[0.22em] text-cyan-300 uppercase">ACT I • TRANSMISSION</div>
       <div id="act-banner-title" class="font-display text-sm sm:text-base font-black text-white tracking-wider mt-0.5">THE AWAKENING LATTICE</div>
       <div id="act-banner-quote" class="text-[11px] italic text-slate-300 mt-0.5">"Signal locked. Learn the rhythm of the lattice."</div>
@@ -1124,7 +1198,7 @@
 
   <!-- ==================== REWARD VAULT MODAL (SKINS & THEMES) ==================== -->
   <div id="vault-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="glass-panel rounded-3xl max-w-xl w-full p-4 sm:p-5 border-fuchsia-400/45 shadow-2xl max-h-[88vh] flex flex-col gap-3">
+    <div class="glass-panel aurora-top-accent rounded-3xl max-w-xl w-full p-4 sm:p-5 border-fuchsia-400/45 shadow-2xl max-h-[88vh] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
@@ -1171,7 +1245,7 @@
 
   <!-- ==================== GLOBAL LEADERBOARD MODAL ==================== -->
   <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="glass-panel rounded-3xl max-w-2xl w-full p-4 sm:p-5 border-amber-400/45 shadow-2xl max-h-[88vh] flex flex-col gap-3">
+    <div class="glass-panel aurora-top-accent rounded-3xl max-w-2xl w-full p-4 sm:p-5 border-amber-400/45 shadow-2xl max-h-[88vh] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
@@ -2810,9 +2884,44 @@
       return sprite;
     }
 
+    // Layer-Coded Chromatic Palette (L1 Cyan -> L2 Emerald -> L3 Gold -> L4 Magenta -> L5 Coral -> L6 Prismatic Starlight)
+    const LAYER_PALETTES = [
+      { base: '#1a3254', activeBase: '#214473', accent: 'rgba(56, 189, 248, 0.58)', activeAccent: 'rgba(103, 232, 249, 0.92)', edge: 0x38bdf8, hex: '#38bdf8', lip: 0x0c213d },
+      { base: '#14383b', activeBase: '#194d4c', accent: 'rgba(52, 211, 153, 0.58)', activeAccent: 'rgba(110, 231, 183, 0.92)', edge: 0x34d399, hex: '#34d399', lip: 0x092626 },
+      { base: '#3d2c15', activeBase: '#543b18', accent: 'rgba(251, 191, 36, 0.62)', activeAccent: 'rgba(253, 224, 71, 0.94)', edge: 0xfbbf24, hex: '#fbbf24', lip: 0x261a0a },
+      { base: '#361948', activeBase: '#4b2166', accent: 'rgba(232, 121, 249, 0.62)', activeAccent: 'rgba(245, 208, 254, 0.94)', edge: 0xe879f9, hex: '#e879f9', lip: 0x210d2e },
+      { base: '#401829', activeBase: '#5c2038', accent: 'rgba(251, 113, 133, 0.62)', activeAccent: 'rgba(253, 164, 175, 0.94)', edge: 0xfb7185, hex: '#fb7185', lip: 0x260c17 },
+      { base: '#243459', activeBase: '#334c82', accent: 'rgba(224, 242, 254, 0.72)', activeAccent: 'rgba(240, 171, 252, 0.96)', edge: 0xe0f2fe, hex: '#e0f2fe', lip: 0x162140 }
+    ];
+
+    // Escalating Spectrum Stride Palette (1 Cyan -> 2 Emerald -> 3 Gold -> 4 Tangerine -> 5 Magenta -> 6+ Prismatic)
+    const STRIDE_SPECTRUM = [
+      { text: '#67e8f9', border: 'rgba(56, 189, 248, 0.65)', glow: 'rgba(56, 189, 248, 0.85)', shadow: 'rgba(6, 182, 212, 0.34)', prism: false },
+      { text: '#6ee7b7', border: 'rgba(52, 211, 153, 0.72)', glow: 'rgba(52, 211, 153, 0.88)', shadow: 'rgba(16, 185, 129, 0.36)', prism: false },
+      { text: '#fde047', border: 'rgba(250, 204, 21, 0.78)', glow: 'rgba(250, 204, 21, 0.92)', shadow: 'rgba(245, 158, 11, 0.40)', prism: false },
+      { text: '#fdba74', border: 'rgba(251, 146, 60, 0.82)', glow: 'rgba(251, 146, 60, 0.92)', shadow: 'rgba(234, 88, 12, 0.42)', prism: false },
+      { text: '#f472b6', border: 'rgba(244, 114, 182, 0.85)', glow: 'rgba(232, 121, 249, 0.94)', shadow: 'rgba(217, 70, 239, 0.45)', prism: false },
+      { text: '#f5d0fe', border: 'rgba(232, 121, 249, 0.95)', glow: 'rgba(250, 204, 21, 0.95)', shadow: 'rgba(168, 85, 247, 0.55)', prism: true }
+    ];
+
+    function createNebulaCloudTexture(innerRgba, midRgba) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(128, 128, 8, 128, 128, 126);
+      g.addColorStop(0, innerRgba);
+      g.addColorStop(0.45, midRgba);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
     function initTextures() {
       Textures.floor = createStoneTexture('#25334a', 'rgba(56, 189, 248, 0.28)', false);
       Textures.floorActive = createStoneTexture('#2c405e', 'rgba(103, 232, 249, 0.55)', false);
+      Textures.layerFloors = LAYER_PALETTES.map(p => createStoneTexture(p.base, p.accent, false));
+      Textures.layerFloorsActive = LAYER_PALETTES.map(p => createStoneTexture(p.activeBase, p.activeAccent, false));
       Textures.wall = createStoneTexture('#1a2335', 'rgba(148, 163, 184, 0.25)', false);
       Textures.crumble = createStoneTexture('#2b1e3e', 'rgba(192, 132, 252, 0.45)', true);
       Textures.anchorPad = createStoneTexture('#232d40', 'rgba(250, 204, 21, 0.65)', false);
@@ -2886,10 +2995,15 @@
     const editorBlueprintGroup = new THREE.Group();
     scene.add(backdropGroup, boardGroup, railsGroup, eggsGroup, enemiesGroup, guidesGroup, trailGroup, effectsGroup, editorBlueprintGroup);
 
-    // Deep Cosmic Backdrop (Stars + Rotating Architectural Halo Rings + Abyss Grid)
-    const starCount = 260;
+    // Deep Cosmic Backdrop (Multi-Color Twinkling Stars + Aurora Nebula Clouds + Rotating Halo Rings + Synthwave Abyss Grid)
+    const starCount = 340;
     const starGeo = new THREE.BufferGeometry();
     const starPos = new Float32Array(starCount * 3);
+    const starCol = new Float32Array(starCount * 3);
+    const starPalette = [
+      new THREE.Color(0x67e8f9), new THREE.Color(0xfde047), new THREE.Color(0xf0abfc),
+      new THREE.Color(0x6ee7b7), new THREE.Color(0xfda4af), new THREE.Color(0xffffff)
+    ];
     for (let i = 0; i < starCount; i++) {
       const r = 14 + Math.random() * 26;
       const theta = Math.random() * Math.PI * 2;
@@ -2897,49 +3011,78 @@
       starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       starPos[i * 3 + 1] = r * Math.cos(phi);
       starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      const c = starPalette[i % starPalette.length];
+      starCol[i * 3] = c.r; starCol[i * 3 + 1] = c.g; starCol[i * 3 + 2] = c.b;
     }
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
     const starField = new THREE.Points(
       starGeo,
-      new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.11, transparent: true, opacity: 0.6 })
+      new THREE.PointsMaterial({ vertexColors: true, color: 0xffffff, size: 0.14, transparent: true, opacity: 0.82 })
     );
     backdropGroup.add(starField);
 
+    // Drifting Chromatic Nebula Aurora Clouds
+    const nebulaClouds = [];
+    const nebulaConfigs = [
+      { pos: [-11, 5.5, -15], scale: 18, inner: 'rgba(56, 189, 248, 0.34)', mid: 'rgba(14, 165, 233, 0.10)' },
+      { pos: [12, 4.0, -14], scale: 17, inner: 'rgba(232, 121, 249, 0.30)', mid: 'rgba(147, 51, 234, 0.09)' },
+      { pos: [0, -2.5, -17], scale: 20, inner: 'rgba(52, 211, 153, 0.22)', mid: 'rgba(16, 185, 129, 0.06)' },
+      { pos: [9, -4.5, 11], scale: 16, inner: 'rgba(251, 191, 36, 0.24)', mid: 'rgba(245, 158, 11, 0.06)' }
+    ];
+    nebulaConfigs.forEach((nc, idx) => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: createNebulaCloudTexture(nc.inner, nc.mid),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      }));
+      sp.position.set(nc.pos[0], nc.pos[1], nc.pos[2]);
+      sp.scale.set(nc.scale, nc.scale, 1);
+      sp.userData = { baseY: nc.pos[1], phase: idx * 1.6 };
+      backdropGroup.add(sp);
+      nebulaClouds.push(sp);
+    });
+
     const haloRing1 = new THREE.Mesh(
-      new THREE.TorusGeometry(9.5, 0.025, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.2 })
+      new THREE.TorusGeometry(9.5, 0.032, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32 })
     );
     haloRing1.rotation.x = Math.PI / 2;
     haloRing1.position.y = -3.8;
     backdropGroup.add(haloRing1);
 
     const haloRing2 = new THREE.Mesh(
-      new THREE.TorusGeometry(12.2, 0.02, 8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.14 })
+      new THREE.TorusGeometry(12.2, 0.026, 8, 96),
+      new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.24 })
     );
     haloRing2.rotation.x = Math.PI / 2 + 0.16;
     haloRing2.position.y = -4.2;
     backdropGroup.add(haloRing2);
 
-    const abyssGrid = new THREE.GridHelper(22, 22, 0x1e3a5f, 0x0f1f38);
+    const abyssGrid = new THREE.GridHelper(24, 24, 0x6366f1, 0x1e2952);
     abyssGrid.position.y = -4.5;
     abyssGrid.material.transparent = true;
-    abyssGrid.material.opacity = 0.25;
+    abyssGrid.material.opacity = 0.34;
     backdropGroup.add(abyssGrid);
 
-    // Floating Ambient Energy Motes
-    const dustCount = 85;
+    // Floating Multi-Color Bokeh Energy Motes
+    const dustCount = 130;
     const dustGeo = new THREE.BufferGeometry();
     const dustPos = new Float32Array(dustCount * 3);
+    const dustCol = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i++) {
-      dustPos[i * 3] = (Math.random() - 0.5) * 12;
-      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+      dustPos[i * 3] = (Math.random() - 0.5) * 14;
+      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 14;
+      const c = starPalette[(i * 2 + 1) % starPalette.length];
+      dustCol[i * 3] = c.r; dustCol[i * 3 + 1] = c.g; dustCol[i * 3 + 2] = c.b;
     }
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
     const dustParticles = new THREE.Points(
       dustGeo,
-      new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.065, transparent: true, opacity: 0.45 })
+      new THREE.PointsMaterial({ vertexColors: true, color: 0xffffff, size: 0.085, transparent: true, opacity: 0.62 })
     );
     scene.add(dustParticles);
 
@@ -3455,18 +3598,18 @@
       const quote = document.getElementById('act-banner-quote');
       if (!banner || !info) return;
 
-      card.className = `glass-panel rounded-2xl px-4 py-2.5 shadow-2xl ${info.borderCls}`;
+      card.className = `glass-panel aurora-top-accent rounded-2xl px-4 py-2.5 shadow-2xl ${info.borderCls}`;
       kicker.className = `font-display text-[10px] font-extrabold tracking-[0.22em] uppercase ${info.kickerCls}`;
       kicker.textContent = `ACT ${info.roman} • TRANSMISSION`;
       title.textContent = info.title;
       quote.textContent = `"${info.quote}"`;
 
-      banner.classList.remove('opacity-0', '-translate-y-3');
+      banner.classList.remove('opacity-0', 'translate-y-3');
       banner.classList.add('opacity-100', 'translate-y-0');
       clearTimeout(actBannerTimer);
       actBannerTimer = setTimeout(() => {
         banner.classList.remove('opacity-100', 'translate-y-0');
-        banner.classList.add('opacity-0', '-translate-y-3');
+        banner.classList.add('opacity-0', 'translate-y-3');
       }, 3600);
     }
 
@@ -3907,15 +4050,17 @@
       state.cols = cols;
 
       const padGeo = new THREE.BoxGeometry(0.96, 0.2, 0.96);
+      const padEdgeGeo = new THREE.EdgesGeometry(padGeo);
       const padLipGeo = new THREE.BoxGeometry(0.84, 0.08, 0.84);
       const wallGeo = new THREE.BoxGeometry(0.84, 0.88, 0.84);
       const wallEdgeGeo = new THREE.EdgesGeometry(wallGeo);
 
       for (let l = 0; l < layers; l++) {
         const layerOp = getLayerOpacity(l);
+        const layerPal = LAYER_PALETTES[l % LAYER_PALETTES.length];
         const isCurrentLayer = state.mode === 'PLAY' ? (l === state.playerL) : (l === state.editorLayer);
 
-        // Subtle layer floor elevation frame
+        // Layer-colored floor elevation frame
         const frameW = cols * TILE_SIZE;
         const frameD = rows * TILE_SIZE;
         const layerPos = gridToWorld3D(l, 0, 0, layers, rows, cols);
@@ -3929,9 +4074,9 @@
         const borderLine = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(borderPts),
           new THREE.LineBasicMaterial({
-            color: isCurrentLayer ? 0x38bdf8 : 0x334155,
+            color: layerPal.edge,
             transparent: true,
-            opacity: isCurrentLayer ? 0.35 : 0.12
+            opacity: isCurrentLayer ? 0.52 : 0.2
           })
         );
         boardGroup.add(borderLine);
@@ -4137,22 +4282,37 @@
               exitLabel.position.set(0, 1.15, 0);
               tileGroup.add(exitLabel);
             } else {
-              // Standard Floating Cyber-Stone Platform
+              // Layer Color-Coded Floating Cyber-Crystal Platform
+              const layerTex = isCurrentLayer
+                ? (Textures.layerFloorsActive ? Textures.layerFloorsActive[l % LAYER_PALETTES.length] : Textures.floorActive)
+                : (Textures.layerFloors ? Textures.layerFloors[l % LAYER_PALETTES.length] : Textures.floor);
               const pad = new THREE.Mesh(
                 padGeo,
                 new THREE.MeshStandardMaterial({
-                  map: isCurrentLayer ? Textures.floorActive : Textures.floor,
-                  roughness: 0.68,
-                  metalness: 0.22
+                  map: layerTex,
+                  emissive: layerPal.edge,
+                  emissiveIntensity: isCurrentLayer ? 0.16 : 0.08,
+                  roughness: 0.45,
+                  metalness: 0.28
                 })
               );
               pad.receiveShadow = true;
               pad.castShadow = true;
               tileGroup.add(pad);
 
+              const edgeTrim = new THREE.LineSegments(
+                padEdgeGeo,
+                new THREE.LineBasicMaterial({
+                  color: layerPal.edge,
+                  transparent: true,
+                  opacity: isCurrentLayer ? 0.62 : 0.32
+                })
+              );
+              tileGroup.add(edgeTrim);
+
               const lip = new THREE.Mesh(
                 padLipGeo,
-                new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.85, metalness: 0.3 })
+                new THREE.MeshStandardMaterial({ color: layerPal.lip, roughness: 0.75, metalness: 0.35 })
               );
               lip.position.y = -0.14;
               tileGroup.add(lip);
@@ -4563,12 +4723,19 @@
 
       for (let l = layers - 1; l >= 0; l--) {
         const pill = document.createElement('button');
+        const layerPal = LAYER_PALETTES[l % LAYER_PALETTES.length];
         const isActivePlay = state.mode === 'PLAY' && l === state.playerL;
         const isActiveEdit = state.mode === 'EDITOR' && l === state.editorLayer;
-        pill.className = `layer-pill w-10 sm:w-12 py-1 rounded-lg border border-slate-700/70 bg-slate-900/80 text-[10px] font-display font-bold text-slate-400 flex items-center justify-center gap-1 ${isActivePlay ? 'active-player' : ''} ${isActiveEdit ? 'active-edit' : ''}`;
+        pill.className = `layer-pill w-10 sm:w-12 py-1 rounded-lg border bg-slate-900/80 text-[10px] font-display font-bold flex items-center justify-center gap-1 ${isActivePlay ? 'active-player' : ''} ${isActiveEdit ? 'active-edit' : ''}`;
+        pill.style.borderColor = isActivePlay ? layerPal.hex : `${layerPal.hex}55`;
+        pill.style.color = isActivePlay ? '#ffffff' : layerPal.hex;
+        if (isActivePlay) {
+          pill.style.background = `${layerPal.hex}33`;
+          pill.style.boxShadow = `0 0 14px ${layerPal.hex}77`;
+        }
 
         let marker = '';
-        if (isActivePlay) marker = '<span class="w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_6px_#67e8f9]"></span>';
+        if (isActivePlay) marker = `<span class="w-1.5 h-1.5 rounded-full" style="background:${layerPal.hex};box-shadow:0 0 8px ${layerPal.hex}"></span>`;
         else if (l === exitLayer) marker = '<span class="text-amber-400 text-[9px]">◎</span>';
 
         pill.innerHTML = `<span>L${l + 1}</span>${marker}`;
@@ -4624,6 +4791,21 @@
       document.getElementById('stride-unit').textContent = unit;
       document.getElementById('bottom-prompt').textContent = `SELECT A GLOWING 3D TARGET TO MOVE ${state.stride} ${unit}`;
       document.getElementById('dims-pill').textContent = `${state.cols}×${state.rows}×${state.layers}`;
+
+      // Dynamic Spectrum Stride Hue Shift (1 Cyan -> 2 Emerald -> 3 Gold -> 4 Tangerine -> 5 Magenta -> 6+ Prismatic)
+      const spec = STRIDE_SPECTRUM[Math.min(STRIDE_SPECTRUM.length - 1, Math.max(0, state.stride - 1))];
+      const strideSec = document.getElementById('stride-section');
+      const strideHead = document.getElementById('stride-heading');
+      if (strideSec) {
+        strideSec.style.setProperty('--stride-text', spec.text);
+        strideSec.style.setProperty('--stride-border', spec.border);
+        strideSec.style.setProperty('--stride-glow', spec.glow);
+        strideSec.style.setProperty('--stride-shadow', spec.shadow);
+      }
+      if (strideHead) {
+        strideHead.classList.toggle('stride-prism-text', spec.prism);
+        strideHead.style.color = spec.prism ? '' : spec.text;
+      }
 
       const maxD = Math.max(6, state.stride + 1);
       const startD = Math.max(1, maxD - 5);
@@ -5160,9 +5342,19 @@
 
         const p = progress[idx];
         const isCurrent = state.mode === 'PLAY' && !state.isCustomTest && state.levelIndex === idx;
+        const hasEgg = !!eggsCollected[idx];
+        const isPerfected = p && p.stars === 3 && hasEgg;
         const btn = document.createElement('button');
-        const borderAccent = idx >= 40 ? 'border-amber-400/45' : (idx >= 30 ? 'border-fuchsia-500/40' : (idx >= 20 ? 'border-rose-500/30' : ''));
-        btn.className = `hud-btn rounded-2xl p-3 text-left flex flex-col justify-between ${isCurrent ? 'border-cyan-400 ring-1 ring-cyan-400/50' : ''} ${borderAccent}`;
+        const actCardBg = idx >= 40
+          ? 'bg-gradient-to-br from-amber-950/60 to-purple-950/70 border-amber-400/50'
+          : (idx >= 30
+            ? 'bg-gradient-to-br from-fuchsia-950/60 to-indigo-950/70 border-fuchsia-400/45'
+            : (idx >= 20
+              ? 'bg-gradient-to-br from-rose-950/55 to-slate-900/80 border-rose-400/45'
+              : (idx >= 10
+                ? 'bg-gradient-to-br from-emerald-950/55 to-slate-900/80 border-emerald-400/45'
+                : 'bg-gradient-to-br from-sky-950/55 to-slate-900/80 border-cyan-400/40')));
+        btn.className = `hud-btn rounded-2xl p-3 text-left flex flex-col justify-between ${actCardBg} ${isCurrent ? 'ring-2 ring-cyan-300/80' : ''} ${isPerfected ? 'shadow-[0_0_16px_rgba(250,204,21,0.35)] border-amber-300/80' : ''}`;
         const starsHtml = [1, 2, 3].map(i => `<span class="${p && i <= p.stars ? 'text-amber-400' : 'text-slate-700'}">★</span>`).join('');
         const L = lvl.grid.length, R = lvl.grid[0].length, C = lvl.grid[0][0].length;
         const badgeBig = L >= 6 ? '<span class="ml-1 px-1 rounded bg-amber-400/25 text-amber-300 text-[8px]">6L</span>'
@@ -5172,7 +5364,6 @@
         const badgeEnemy = eCount > 0 ? `<span class="ml-1 px-1 rounded bg-rose-500/25 text-rose-300 text-[8px]">◈${eCount}</span>` : '';
         const lvlColor = idx >= 40 ? 'text-amber-300' : (idx >= 30 ? 'text-fuchsia-300' : (idx >= 20 ? 'text-rose-300' : (idx >= 10 ? 'text-emerald-300' : 'text-cyan-300')));
         const eggCfg = EGG_TIERS[lvl.eggTier] || EGG_TIERS.bronze;
-        const hasEgg = !!eggsCollected[idx];
         const eggHtml = `<span title="${eggCfg.label} Egg (+${eggCfg.value} Tokens)${hasEgg ? ' — Banked' : ' — Uncollected'}" class="ml-1 ${hasEgg ? 'opacity-100 drop-shadow-[0_0_6px_rgba(250,204,21,0.75)]' : 'opacity-25 grayscale'}">${eggCfg.icon}</span>`;
         btn.innerHTML = `
           <div class="flex items-center justify-between w-full">
@@ -6299,11 +6490,14 @@
         tg.reticle.scale.set(s, s, 1);
       });
 
-      // Cosmic Backdrop Drift
+      // Cosmic Backdrop Drift & Breathing Nebula Aurora Clouds
       starField.rotation.y = t * 0.015;
       dustParticles.rotation.y = -t * 0.035;
       haloRing1.rotation.z = t * 0.08;
       haloRing2.rotation.z = -t * 0.05;
+      nebulaClouds.forEach(nc => {
+        nc.position.y = nc.userData.baseY + Math.sin(t * 0.35 + nc.userData.phase) * 0.65;
+      });
 
       // Expanding 3D Shockwaves
       for (let i = state.shockwaves.length - 1; i >= 0; i--) {
