@@ -723,6 +723,11 @@
 
     <!-- Bottom Vignette & Interactive Title Menu -->
     <div class="relative z-10 w-full bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent pt-14 pb-7 px-4 flex flex-col items-center gap-3">
+      <div id="splash-invite-banner" class="hidden max-w-md w-full text-center rounded-2xl px-4 py-2.5 bg-gradient-to-r from-emerald-950/90 via-cyan-950/90 to-fuchsia-950/90 border border-emerald-400/70 shadow-[0_0_24px_rgba(52,211,153,0.32)]">
+        <div id="splash-invite-kicker" class="font-display text-[10px] font-black tracking-widest text-emerald-300 uppercase">🤝 FRIEND CHALLENGE RECEIVED</div>
+        <div id="splash-invite-text" class="text-xs font-bold text-white mt-0.5">Invited by Commander • +25 Welcome Bonus Tokens!</div>
+      </div>
+
       <div id="splash-pilot-status" class="hidden text-xs font-display font-bold tracking-wider text-emerald-300 bg-emerald-950/70 border border-emerald-500/45 px-3.5 py-1 rounded-full">
         PILOT READY
       </div>
@@ -751,6 +756,9 @@
         </button>
         <button id="btn-splash-vault" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-fuchsia-200 border-fuchsia-400/60 bg-fuchsia-950/55 hover:text-white">
           💎 VAULT
+        </button>
+        <button id="btn-splash-invite" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-emerald-200 border-emerald-400/60 bg-emerald-950/55 hover:text-white">
+          🤝 INVITE
         </button>
         <button id="btn-splash-levels" class="hud-btn btn-levels-jewel rounded-xl px-4 py-2 font-display text-[11px] font-bold">
           50 LEVELS
@@ -875,6 +883,11 @@
             <button id="btn-vault" title="Reward Vault — Skins & Themes (U)" class="hud-btn rounded-xl p-2 text-fuchsia-300 hover:text-white">
               <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6-8 12L4 9l8-6zm0 0v18M4 9h16" />
+              </svg>
+            </button>
+            <button id="btn-invite" title="Invite a Friend (I)" class="hud-btn rounded-xl p-2 text-emerald-300 hover:text-white">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
               </svg>
             </button>
             <button id="btn-help" title="How to Play 3D" class="hud-btn rounded-xl p-2 text-slate-200 hover:text-cyan-300">
@@ -1073,6 +1086,9 @@
         <button id="btn-win-replay" class="hud-btn flex-1 rounded-xl py-3 font-display text-xs font-bold text-slate-200">REPLAY</button>
         <button id="btn-win-next" class="btn-gold flex-1 rounded-xl py-3 font-display text-xs font-black">NEXT LEVEL →</button>
       </div>
+      <button id="btn-win-invite" class="hud-btn btn-levels-jewel w-full rounded-xl py-2.5 mt-2.5 font-display text-[11px] font-bold">
+        🤝 CHALLENGE A FRIEND TO BEAT THIS
+      </button>
     </div>
   </div>
 
@@ -1558,6 +1574,60 @@
       <div class="text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
         <div><span class="text-slate-200 font-bold">Eggs:</span> 🥉10 • 🥈25 • 🥇50 • 💎100 • 💠250 Tokens</div>
         <div><span class="text-slate-200 font-bold">Score:</span> Cleared×150 + Stars×100 + Egg Tokens − Deaths×25</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INVITE A FRIEND MODAL ==================== -->
+  <div id="invite-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel aurora-top-accent rounded-3xl max-w-md w-full p-5 border-emerald-400/50 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display text-base sm:text-lg font-black text-emerald-300 tracking-wider">🤝 INVITE A FRIEND</h2>
+            <span id="invite-count-badge" class="text-[10px] font-display font-black px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">0 JOINED</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Send a personalized 3D puzzle challenge link</p>
+        </div>
+        <button id="btn-close-invite" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Referral Rewards Banner -->
+      <div class="bg-gradient-to-r from-emerald-950/75 via-cyan-950/75 to-fuchsia-950/75 border border-emerald-400/40 rounded-2xl p-3 text-[11px] text-slate-200 space-y-1">
+        <div class="font-display text-[10px] font-black text-emerald-300 uppercase tracking-wider">Referral Rewards</div>
+        <div>• Your friend gets <strong class="text-amber-300">+25 Welcome Bonus Tokens</strong> on arrival.</div>
+        <div>• You earn <strong class="text-cyan-300">+50 Vault Tokens</strong> per friend who joins (up to 20) + the <strong class="text-fuchsia-300">[FLEET CAPTAIN]</strong> Global Title!</div>
+      </div>
+
+      <!-- Challenge Type Selector -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-display font-bold uppercase tracking-wider text-slate-400">Choose Invite Challenge</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-invite-mode="campaign" type="button" class="invite-mode-btn hud-btn rounded-xl py-2 font-display text-[10px] font-black text-emerald-200 border-emerald-400/70">🏆 MY SCORE</button>
+          <button data-invite-mode="level" type="button" class="invite-mode-btn hud-btn rounded-xl py-2 font-display text-[10px] font-bold text-slate-300">⚔️ THIS LEVEL</button>
+          <button data-invite-mode="daily" type="button" class="invite-mode-btn hud-btn rounded-xl py-2 font-display text-[10px] font-bold text-slate-300">✦ DAILY RUN</button>
+        </div>
+      </div>
+
+      <!-- Live Challenge Card Preview -->
+      <div class="bg-slate-900/90 border border-cyan-400/35 rounded-2xl p-3 space-y-2">
+        <div id="invite-preview-msg" class="text-xs text-cyan-100 leading-relaxed font-medium"></div>
+        <div class="flex gap-1.5">
+          <input id="invite-link-input" type="text" readonly class="flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-2.5 py-2 text-[11px] font-mono text-cyan-300 focus:outline-none select-all" />
+          <button id="btn-invite-copy" type="button" class="btn-gold rounded-xl px-3.5 py-2 font-display text-[10px] font-black shrink-0">📋 COPY</button>
+        </div>
+      </div>
+
+      <!-- One-Click Share Channels -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-invite-native" type="button" class="btn-daily-prism rounded-xl py-2.5 font-display text-[11px] font-black">📤 SHARE LINK…</button>
+        <button id="btn-invite-whatsapp" type="button" class="hud-btn btn-levels-jewel rounded-xl py-2.5 font-display text-[11px] font-bold">💬 WHATSAPP</button>
+        <button id="btn-invite-email" type="button" class="hud-btn btn-undo-jewel rounded-xl py-2.5 font-display text-[11px] font-bold">📧 EMAIL INVITE</button>
+        <button id="btn-invite-twitter" type="button" class="hud-btn rounded-xl py-2.5 font-display text-[11px] font-bold text-sky-200 border-sky-400/50">𝕏 SHARE POST</button>
       </div>
     </div>
   </div>
@@ -2508,7 +2578,8 @@
       { id: 'flawless_ten',   icon: '🌟', name: 'Grandmaster Flow',     tokens: 100, title: 'GRANDMASTER',      desc: 'Earn 10 👑 Flawless Crowns across the campaign.' },
       { id: 'daily_first',    icon: '✦',  name: 'Cosmic Contender',     tokens: 35,  title: 'DAILY CHAMPION',   desc: 'Complete your first Daily Cosmic Challenge.' },
       { id: 'daily_streak_3', icon: '🔥', name: 'Unbroken Orbit',       tokens: 75,  title: 'ORBITAL LEGEND',   desc: 'Reach a 3-day Daily Challenge streak.' },
-      { id: 'vault_collector',icon: '🎨', name: 'Prismatic Collector',  tokens: 40,  title: 'PRISM ACE',        desc: 'Unlock any 3D Avatar Core or Arena Theme in the Vault.' }
+      { id: 'vault_collector',  icon: '🎨', name: 'Prismatic Collector',  tokens: 40,  title: 'PRISM ACE',        desc: 'Unlock any 3D Avatar Core or Arena Theme in the Vault.' },
+      { id: 'wingman_recruiter',icon: '🤝', name: 'Wingman Recruiter',    tokens: 40,  title: 'FLEET CAPTAIN',    desc: 'Invite a friend to TEMPO GRID 3D.' }
     ];
 
     // ==================== DETERMINISTIC DAILY COSMIC CHALLENGE GENERATOR ====================
@@ -4006,12 +4077,31 @@
     let activePilotTitle = guestStats.pilotTitle || '';
     let dailyState = normalizeDailyState(guestStats.daily);
 
+    const VISITOR_ID_KEY = 'tempo_grid_3d_visitor_id_v1';
+    const INVITE_WELCOME_KEY = 'tempo_grid_3d_invite_welcome_v1';
+
+    let visitorId = null;
+    try {
+      visitorId = localStorage.getItem(VISITOR_ID_KEY);
+      if (!visitorId || visitorId.length < 12) {
+        visitorId = generateSyncToken();
+        localStorage.setItem(VISITOR_ID_KEY, visitorId);
+      }
+    } catch (e) { visitorId = 'guest_' + Date.now(); }
+
+    let inviteWelcomeClaimed = false;
+    try { inviteWelcomeClaimed = localStorage.getItem(INVITE_WELCOME_KEY) === '1'; } catch (e) {}
+    let confirmedInvitesCount = 0;
+    let incomingInvite = null; // { inviter, mode, challengeLevelIdx, score }
+
     function getBonusTokensTotal() {
       let total = 0;
       ACHIEVEMENTS_CATALOG.forEach(a => {
         if (achievementsUnlocked[a.id]) total += a.tokens;
       });
       total += (dailyState.clearedDates ? dailyState.clearedDates.length : 0) * 35;
+      if (inviteWelcomeClaimed) total += 25;
+      total += Math.min(20, confirmedInvitesCount) * 50;
       return total;
     }
 
@@ -6432,6 +6522,10 @@
         if (e.key === 'Escape') document.getElementById('trophies-modal').classList.add('hidden');
         return;
       }
+      if (!document.getElementById('invite-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') document.getElementById('invite-modal').classList.add('hidden');
+        return;
+      }
 
       const splashEl = document.getElementById('splash-screen');
       if (splashEl && !splashEl.classList.contains('hidden')) {
@@ -6444,6 +6538,7 @@
       if (k === 'l') { e.preventDefault(); openLeaderboardModal(); return; }
       if (k === 'u') { e.preventDefault(); openVaultModal(); return; }
       if (k === 't') { e.preventDefault(); openTrophiesModal(); return; }
+      if (k === 'i') { e.preventDefault(); openInviteModal(); return; }
       if (k === 'v') { e.preventDefault(); sfx.ui(); resetCameraFraming(); return; }
       if (k === 'x') { e.preventDefault(); cycleXRayMode(); return; }
       if (k === 'm') { e.preventDefault(); toggleMusicUI(); return; }
@@ -7265,6 +7360,256 @@
       });
     });
 
+    // ==================== INVITE A FRIEND MODAL & REFERRAL ENGINE ====================
+    const inviteModal = document.getElementById('invite-modal');
+    let inviteSelectedMode = 'campaign'; // 'campaign' | 'level' | 'daily'
+
+    function getCanonicalGameUrl() {
+      const origin = window.location.origin;
+      if (origin && origin !== 'null' && origin.startsWith('http')) {
+        return origin + window.location.pathname;
+      }
+      return 'https://cosmic-ian.github.io/tempo-grid-3d/';
+    }
+
+    function buildInvitePayload(mode = inviteSelectedMode) {
+      const acc = getCurrentAccount();
+      const pilotName = acc ? acc.displayName : 'A Tempo Pilot';
+      const m = getActivePilotMetrics();
+      const base = getCanonicalGameUrl();
+      const params = new URLSearchParams();
+      params.set('invite', pilotName);
+
+      let text = '';
+      if (mode === 'daily') {
+        params.set('mode', 'daily');
+        const dateStr = getTodayUtcDateStr();
+        const best = dailyState.bestByDate[dateStr];
+        text = best
+          ? `✦ ${pilotName} challenges you on today's TEMPO GRID 3D Daily Cosmic Puzzle (${best.moves} moves in ${formatRunTime(best.timeMs)})! Claim +25 Welcome Tokens:`
+          : `✦ ${pilotName} invited you to today's TEMPO GRID 3D Daily Cosmic Challenge! Claim +25 Welcome Tokens and see if you can beat Par:`;
+      } else if (mode === 'level') {
+        const lvlNum = state.isDailyMode ? 1 : (state.levelIndex + 1);
+        const lvlName = LEVELS[lvlNum - 1] ? LEVELS[lvlNum - 1].name : `Sector ${lvlNum}`;
+        params.set('challenge', String(lvlNum));
+        text = `⚔️ ${pilotName} challenges you to beat Level ${lvlNum} (${lvlName}) in TEMPO GRID 3D! Claim +25 Welcome Tokens:`;
+      } else {
+        params.set('score', String(m.score));
+        params.set('lvl', String(m.highestLevel));
+        text = m.score > 0
+          ? `🏆 ${pilotName} challenges you to beat ${m.score.toLocaleString()} PTS (Level ${m.highestLevel}) in TEMPO GRID 3D! Play free + claim +25 Welcome Tokens:`
+          : `🎮 ${pilotName} invited you to play TEMPO GRID 3D — 50 multi-layer 3D spatial puzzles! Claim +25 Welcome Tokens:`;
+      }
+
+      return {
+        url: `${base}?${params.toString()}`,
+        text,
+        subject: `TEMPO GRID 3D Challenge from ${pilotName}!`
+      };
+    }
+
+    async function refreshMyInviteCount() {
+      const badge = document.getElementById('invite-count-badge');
+      const acc = getCurrentAccount();
+      if (!acc) {
+        confirmedInvitesCount = 0;
+        badge.textContent = '0 JOINED';
+        return;
+      }
+      try {
+        const key = encodeURIComponent(acc.displayName.toLowerCase());
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/invite_stats?select=invites_count&pilot_key=eq.${key}`, {
+          headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY }
+        });
+        if (resp.ok) {
+          const rows = await resp.json();
+          confirmedInvitesCount = rows && rows[0] ? (rows[0].invites_count || 0) : 0;
+          badge.textContent = `${confirmedInvitesCount} JOINED`;
+          if (confirmedInvitesCount > 0) unlockAchievement('wingman_recruiter');
+        }
+      } catch (e) {}
+    }
+
+    function renderInviteModal() {
+      document.querySelectorAll('.invite-mode-btn').forEach(btn => {
+        const active = btn.dataset.inviteMode === inviteSelectedMode;
+        btn.classList.toggle('text-emerald-200', active);
+        btn.classList.toggle('border-emerald-400/70', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+      const payload = buildInvitePayload(inviteSelectedMode);
+      document.getElementById('invite-preview-msg').textContent = payload.text;
+      document.getElementById('invite-link-input').value = payload.url;
+    }
+
+    function openInviteModal(defaultMode = null) {
+      sfx.ui();
+      if (defaultMode) {
+        inviteSelectedMode = defaultMode;
+      } else if (state.isDailyMode) {
+        inviteSelectedMode = 'daily';
+      } else {
+        inviteSelectedMode = 'campaign';
+      }
+      inviteModal.classList.remove('hidden');
+      renderInviteModal();
+      refreshMyInviteCount();
+    }
+
+    function markInviteShared() {
+      unlockAchievement('wingman_recruiter');
+    }
+
+    document.getElementById('btn-invite').addEventListener('click', () => openInviteModal());
+    document.getElementById('btn-splash-invite').addEventListener('click', () => openInviteModal('campaign'));
+    document.getElementById('btn-win-invite').addEventListener('click', () => {
+      document.getElementById('win-modal').classList.add('hidden');
+      openInviteModal(state.isDailyMode ? 'daily' : 'level');
+    });
+    document.getElementById('btn-close-invite').addEventListener('click', () => inviteModal.classList.add('hidden'));
+    document.querySelectorAll('.invite-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.ui();
+        inviteSelectedMode = btn.dataset.inviteMode;
+        renderInviteModal();
+      });
+    });
+
+    document.getElementById('btn-invite-copy').addEventListener('click', async () => {
+      const payload = buildInvitePayload(inviteSelectedMode);
+      const copyBtn = document.getElementById('btn-invite-copy');
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(payload.url);
+        } else {
+          const inp = document.getElementById('invite-link-input');
+          inp.select();
+          document.execCommand('copy');
+        }
+        sfx.anchor();
+        markInviteShared();
+        copyBtn.textContent = '✓ COPIED!';
+        showToast('🤝 Invite link copied! Share it with a friend.', 2400);
+        setTimeout(() => { copyBtn.textContent = '📋 COPY'; }, 1800);
+      } catch (e) {
+        window.prompt('Copy your TEMPO GRID 3D invite link:', payload.url);
+      }
+    });
+
+    document.getElementById('btn-invite-native').addEventListener('click', async () => {
+      const payload = buildInvitePayload(inviteSelectedMode);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: payload.subject, text: payload.text, url: payload.url });
+          sfx.win();
+          markInviteShared();
+          showToast('🤝 Invite sent! Thanks for sharing TEMPO GRID 3D!', 2400);
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      // Fallback: copy full text + URL to clipboard
+      const fullMsg = `${payload.text} ${payload.url}`;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(fullMsg);
+          sfx.anchor();
+          markInviteShared();
+          showToast('📋 Challenge message + link copied to clipboard!', 2500);
+          return;
+        }
+      } catch (e) {}
+      window.prompt('Copy and share your challenge invite:', fullMsg);
+    });
+
+    document.getElementById('btn-invite-whatsapp').addEventListener('click', () => {
+      const payload = buildInvitePayload(inviteSelectedMode);
+      markInviteShared();
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${payload.text} ${payload.url}`)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('btn-invite-email').addEventListener('click', () => {
+      const payload = buildInvitePayload(inviteSelectedMode);
+      markInviteShared();
+      window.location.href = `mailto:?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(`${payload.text}\n\n${payload.url}`)}`;
+    });
+
+    document.getElementById('btn-invite-twitter').addEventListener('click', () => {
+      const payload = buildInvitePayload(inviteSelectedMode);
+      markInviteShared();
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(payload.text)}&url=${encodeURIComponent(payload.url)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    async function processIncomingInviteUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const rawInviter = (params.get('invite') || '').trim().slice(0, 24);
+      if (!rawInviter || rawInviter.length < 2) return;
+
+      const modeParam = params.get('mode');
+      const challengeParam = parseInt(params.get('challenge') || '', 10);
+      const scoreParam = parseInt(params.get('score') || '', 10);
+      const lvlParam = parseInt(params.get('lvl') || '', 10);
+
+      let mode = 'campaign';
+      let challengeLevelIdx = null;
+      if (modeParam === 'daily') {
+        mode = 'daily';
+      } else if (!isNaN(challengeParam) && challengeParam >= 1 && challengeParam <= LEVELS.length) {
+        mode = 'level';
+        challengeLevelIdx = challengeParam - 1;
+      }
+
+      incomingInvite = { inviter: rawInviter, mode, challengeLevelIdx, score: isNaN(scoreParam) ? 0 : scoreParam, lvl: isNaN(lvlParam) ? 1 : lvlParam };
+
+      const banner = document.getElementById('splash-invite-banner');
+      const kicker = document.getElementById('splash-invite-kicker');
+      const textEl = document.getElementById('splash-invite-text');
+      const playLbl = document.getElementById('splash-play-label');
+
+      if (mode === 'daily') {
+        kicker.textContent = `✦ DAILY COSMIC CHALLENGE FROM ${rawInviter.toUpperCase()}`;
+        textEl.textContent = `Conquer today's 3D puzzle to beat ${rawInviter} • +25 Welcome Tokens!`;
+        if (playLbl) playLbl.textContent = `ACCEPT DAILY CHALLENGE`;
+      } else if (mode === 'level') {
+        const lvlName = LEVELS[challengeLevelIdx]?.name || `Level ${challengeLevelIdx + 1}`;
+        kicker.textContent = `⚔️ LEVEL ${challengeLevelIdx + 1} CHALLENGE FROM ${rawInviter.toUpperCase()}`;
+        textEl.textContent = `Can you solve "${lvlName}"? • +25 Welcome Bonus Tokens!`;
+        if (playLbl) playLbl.textContent = `ACCEPT LEVEL ${challengeLevelIdx + 1} CHALLENGE`;
+      } else {
+        kicker.textContent = `🤝 INVITED BY ${rawInviter.toUpperCase()}`;
+        textEl.textContent = incomingInvite.score > 0
+          ? `Beat ${rawInviter}'s ${incomingInvite.score.toLocaleString()} PTS (LVL ${incomingInvite.lvl}) • +25 Welcome Tokens!`
+          : `Welcome to TEMPO GRID 3D • +25 Welcome Bonus Tokens unlocked!`;
+      }
+      banner.classList.remove('hidden');
+
+      // Award one-time +25 Welcome Bonus Tokens to the invited friend
+      if (!inviteWelcomeClaimed) {
+        inviteWelcomeClaimed = true;
+        try { localStorage.setItem(INVITE_WELCOME_KEY, '1'); } catch (e) {}
+      }
+
+      // Record unique referral in Supabase (ignoring self-referrals)
+      const myAcc = getCurrentAccount();
+      if (!myAcc || myAcc.displayName.toLowerCase() !== rawInviter.toLowerCase()) {
+        try {
+          await fetch(`${SUPABASE_URL}/rest/v1/rpc/claim_friend_invite`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_PUBLISHABLE_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              p_inviter_name: rawInviter,
+              p_visitor_id: visitorId,
+              p_mode: mode
+            })
+          });
+        } catch (e) {}
+      }
+    }
+
     // ==================== TROPHIES & GLOBAL PILOT TITLES MODAL CONTROLLER ====================
     const trophiesModal = document.getElementById('trophies-modal');
 
@@ -7806,7 +8151,22 @@
       splashScreenEl.classList.remove('hidden', 'splash-hiding');
     }
 
-    document.getElementById('btn-splash-play').addEventListener('click', dismissSplashScreen);
+    document.getElementById('btn-splash-play').addEventListener('click', () => {
+      dismissSplashScreen();
+      if (incomingInvite) {
+        const inv = incomingInvite;
+        incomingInvite = null;
+        if (inv.mode === 'daily') {
+          loadDailyChallenge();
+          showToast(`✦ Accepted ${inv.inviter}'s Daily Challenge! (+25 Welcome Tokens)`, 3000);
+        } else if (inv.mode === 'level' && inv.challengeLevelIdx !== null) {
+          loadLevel(inv.challengeLevelIdx);
+          showToast(`⚔️ Accepted ${inv.inviter}'s Level ${inv.challengeLevelIdx + 1} Challenge! (+25 Welcome Tokens)`, 3000);
+        } else {
+          showToast(`🤝 Welcome from ${inv.inviter}! +25 Bonus Tokens added to your Vault.`, 3000);
+        }
+      }
+    });
     document.getElementById('btn-splash-daily').addEventListener('click', () => {
       dismissSplashScreen();
       loadDailyChallenge();
@@ -8187,6 +8547,8 @@
       }
       applyArenaTheme(vaultState.activeTheme, state.levelIndex);
       updateSplashUI();
+      processIncomingInviteUrl();
+      refreshMyInviteCount();
       animate();
     };
   </script>
