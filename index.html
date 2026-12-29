@@ -278,6 +278,10 @@
       box-shadow: 0 0 38px rgba(250, 204, 21, 0.85), 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.8);
       transform: translateY(-2px) scale(1.02);
     }
+
+    #act-transmission-banner {
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
   </style>
 </head>
 <body>
@@ -646,6 +650,9 @@
         <button id="btn-splash-leaderboard" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-amber-300 hover:text-amber-100">
           🏆 LEADERBOARD
         </button>
+        <button id="btn-splash-vault" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-fuchsia-300 hover:text-white">
+          💎 VAULT
+        </button>
         <button id="btn-splash-levels" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-slate-200 hover:text-cyan-300">
           50 LEVELS
         </button>
@@ -754,6 +761,11 @@
             <button id="btn-leaderboard" title="Global Leaderboard (L)" class="hud-btn rounded-xl p-2 text-amber-300 hover:text-amber-100">
               <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm0-5H4a1 1 0 00-1 1v1a4 4 0 004 4m10-6h3a1 1 0 011 1v1a4 4 0 01-4 4" />
+              </svg>
+            </button>
+            <button id="btn-vault" title="Reward Vault — Skins & Themes (U)" class="hud-btn rounded-xl p-2 text-fuchsia-300 hover:text-white">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6-8 12L4 9l8-6zm0 0v18M4 9h16" />
               </svg>
             </button>
             <button id="btn-help" title="How to Play 3D" class="hud-btn rounded-xl p-2 text-slate-200 hover:text-cyan-300">
@@ -1080,9 +1092,14 @@
           </div>
         </div>
 
-        <button id="btn-profile-leaderboard" class="hud-btn w-full rounded-xl py-2 font-display text-xs font-bold text-amber-300 hover:text-amber-100">
-          🏆 OPEN GLOBAL LEADERBOARD
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-profile-leaderboard" class="hud-btn rounded-xl py-2 font-display text-[11px] font-bold text-amber-300 hover:text-amber-100">
+            🏆 LEADERBOARD
+          </button>
+          <button id="btn-profile-vault" class="hud-btn rounded-xl py-2 font-display text-[11px] font-bold text-fuchsia-300 hover:text-white">
+            💎 REWARD VAULT
+          </button>
+        </div>
 
         <div class="grid grid-cols-2 gap-2">
           <button id="btn-profile-export" class="hud-btn rounded-xl py-2 text-xs font-bold text-cyan-300">Export Save</button>
@@ -1093,6 +1110,62 @@
           <button id="btn-auth-continue" class="btn-gold flex-1 rounded-xl py-2.5 font-display text-xs font-black">CONTINUE</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== CINEMATIC ACT TRANSMISSION BANNER ==================== -->
+  <div id="act-transmission-banner" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-30 opacity-0 -translate-y-3 max-w-md w-[90%] text-center">
+    <div id="act-banner-card" class="glass-panel rounded-2xl px-4 py-2.5 border-cyan-400/50 shadow-2xl">
+      <div id="act-banner-kicker" class="font-display text-[10px] font-extrabold tracking-[0.22em] text-cyan-300 uppercase">ACT I • TRANSMISSION</div>
+      <div id="act-banner-title" class="font-display text-sm sm:text-base font-black text-white tracking-wider mt-0.5">THE AWAKENING LATTICE</div>
+      <div id="act-banner-quote" class="text-[11px] italic text-slate-300 mt-0.5">"Signal locked. Learn the rhythm of the lattice."</div>
+    </div>
+  </div>
+
+  <!-- ==================== REWARD VAULT MODAL (SKINS & THEMES) ==================== -->
+  <div id="vault-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-4 sm:p-5 border-fuchsia-400/45 shadow-2xl max-h-[88vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display text-base sm:text-lg font-black text-fuchsia-300 tracking-wider">💎 REWARD VAULT</h2>
+            <span id="vault-token-badge" class="text-[10px] font-display font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200">0 TOKENS</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Spend Egg Tokens on 3D Avatar Cores &amp; Arena Themes (never reduces Leaderboard Score!)</p>
+        </div>
+        <button id="btn-close-vault" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Wallet Breakdown Strip -->
+      <div class="bg-slate-900/85 border border-fuchsia-500/30 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3">
+          <div>
+            <div class="text-[9px] font-display uppercase text-slate-400">Spendable</div>
+            <div id="vault-available-tokens" class="font-display text-sm font-black text-amber-300">0</div>
+          </div>
+          <div class="h-6 w-px bg-slate-700/80"></div>
+          <div>
+            <div class="text-[9px] font-display uppercase text-slate-400">Career Earned</div>
+            <div id="vault-career-tokens" class="font-display text-sm font-black text-cyan-300">0</div>
+          </div>
+        </div>
+        <div id="vault-egg-counts" class="flex items-center gap-2 text-[11px] font-display font-bold text-slate-300">
+          <span>🥉0</span><span>🥈0</span><span>🥇0</span><span>💎0</span><span>💠0</span>
+        </div>
+      </div>
+
+      <!-- Vault Category Tabs -->
+      <div class="flex items-center gap-2">
+        <button data-vault-tab="skins" class="vault-tab-btn hud-btn flex-1 rounded-xl py-2 font-display text-[11px] font-bold text-fuchsia-300 border-fuchsia-400/60">✦ 3D AVATAR CORES</button>
+        <button data-vault-tab="themes" class="vault-tab-btn hud-btn flex-1 rounded-xl py-2 font-display text-[11px] font-bold text-slate-300">🌌 ARENA THEMES</button>
+      </div>
+
+      <!-- Unlockable Cards Grid -->
+      <div id="vault-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
     </div>
   </div>
 
@@ -2095,6 +2168,119 @@
       platinum: { key: 'platinum', label: 'Platinum', value: 250, icon: '💠', color: 0xf5f3ff, emissive: 0x9333ea, ring: 0xe879f9, hex: '#e9d5ff', pillCls: 'bg-fuchsia-950/85 border-fuchsia-400/60 text-fuchsia-200' }
     };
     const EGG_TIER_ORDER = ['bronze', 'silver', 'gold', 'diamond', 'platinum'];
+
+    // ==================== REWARD VAULT CATALOG & 5-ACT ATMOSPHERES ====================
+    const PLAYER_SKINS = [
+      {
+        id: 'cyan', name: 'Cyan Pulse', cost: 0, desc: 'Standard crystalline lattice core',
+        swatch: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #facc15 100%)',
+        crystal: 0xe0f2fe, crystalEmissive: 0x38bdf8, pedBase: 0xeab308, pedCore: 0x38bdf8, pedEmissive: 0x0284c7,
+        gyro1: 0xfde047, gyro1Emissive: 0xb45309, gyro2: 0x67e8f9, gyro2Emissive: 0x0ea5e9, light: 0x38bdf8, trail: 0x38bdf8
+      },
+      {
+        id: 'solar', name: 'Solar Flare', cost: 20, desc: 'Blazing amber sun-crystal with molten rings',
+        swatch: 'linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #dc2626 100%)',
+        crystal: 0xfef3c7, crystalEmissive: 0xf59e0b, pedBase: 0xb45309, pedCore: 0xf97316, pedEmissive: 0xc2410c,
+        gyro1: 0xfef08a, gyro1Emissive: 0xd97706, gyro2: 0xfb923c, gyro2Emissive: 0xea580c, light: 0xf59e0b, trail: 0xfbbf24
+      },
+      {
+        id: 'emerald', name: 'Emerald Nexus', cost: 60, desc: 'Bioluminescent jade prism with neon mint bands',
+        swatch: 'linear-gradient(135deg, #a7f3d0 0%, #10b981 55%, #065f46 100%)',
+        crystal: 0xd1fae5, crystalEmissive: 0x10b981, pedBase: 0x047857, pedCore: 0x34d399, pedEmissive: 0x059669,
+        gyro1: 0x6ee7b7, gyro1Emissive: 0x047857, gyro2: 0x2dd4bf, gyro2Emissive: 0x0d9488, light: 0x34d399, trail: 0x34d399
+      },
+      {
+        id: 'crimson', name: 'Crimson Nova', cost: 150, desc: 'Rogue Sentinel-forged ruby crystal core',
+        swatch: 'linear-gradient(135deg, #fda4af 0%, #f43f5e 55%, #881337 100%)',
+        crystal: 0xffe4e6, crystalEmissive: 0xf43f5e, pedBase: 0x881337, pedCore: 0xfb7185, pedEmissive: 0xbe123c,
+        gyro1: 0xfda4af, gyro1Emissive: 0xe11d48, gyro2: 0xe879f9, gyro2Emissive: 0xa21caf, light: 0xf43f5e, trail: 0xfb7185
+      },
+      {
+        id: 'void', name: 'Void Prism', cost: 400, desc: 'Obsidian-violet singularity with ultraviolet arcs',
+        swatch: 'linear-gradient(135deg, #f0abfc 0%, #9333ea 55%, #1e1b4b 100%)',
+        crystal: 0xf5d0fe, crystalEmissive: 0xa855f7, pedBase: 0x3b0764, pedCore: 0xc084fc, pedEmissive: 0x7e22ce,
+        gyro1: 0xe879f9, gyro1Emissive: 0x9333ea, gyro2: 0x38bdf8, gyro2Emissive: 0x0284c7, light: 0xc084fc, trail: 0xe879f9
+      },
+      {
+        id: 'platinum', name: 'Platinum Sovereign', cost: 1200, desc: 'Iridescent diamond-pearl royal crown core',
+        swatch: 'linear-gradient(135deg, #ffffff 0%, #e0f2fe 35%, #e9d5ff 70%, #fef08a 100%)',
+        crystal: 0xffffff, crystalEmissive: 0xe9d5ff, pedBase: 0xe2e8f0, pedCore: 0xfef08a, pedEmissive: 0xf59e0b,
+        gyro1: 0xffffff, gyro1Emissive: 0x67e8f9, gyro2: 0xf0abfc, gyro2Emissive: 0xc084fc, light: 0xf5f3ff, trail: 0xfef08a
+      }
+    ];
+
+    const ACT_ATMOSPHERES = [
+      {
+        roman: 'I', title: 'THE AWAKENING LATTICE', accentHex: '#38bdf8', borderCls: 'border-cyan-400/50', kickerCls: 'text-cyan-300',
+        quote: 'Signal locked. Every step stretches momentum — learn the rhythm of the lattice.',
+        bg: 'radial-gradient(circle at 50% 25%, #13223b 0%, #091122 55%, #040710 100%)',
+        fog: 0x060c1a, hemiSky: 0x93c5fd, hemiGround: 0x0f172a, rim: 0x38bdf8, under: 0x10b981, stars: 0xbae6fd, dust: 0x67e8f9, halo1: 0x0ea5e9, halo2: 0x10b981
+      },
+      {
+        roman: 'II', title: 'THE VERTICAL DRIFT', accentHex: '#34d399', borderCls: 'border-emerald-400/50', kickerCls: 'text-emerald-300',
+        quote: 'Gravity yields to geometry. Five tiers rise above the silent abyss.',
+        bg: 'radial-gradient(circle at 50% 25%, #0d2b2e 0%, #071920 55%, #03090e 100%)',
+        fog: 0x051419, hemiSky: 0x6ee7b7, hemiGround: 0x06201f, rim: 0x2dd4bf, under: 0x38bdf8, stars: 0xa7f3d0, dust: 0x34d399, halo1: 0x10b981, halo2: 0x38bdf8
+      },
+      {
+        roman: 'III', title: 'WATCHERS OF THE GRID', accentHex: '#fb7185', borderCls: 'border-rose-400/55', kickerCls: 'text-rose-300',
+        quote: 'You are no longer alone. Crimson Sentinels patrol every heartbeat.',
+        bg: 'radial-gradient(circle at 50% 25%, #2a1226 0%, #14091b 55%, #07040d 100%)',
+        fog: 0x120714, hemiSky: 0xfda4af, hemiGround: 0x1a0b16, rim: 0xf43f5e, under: 0x38bdf8, stars: 0xfecdd3, dust: 0xfb7185, halo1: 0xe11d48, halo2: 0x818cf8
+      },
+      {
+        roman: 'IV', title: 'EVENT HORIZON', accentHex: '#e879f9', borderCls: 'border-fuchsia-400/55', kickerCls: 'text-fuchsia-300',
+        quote: 'Space folds between paired portals. Trust the warp, defy the curve.',
+        bg: 'radial-gradient(circle at 50% 25%, #23113c 0%, #100824 55%, #050311 100%)',
+        fog: 0x0e0620, hemiSky: 0xe9d5ff, hemiGround: 0x17082e, rim: 0xd946ef, under: 0x2dd4bf, stars: 0xf5d0fe, dust: 0xe879f9, halo1: 0xc026d3, halo2: 0x2dd4bf
+      },
+      {
+        roman: 'V', title: 'THE SINGULARITY CORE', accentHex: '#fbbf24', borderCls: 'border-amber-400/60', kickerCls: 'text-amber-300',
+        quote: 'Six layers deep. Overclock your stride and transcend the hyper-cube.',
+        bg: 'radial-gradient(circle at 50% 25%, #261b12 0%, #120c1c 55%, #05040a 100%)',
+        fog: 0x0d0914, hemiSky: 0xfef08a, hemiGround: 0x1c1026, rim: 0xf59e0b, under: 0xc084fc, stars: 0xfef3c7, dust: 0xfbbf24, halo1: 0xf59e0b, halo2: 0xa855f7
+      }
+    ];
+
+    const ARENA_THEMES = [
+      {
+        id: 'adaptive', name: 'Act Adaptive', cost: 0, desc: 'Morphs lighting & cosmos dynamically across Acts I–V',
+        swatch: 'linear-gradient(135deg, #0ea5e9 0%, #10b981 30%, #f43f5e 65%, #f59e0b 100%)',
+        palette: null
+      },
+      {
+        id: 'obsidian', name: 'Obsidian Gold', cost: 40, desc: 'Regal obsidian void with gilded halos & amber stars',
+        swatch: 'linear-gradient(135deg, #1c1917 0%, #292524 50%, #f59e0b 100%)',
+        palette: {
+          bg: 'radial-gradient(circle at 50% 25%, #241c10 0%, #100d0a 55%, #050404 100%)',
+          fog: 0x0c0906, hemiSky: 0xfde68a, hemiGround: 0x17120c, rim: 0xf59e0b, under: 0xb45309, stars: 0xfef08a, dust: 0xfbbf24, halo1: 0xf59e0b, halo2: 0xfde047
+        }
+      },
+      {
+        id: 'aurora', name: 'Aurora Frost', cost: 120, desc: 'Glacial aqua-emerald twilight with crystal snow motes',
+        swatch: 'linear-gradient(135deg, #064e3b 0%, #0ea5e9 55%, #a7f3d0 100%)',
+        palette: {
+          bg: 'radial-gradient(circle at 50% 25%, #0c333f 0%, #061b26 55%, #020a10 100%)',
+          fog: 0x04151e, hemiSky: 0xa7f3d0, hemiGround: 0x082330, rim: 0x2dd4bf, under: 0x67e8f9, stars: 0xe0f2fe, dust: 0x6ee7b7, halo1: 0x2dd4bf, halo2: 0x38bdf8
+        }
+      },
+      {
+        id: 'eclipse', name: 'Crimson Eclipse', cost: 300, desc: 'Solar eclipse blood-nebula with burning ember dust',
+        swatch: 'linear-gradient(135deg, #450a0a 0%, #be123c 55%, #fb923c 100%)',
+        palette: {
+          bg: 'radial-gradient(circle at 50% 25%, #340e18 0%, #18060c 55%, #080205 100%)',
+          fog: 0x140509, hemiSky: 0xfecdd3, hemiGround: 0x21080f, rim: 0xf43f5e, under: 0xf97316, stars: 0xfda4af, dust: 0xfb7185, halo1: 0xf43f5e, halo2: 0xf97316
+        }
+      },
+      {
+        id: 'singularity', name: 'Celestial Singularity', cost: 800, desc: 'Transcendental violet-gold astral cosmos',
+        swatch: 'linear-gradient(135deg, #3b0764 0%, #9333ea 50%, #fde047 100%)',
+        palette: {
+          bg: 'radial-gradient(circle at 50% 25%, #2a104a 0%, #120726 55%, #05020f 100%)',
+          fog: 0x0d051c, hemiSky: 0xf5d0fe, hemiGround: 0x1a0933, rim: 0xe879f9, under: 0xfacc15, stars: 0xfef08a, dust: 0xe879f9, halo1: 0xc084fc, halo2: 0xfacc15
+        }
+      }
+    ];
 
     function getActEggTier(levelIdx) {
       return EGG_TIER_ORDER[Math.min(4, Math.floor(levelIdx / 10))];
@@ -3169,14 +3355,120 @@
     let progress = {};
     try { progress = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}'); } catch (e) {}
 
-    let guestStats = { deaths: 0, eggs: {} };
+    let guestStats = { deaths: 0, eggs: {}, vault: null };
     try {
       const parsedG = JSON.parse(localStorage.getItem(GUEST_STATS_KEY) || '{}');
-      guestStats = { deaths: Number(parsedG.deaths) || 0, eggs: parsedG.eggs && typeof parsedG.eggs === 'object' ? parsedG.eggs : {} };
+      guestStats = {
+        deaths: Number(parsedG.deaths) || 0,
+        eggs: parsedG.eggs && typeof parsedG.eggs === 'object' ? parsedG.eggs : {},
+        vault: parsedG.vault && typeof parsedG.vault === 'object' ? parsedG.vault : null
+      };
     } catch (e) {}
+
+    function defaultVaultState() {
+      return {
+        spent: 0,
+        unlockedSkins: ['cyan'],
+        unlockedThemes: ['adaptive'],
+        activeSkin: 'cyan',
+        activeTheme: 'adaptive'
+      };
+    }
+
+    function normalizeVaultState(v) {
+      const base = defaultVaultState();
+      if (!v || typeof v !== 'object') return base;
+      const skins = Array.isArray(v.unlockedSkins) ? Array.from(new Set(['cyan', ...v.unlockedSkins])) : ['cyan'];
+      const themes = Array.isArray(v.unlockedThemes) ? Array.from(new Set(['adaptive', ...v.unlockedThemes])) : ['adaptive'];
+      return {
+        spent: Math.max(0, Math.floor(Number(v.spent) || 0)),
+        unlockedSkins: skins,
+        unlockedThemes: themes,
+        activeSkin: skins.includes(v.activeSkin) ? v.activeSkin : 'cyan',
+        activeTheme: themes.includes(v.activeTheme) ? v.activeTheme : 'adaptive'
+      };
+    }
 
     let careerDeaths = guestStats.deaths;
     let eggsCollected = { ...guestStats.eggs }; // map: levelIndex -> tierKey ('bronze'..'platinum')
+    let vaultState = normalizeVaultState(guestStats.vault);
+
+    function getAvailableTokens() {
+      const m = getActivePilotMetrics();
+      return Math.max(0, m.eggTokens - (vaultState.spent || 0));
+    }
+
+    function getActiveSkinConfig() {
+      return PLAYER_SKINS.find(s => s.id === vaultState.activeSkin) || PLAYER_SKINS[0];
+    }
+
+    function applyPlayerSkin(skinId = vaultState.activeSkin) {
+      const s = PLAYER_SKINS.find(x => x.id === skinId) || PLAYER_SKINS[0];
+      if (!playerCrystal) return;
+      playerCrystal.material.color.setHex(s.crystal);
+      playerCrystal.material.emissive.setHex(s.crystalEmissive);
+      pedBase.material.color.setHex(s.pedBase);
+      pedCore.material.color.setHex(s.pedCore);
+      pedCore.material.emissive.setHex(s.pedEmissive);
+      playerGyro1.material.color.setHex(s.gyro1);
+      playerGyro1.material.emissive.setHex(s.gyro1Emissive);
+      playerGyro2.material.color.setHex(s.gyro2);
+      playerGyro2.material.emissive.setHex(s.gyro2Emissive);
+      playerLight.color.setHex(s.light);
+      if (state.mode === 'PLAY' && state.trailCoords.length >= 2) buildTrail3D();
+    }
+
+    function applyArenaTheme(themeId = vaultState.activeTheme, levelIdx = state.levelIndex) {
+      const theme = ARENA_THEMES.find(t => t.id === themeId) || ARENA_THEMES[0];
+      const actIdx = Math.min(4, Math.max(0, Math.floor((levelIdx || 0) / 10)));
+      const pal = theme.palette || ACT_ATMOSPHERES[actIdx];
+      document.body.style.background = pal.bg;
+      if (scene && scene.fog) scene.fog.color.setHex(pal.fog);
+      if (hemiLight) {
+        hemiLight.color.setHex(pal.hemiSky);
+        hemiLight.groundColor.setHex(pal.hemiGround);
+      }
+      if (rimLightCyan) rimLightCyan.color.setHex(pal.rim);
+      if (underBounce) underBounce.color.setHex(pal.under);
+      if (starField) starField.material.color.setHex(pal.stars);
+      if (dustParticles) dustParticles.material.color.setHex(pal.dust);
+      if (haloRing1) haloRing1.material.color.setHex(pal.halo1);
+      if (haloRing2) haloRing2.material.color.setHex(pal.halo2);
+    }
+
+    let actBannerTimer = null;
+    function showActTransmission(levelIdx, force = false) {
+      const actIdx = Math.min(4, Math.max(0, Math.floor((levelIdx || 0) / 10)));
+      if (!force && state.lastAnnouncedAct === actIdx) return;
+      const splashEl = document.getElementById('splash-screen');
+      if (splashEl && !splashEl.classList.contains('hidden')) {
+        state.pendingActBannerIdx = actIdx;
+        return;
+      }
+      state.lastAnnouncedAct = actIdx;
+      state.pendingActBannerIdx = null;
+      const info = ACT_ATMOSPHERES[actIdx];
+      const banner = document.getElementById('act-transmission-banner');
+      const card = document.getElementById('act-banner-card');
+      const kicker = document.getElementById('act-banner-kicker');
+      const title = document.getElementById('act-banner-title');
+      const quote = document.getElementById('act-banner-quote');
+      if (!banner || !info) return;
+
+      card.className = `glass-panel rounded-2xl px-4 py-2.5 shadow-2xl ${info.borderCls}`;
+      kicker.className = `font-display text-[10px] font-extrabold tracking-[0.22em] uppercase ${info.kickerCls}`;
+      kicker.textContent = `ACT ${info.roman} • TRANSMISSION`;
+      title.textContent = info.title;
+      quote.textContent = `"${info.quote}"`;
+
+      banner.classList.remove('opacity-0', '-translate-y-3');
+      banner.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(actBannerTimer);
+      actBannerTimer = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-3');
+      }, 3600);
+    }
 
     function generateSyncToken() {
       const bytes = new Uint8Array(16);
@@ -3193,13 +3485,25 @@
       if (typeof acc.deaths !== 'number' || acc.deaths < 0) acc.deaths = 0;
       if (!acc.eggs || typeof acc.eggs !== 'object') acc.eggs = {};
       if (!acc.syncToken || String(acc.syncToken).length < 16) acc.syncToken = generateSyncToken();
+      acc.vault = normalizeVaultState(acc.vault);
     }
 
     Object.values(accountsDB).forEach(ensureAccountFields);
 
     function persistGuestStats() {
-      guestStats = { deaths: careerDeaths, eggs: eggsCollected };
+      guestStats = { deaths: careerDeaths, eggs: eggsCollected, vault: vaultState };
       try { localStorage.setItem(GUEST_STATS_KEY, JSON.stringify(guestStats)); } catch (e) {}
+    }
+
+    function persistVaultState() {
+      const acc = getCurrentAccount();
+      if (acc) {
+        acc.vault = normalizeVaultState(vaultState);
+        acc.updatedAt = Date.now();
+        persistAccountsDB();
+      } else {
+        persistGuestStats();
+      }
     }
 
     function computeMetricsFrom(progObj, eggsObj, deathsNum, fallbackLevelIdx = 0) {
@@ -3416,6 +3720,8 @@
       progress = acc.progress ? JSON.parse(JSON.stringify(acc.progress)) : {};
       careerDeaths = acc.deaths || 0;
       eggsCollected = acc.eggs ? JSON.parse(JSON.stringify(acc.eggs)) : {};
+      vaultState = normalizeVaultState(acc.vault);
+      applyPlayerSkin(vaultState.activeSkin);
       updateAccountHeaderUI();
 
       const targetIdx = Math.max(0, Math.min(LEVELS.length - 1, acc.currentLevelIndex || 0));
@@ -3474,6 +3780,8 @@
       eggCollectedThisRun: false,
       lockoutDeathCounted: false,
       activeEggMesh: null,
+      lastAnnouncedAct: -1,
+      pendingActBannerIdx: null,
       legalMoves: {},
       enemiesExp: [],
       enemyPeriod: 1,
@@ -4122,6 +4430,7 @@
     function buildTrail3D() {
       clearGroup(trailGroup);
       if (state.trailCoords.length < 2) return;
+      const trailCol = getActiveSkinConfig().trail || 0x38bdf8;
       const recent = state.trailCoords.slice(-7);
       const pts = recent.map(pt => {
         const wp = gridToWorld3D(pt.l, pt.r, pt.c, state.layers, state.rows, state.cols);
@@ -4129,7 +4438,7 @@
       });
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
+        new THREE.LineBasicMaterial({ color: trailCol, transparent: true, opacity: 0.42 })
       );
       trailGroup.add(line);
 
@@ -4137,7 +4446,7 @@
         const wp = gridToWorld3D(pt.l, pt.r, pt.c, state.layers, state.rows, state.cols);
         const dot = new THREE.Mesh(
           new THREE.SphereGeometry(0.055, 8, 8),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.2 + (idx / recent.length) * 0.45 })
+          new THREE.MeshBasicMaterial({ color: trailCol, transparent: true, opacity: 0.22 + (idx / recent.length) * 0.5 })
         );
         dot.position.set(wp.x, wp.y + 0.16, wp.z);
         trailGroup.add(dot);
@@ -4187,6 +4496,27 @@
         });
       }
       camState.shake = 0.14;
+    }
+
+    function spawnBurstParticles3D(l, r, c, colorHex = 0x38bdf8, count = 16) {
+      const wp = gridToWorld3D(l, r, c, state.layers, state.rows, state.cols);
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.048 + Math.random() * 0.025, 0),
+          new THREE.MeshBasicMaterial({ color: i % 4 === 0 ? 0xffffff : colorHex, transparent: true, opacity: 1 })
+        );
+        m.position.set(wp.x, wp.y + 0.38, wp.z);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.8 + Math.random() * 1.9;
+        effectsGroup.add(m);
+        state.celebrationParticles.push({
+          mesh: m,
+          vx: Math.cos(angle) * speed,
+          vy: 1.6 + Math.random() * 2.2,
+          vz: Math.sin(angle) * speed,
+          age: 0.35
+        });
+      }
     }
 
     function spawnVictoryFountain3D(l, r, c) {
@@ -4434,8 +4764,10 @@
 
       build3DBoard();
       resetCameraFraming();
+      applyArenaTheme(vaultState.activeTheme, index);
       updateHUD();
       music.setActForLevel(index);
+      showActTransmission(index);
       if (shouldPersist) savePilotState();
     }
 
@@ -4539,9 +4871,11 @@
         sfx.warp();
         const wc = res.warpPair === 2 ? 0x2dd4bf : 0xe879f9;
         spawnShockwave3D(res.landL, res.landR, res.landC, wc);
+        spawnBurstParticles3D(res.landL, res.landR, res.landC, wc, 14);
         const warpDestWorld = gridToWorld3D(res.l, res.r, res.c, state.layers, state.rows, state.cols);
         playerGroup.position.set(warpDestWorld.x, warpDestWorld.y + 0.1, warpDestWorld.z);
         spawnShockwave3D(res.l, res.r, res.c, wc);
+        spawnBurstParticles3D(res.l, res.r, res.c, wc, 16);
         showToast(`⇄ Quantum Warp to Layer ${res.l + 1}!`, 1900);
       }
 
@@ -4571,6 +4905,8 @@
             const cfg = EGG_TIERS[curLvl.eggTier] || EGG_TIERS.bronze;
             sfx.egg(curLvl.eggTier);
             spawnShockwave3D(el, er, ec, cfg.ring);
+            const burstN = (curLvl.eggTier === 'platinum' || curLvl.eggTier === 'diamond') ? 32 : 20;
+            spawnBurstParticles3D(el, er, ec, cfg.ring, burstN);
             if (!eggsCollected[state.levelIndex]) {
               showToast(`${cfg.icon} ${cfg.label} Egg acquired! (+${cfg.value} Tokens — clear level to bank)`, 2600);
             } else {
@@ -4588,15 +4924,18 @@
         sfx.alarm();
         camState.shake = 0.24;
         spawnShockwave3D(res.l, res.r, res.c, 0xf43f5e);
+        spawnBurstParticles3D(res.l, res.r, res.c, 0xff2a55, 24);
         recordDeath('sentinel');
         showToast(`◈ Intercepted by Crimson Sentinel! (☠ Death #${careerDeaths})`, 2600);
       } else if (!grabbedEggNow && res.hitAnchor && !res.won) {
         sfx.anchor();
         spawnShockwave3D(res.l, res.r, res.c, 0xfacc15);
+        spawnBurstParticles3D(res.l, res.r, res.c, 0xfacc15, 12);
         showToast('⚓ Anchor! Stride reset to 1');
       } else if (!grabbedEggNow && res.hitBoost && !res.won) {
         sfx.boost();
         spawnShockwave3D(res.l, res.r, res.c, 0x38bdf8);
+        spawnBurstParticles3D(res.l, res.r, res.c, 0x38bdf8, 16);
         showToast(`⚡ Surge Overclock! Stride jumped +2 to ${state.stride}!`, 2100);
       } else if (grabbedEggNow && res.hitAnchor && !res.won) {
         sfx.anchor();
@@ -4612,6 +4951,7 @@
 
       if (state.won) {
         sfx.win();
+        camState.targetYaw += 0.55;
         spawnShockwave3D(res.l, res.r, res.c, 0xfde047);
         spawnVictoryFountain3D(res.l, res.r, res.c);
         handleWin();
@@ -5102,6 +5442,10 @@
         if (e.key === 'Escape') document.getElementById('leaderboard-modal').classList.add('hidden');
         return;
       }
+      if (!document.getElementById('vault-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') document.getElementById('vault-modal').classList.add('hidden');
+        return;
+      }
 
       const splashEl = document.getElementById('splash-screen');
       if (splashEl && !splashEl.classList.contains('hidden')) {
@@ -5112,6 +5456,7 @@
 
       const k = e.key.toLowerCase();
       if (k === 'l') { e.preventDefault(); openLeaderboardModal(); return; }
+      if (k === 'u') { e.preventDefault(); openVaultModal(); return; }
       if (k === 'v') { e.preventDefault(); sfx.ui(); resetCameraFraming(); return; }
       if (k === 'x') { e.preventDefault(); cycleXRayMode(); return; }
       if (k === 'm') { e.preventDefault(); toggleMusicUI(); return; }
@@ -5252,6 +5597,7 @@
         progress: JSON.parse(JSON.stringify(progress)),
         deaths: careerDeaths,
         eggs: JSON.parse(JSON.stringify(eggsCollected)),
+        vault: normalizeVaultState(vaultState),
         activeRun: null,
         createdAt: Date.now(),
         updatedAt: Date.now()
@@ -5284,6 +5630,8 @@
       try { progress = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}'); } catch (e) {}
       careerDeaths = guestStats.deaths || 0;
       eggsCollected = { ...(guestStats.eggs || {}) };
+      vaultState = normalizeVaultState(guestStats.vault);
+      applyPlayerSkin(vaultState.activeSkin);
       updateAccountHeaderUI();
       authModal.classList.add('hidden');
       loadLevel(0, false);
@@ -5302,6 +5650,7 @@
         progress: acc.progress,
         deaths: acc.deaths || 0,
         eggs: acc.eggs || {},
+        vault: normalizeVaultState(acc.vault),
         activeRun: acc.activeRun
       });
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5325,6 +5674,7 @@
         acc.progress = parsed.progress || {};
         if (typeof parsed.deaths === 'number') acc.deaths = Math.max(0, parsed.deaths);
         if (parsed.eggs && typeof parsed.eggs === 'object') acc.eggs = parsed.eggs;
+        if (parsed.vault && typeof parsed.vault === 'object') acc.vault = normalizeVaultState(parsed.vault);
         if (parsed.syncToken && String(parsed.syncToken).length >= 16) acc.syncToken = parsed.syncToken;
         acc.activeRun = parsed.activeRun || null;
         acc.updatedAt = Date.now();
@@ -5335,6 +5685,135 @@
       } catch (e) {
         showToast('Invalid Pilot Save JSON.', 2200);
       }
+    });
+
+    // ==================== REWARD VAULT MODAL CONTROLLER ====================
+    const vaultModal = document.getElementById('vault-modal');
+    let vaultActiveTab = 'skins';
+
+    function renderVaultModal() {
+      const m = getActivePilotMetrics();
+      const avail = getAvailableTokens();
+
+      document.getElementById('vault-token-badge').textContent = `${avail.toLocaleString()} TOKENS`;
+      document.getElementById('vault-available-tokens').textContent = avail.toLocaleString();
+      document.getElementById('vault-career-tokens').textContent = m.eggTokens.toLocaleString();
+      document.getElementById('vault-egg-counts').innerHTML = `
+        <span>🥉${m.byTier.bronze}</span>
+        <span>🥈${m.byTier.silver}</span>
+        <span>🥇${m.byTier.gold}</span>
+        <span>💎${m.byTier.diamond}</span>
+        <span>💠${m.byTier.platinum}</span>
+      `;
+
+      document.querySelectorAll('.vault-tab-btn').forEach(btn => {
+        const active = btn.dataset.vaultTab === vaultActiveTab;
+        btn.classList.toggle('text-fuchsia-300', active);
+        btn.classList.toggle('border-fuchsia-400/60', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+
+      const grid = document.getElementById('vault-items-grid');
+      grid.innerHTML = '';
+
+      const list = vaultActiveTab === 'skins' ? PLAYER_SKINS : ARENA_THEMES;
+      const unlockedArr = vaultActiveTab === 'skins' ? vaultState.unlockedSkins : vaultState.unlockedThemes;
+      const activeId = vaultActiveTab === 'skins' ? vaultState.activeSkin : vaultState.activeTheme;
+
+      list.forEach(item => {
+        const isUnlocked = unlockedArr.includes(item.id);
+        const isEquipped = activeId === item.id;
+        const canAfford = avail >= item.cost;
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border flex flex-col justify-between gap-2.5 ${
+          isEquipped
+            ? 'bg-fuchsia-950/45 border-fuchsia-400/75 shadow-[0_0_18px_rgba(232,121,249,0.22)]'
+            : 'bg-slate-900/80 border-slate-700/70'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-10 h-10 rounded-xl shrink-0 border border-white/25 shadow-inner" style="background:${item.swatch}"></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-display text-xs font-black text-white truncate">${item.name}</span>
+                ${isEquipped ? '<span class="text-[9px] font-display font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/45 shrink-0">EQUIPPED</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${item.desc}</p>
+            </div>
+          </div>
+          <button type="button" class="vault-action-btn w-full rounded-xl py-2 font-display text-[10px] font-black tracking-wider transition-all ${
+            isEquipped
+              ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 cursor-default'
+              : (isUnlocked
+                ? 'hud-btn text-cyan-200 hover:text-white'
+                : (canAfford ? 'btn-gold' : 'bg-slate-800/70 border border-slate-700 text-slate-500 cursor-not-allowed'))
+          }">
+            ${isEquipped ? '✓ EQUIPPED' : (isUnlocked ? 'EQUIP' : `🔓 UNLOCK • ${item.cost} TOKENS`)}
+          </button>
+        `;
+
+        const actionBtn = card.querySelector('.vault-action-btn');
+        actionBtn.addEventListener('click', () => handleVaultAction(vaultActiveTab, item));
+        grid.appendChild(card);
+      });
+    }
+
+    function handleVaultAction(kind, item) {
+      const unlockedArr = kind === 'skins' ? vaultState.unlockedSkins : vaultState.unlockedThemes;
+      const isUnlocked = unlockedArr.includes(item.id);
+      const activeId = kind === 'skins' ? vaultState.activeSkin : vaultState.activeTheme;
+
+      if (isUnlocked && activeId === item.id) return;
+
+      if (!isUnlocked) {
+        const avail = getAvailableTokens();
+        if (avail < item.cost) {
+          sfx.lockout();
+          showToast(`Need ${item.cost - avail} more Egg Tokens — bank more Chrono-Eggs!`, 2400);
+          return;
+        }
+        vaultState.spent = (vaultState.spent || 0) + item.cost;
+        unlockedArr.push(item.id);
+        sfx.win();
+        showToast(`💎 Unlocked & equipped "${item.name}"!`, 2600);
+      } else {
+        sfx.anchor();
+        showToast(`Equipped "${item.name}"`, 1800);
+      }
+
+      if (kind === 'skins') {
+        vaultState.activeSkin = item.id;
+        applyPlayerSkin(item.id);
+        spawnBurstParticles3D(state.playerL, state.playerR, state.playerC, getActiveSkinConfig().light, 20);
+      } else {
+        vaultState.activeTheme = item.id;
+        applyArenaTheme(item.id, state.levelIndex);
+      }
+      persistVaultState();
+      renderVaultModal();
+    }
+
+    function openVaultModal() {
+      sfx.ui();
+      vaultModal.classList.remove('hidden');
+      renderVaultModal();
+    }
+
+    document.getElementById('btn-vault').addEventListener('click', openVaultModal);
+    document.getElementById('btn-splash-vault').addEventListener('click', openVaultModal);
+    document.getElementById('btn-profile-vault').addEventListener('click', () => {
+      authModal.classList.add('hidden');
+      openVaultModal();
+    });
+    document.getElementById('btn-close-vault').addEventListener('click', () => vaultModal.classList.add('hidden'));
+    document.querySelectorAll('.vault-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.ui();
+        vaultActiveTab = btn.dataset.vaultTab;
+        renderVaultModal();
+      });
     });
 
     // ==================== GLOBAL LEADERBOARD MODAL CONTROLLER ====================
@@ -5526,6 +6005,9 @@
         splashScreenEl.classList.add('hidden');
         splashScreenEl.classList.remove('splash-hiding');
         splashScreenEl.style.display = 'none';
+        if (state.pendingActBannerIdx !== null) {
+          showActTransmission(state.levelIndex, true);
+        }
       }, 450);
     }
 
@@ -5883,9 +6365,11 @@
       if (savedSession && accountsDB[savedSession]) {
         resumePilotAccount(savedSession, false);
       } else {
+        applyPlayerSkin(vaultState.activeSkin);
         updateAccountHeaderUI();
         loadLevel(0, false);
       }
+      applyArenaTheme(vaultState.activeTheme, state.levelIndex);
       updateSplashUI();
       animate();
     };

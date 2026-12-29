@@ -34,6 +34,8 @@ Navigate stacked 3D voxel layers to reach the golden Exit portal:
 ## Features
 
 - **5-Tier 3D Chrono-Eggs**: Every sector hides a collectible 3D Egg (**Bronze 10**, **Silver 25**, **Gold 50**, **Diamond 100**, **Platinum 250** Tokens). Sweep through or land on it and clear the level to bank its tokens and unlock Prestige Rank tiers.
+- **Reward Vault (3D Avatar Cores & Arena Themes)**: Spend banked Egg Tokens on 6 custom 3D Player Skins (*Cyan Pulse*, *Solar Flare*, *Emerald Nexus*, *Crimson Nova*, *Void Prism*, *Platinum Sovereign*) and 5 cosmic Arena Themes (*Act Adaptive*, *Obsidian Gold*, *Aurora Frost*, *Crimson Eclipse*, *Celestial Singularity*) without ever reducing your Leaderboard Score.
+- **5-Act Atmospheric Identity & Transmissions**: Dynamic Act-synced 3D arena lighting, starfield, and halo rings with cinematic Act Transmission lore banners and 3D crystal particle bursts.
 - **Global Online Leaderboard**: Powered by Supabase Postgres with Row-Level Security and server-verified scoring. Records **Name**, **Score**, **Level**, **Deaths**, and **Eggs Acquired** (sortable by Score, Level, Eggs, or Fewest Deaths).
 - **Interactive Title / Splash Screen**: Widescreen `TEMPO ⬡ GRID 3D` cover art with instant Play / Resume CTA, Pilot Login, Global Leaderboard, Level Select, and Music controls.
 - **Adaptive 5-Act Procedural Music**: Synthesized Web Audio soundtrack that shifts tempo (`92–126 BPM`) and harmonic mood across Acts I–V, with an independent Music toggle (`M`).
@@ -53,6 +55,7 @@ Navigate stacked 3D voxel layers to reach the golden Exit portal:
   - `R`: Restart level
   - `H`: Show optimal 3D BFS hint
   - `L`: Open Global Leaderboard
+  - `U`: Open Reward Vault (Skins & Themes)
   - `M`: Toggle procedural background music
 
 ## Running Locally
