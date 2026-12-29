@@ -19,6 +19,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -1132,13 +1133,13 @@
     </div>
   </div>
 
-  <!-- ==================== PILOT LOGIN & PROFILE MODAL ==================== -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-sm w-full p-5 border-cyan-500/45 shadow-2xl space-y-4">
+  <!-- ==================== PILOT LOGIN, 2FA & PROFILE MODAL ==================== -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel aurora-top-accent rounded-3xl max-w-md w-full p-5 border-cyan-500/45 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
           <h2 id="auth-modal-title" class="font-display text-base font-black text-cyan-200 tracking-wider">PILOT LOGIN</h2>
-          <p id="auth-modal-sub" class="text-[11px] text-slate-400">Save & resume your exact 3D level position</p>
+          <p id="auth-modal-sub" class="text-[11px] text-slate-400">Cloud account with 2FA &amp; Email/Phone recovery</p>
         </div>
         <button id="btn-close-auth" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1147,39 +1148,144 @@
         </button>
       </div>
 
-      <!-- Login / Register Form View -->
+      <!-- Shared Auth Feedback Banners -->
+      <div id="auth-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/70 border border-rose-500/50 rounded-xl px-3 py-2"></div>
+      <div id="auth-info" class="hidden text-xs font-semibold text-emerald-200 bg-emerald-950/70 border border-emerald-500/50 rounded-xl px-3 py-2"></div>
+
+      <!-- Login / Register Form Container -->
       <div id="auth-form-view" class="space-y-3">
-        <div>
-          <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Pilot Callsign (Username)</label>
-          <input id="auth-username" type="text" maxlength="20" autocomplete="username" placeholder="e.g. Commander" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Access PIN / Password</label>
-          <input id="auth-pin" type="password" maxlength="32" autocomplete="current-password" placeholder="4+ characters" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-        </div>
-        <div id="auth-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2"></div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button id="btn-auth-signin" class="btn-gold rounded-xl py-2.5 font-display text-xs font-black">SIGN IN</button>
-          <button id="btn-auth-register" class="hud-btn rounded-xl py-2.5 font-display text-xs font-bold text-cyan-300">CREATE PILOT</button>
+        <!-- Cloud vs Local Switcher -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="tab-auth-cloud" type="button" class="hud-btn rounded-xl py-1.5 font-display text-[10px] font-black text-cyan-200 border-cyan-400/70">☁ CLOUD (2FA)</button>
+          <button id="tab-auth-local" type="button" class="hud-btn rounded-xl py-1.5 font-display text-[10px] font-bold text-slate-400">💾 LOCAL (OFFLINE)</button>
         </div>
 
-        <!-- Existing Saved Pilots Quick-Select -->
-        <div id="saved-pilots-wrap" class="hidden pt-2 border-t border-slate-700/60 space-y-1.5">
-          <div class="text-[10px] font-display font-bold tracking-wider text-slate-400 uppercase">Saved Pilots on Device</div>
-          <div id="saved-pilots-list" class="max-h-32 overflow-y-auto space-y-1.5 pr-1"></div>
+        <!-- CLOUD SIGN-IN VIEW -->
+        <div id="cloud-signin-view" class="space-y-2.5">
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Email Address</label>
+            <input id="cloud-signin-email" type="email" autocomplete="email" placeholder="pilot@example.com" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+            <input id="cloud-signin-password" type="password" autocomplete="current-password" placeholder="Your password" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-cloud-signin" type="button" class="btn-gold rounded-xl py-2.5 font-display text-xs font-black">SIGN IN</button>
+            <button id="btn-goto-cloud-signup" type="button" class="hud-btn rounded-xl py-2.5 font-display text-xs font-bold text-cyan-300">CREATE PILOT</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+            <button id="btn-goto-recovery" type="button" class="text-amber-300 hover:text-amber-100 underline font-semibold">Forgot Password or Username?</button>
+            <button id="btn-goto-otp-signin" type="button" class="text-fuchsia-300 hover:text-white underline font-semibold">6-Digit Code Login</button>
+          </div>
+        </div>
+
+        <!-- CLOUD REGISTER VIEW -->
+        <div id="cloud-signup-view" class="hidden space-y-2.5">
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Pilot Callsign (Username)</label>
+            <input id="cloud-signup-callsign" type="text" maxlength="24" placeholder="e.g. Commander" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Email Address <span class="text-cyan-400">(for 2FA &amp; Recovery)</span></label>
+            <input id="cloud-signup-email" type="email" autocomplete="email" placeholder="pilot@example.com" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Phone Number <span class="text-slate-500">(Optional Recovery Contact)</span></label>
+            <input id="cloud-signup-phone" type="tel" autocomplete="tel" placeholder="+1 555-123-4567" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Password (6+ characters)</label>
+            <input id="cloud-signup-password" type="password" autocomplete="new-password" placeholder="Create strong password" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-cloud-signup" type="button" class="btn-gold rounded-xl py-2.5 font-display text-xs font-black">CREATE ACCOUNT</button>
+            <button id="btn-back-to-signin" type="button" class="hud-btn rounded-xl py-2.5 font-display text-xs font-bold text-slate-300">BACK TO SIGN IN</button>
+          </div>
+        </div>
+
+        <!-- RECOVERY & 6-DIGIT EMAIL/PHONE OTP VIEW -->
+        <div id="cloud-recovery-view" class="hidden space-y-3">
+          <div class="bg-slate-900/80 border border-amber-400/35 rounded-2xl p-3 space-y-2">
+            <div class="font-display text-[10px] font-black text-amber-300 uppercase tracking-wider">Option 1 • Reset Forgotten Password</div>
+            <input id="recovery-reset-email" type="email" placeholder="Enter your registered email" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <button id="btn-send-reset-email" type="button" class="hud-btn btn-hint-jewel w-full rounded-xl py-2 font-display text-[11px] font-black">SEND PASSWORD RESET EMAIL</button>
+          </div>
+
+          <div class="bg-slate-900/80 border border-fuchsia-400/35 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-display text-[10px] font-black text-fuchsia-300 uppercase tracking-wider">Option 2 • Recover Username / 6-Digit Code</div>
+              <div class="flex gap-1">
+                <button id="otp-chan-email" type="button" class="px-2 py-0.5 rounded-md font-display text-[9px] font-bold bg-cyan-500/25 border border-cyan-400/60 text-cyan-200">EMAIL</button>
+                <button id="otp-chan-phone" type="button" class="px-2 py-0.5 rounded-md font-display text-[9px] font-bold bg-slate-800 border border-slate-700 text-slate-400">PHONE</button>
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug">Verify with a 6-digit code to recover your Pilot Callsign and sign in automatically.</p>
+            <input id="recovery-otp-contact" type="email" placeholder="Enter your registered email" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-400" />
+            <button id="btn-send-otp-code" type="button" class="hud-btn w-full rounded-xl py-2 font-display text-[11px] font-bold text-fuchsia-200 border-fuchsia-400/50">SEND 6-DIGIT VERIFICATION CODE</button>
+
+            <div id="recovery-otp-verify-box" class="hidden space-y-2 pt-1 border-t border-slate-700/60">
+              <input id="recovery-otp-token" type="text" inputmode="numeric" maxlength="8" placeholder="Enter 6-digit code" class="w-full rounded-xl bg-slate-950/90 border border-cyan-400/60 px-3 py-2 text-center font-display tracking-[0.35em] text-sm text-white placeholder-slate-500 focus:outline-none" />
+              <button id="btn-verify-otp-code" type="button" class="btn-gold w-full rounded-xl py-2 font-display text-[11px] font-black">VERIFY &amp; RECOVER ACCOUNT</button>
+            </div>
+          </div>
+
+          <button id="btn-recovery-back" type="button" class="hud-btn w-full rounded-xl py-2 font-display text-[11px] font-bold text-slate-300">← BACK TO SIGN IN</button>
+        </div>
+
+        <!-- 2FA TOTP CHALLENGE VIEW (ON LOGIN WHEN MFA IS ENROLLED) -->
+        <div id="cloud-mfa-challenge-view" class="hidden space-y-3 bg-slate-900/85 border border-emerald-400/45 rounded-2xl p-4 text-center">
+          <div class="text-2xl">🛡️</div>
+          <div class="font-display text-sm font-black text-emerald-300 tracking-wider">TWO-FACTOR AUTHENTICATION</div>
+          <p class="text-[11px] text-slate-300">Enter the 6-digit code from your Authenticator App to unlock your Cloud Pilot account.</p>
+          <input id="mfa-challenge-code" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="w-full rounded-xl bg-slate-950/95 border border-emerald-400/60 px-3 py-2.5 text-center font-display text-lg font-black tracking-[0.4em] text-white placeholder-slate-600 focus:outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-mfa-verify-login" type="button" class="btn-gold rounded-xl py-2.5 font-display text-xs font-black">VERIFY 2FA</button>
+            <button id="btn-mfa-cancel-login" type="button" class="hud-btn rounded-xl py-2.5 font-display text-xs font-bold text-rose-300">SIGN OUT</button>
+          </div>
+        </div>
+
+        <!-- SET NEW PASSWORD VIEW (AFTER CLICKING RECOVERY LINK) -->
+        <div id="cloud-newpass-view" class="hidden space-y-3 bg-slate-900/85 border border-amber-400/45 rounded-2xl p-4">
+          <div class="font-display text-sm font-black text-amber-300 tracking-wider">🔑 SET NEW PASSWORD</div>
+          <input id="newpass-input" type="password" autocomplete="new-password" placeholder="New password (6+ characters)" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="newpass-confirm" type="password" autocomplete="new-password" placeholder="Confirm new password" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <button id="btn-save-newpass" type="button" class="btn-gold w-full rounded-xl py-2.5 font-display text-xs font-black">UPDATE PASSWORD</button>
+        </div>
+
+        <!-- LEGACY LOCAL OFFLINE VIEW -->
+        <div id="local-auth-view" class="hidden space-y-2.5">
+          <p class="text-[10px] text-slate-400">Stored on this browser only (no email/2FA recovery).</p>
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Local Pilot Callsign</label>
+            <input id="auth-username" type="text" maxlength="20" autocomplete="username" placeholder="e.g. Commander" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Local PIN (4+ chars)</label>
+            <input id="auth-pin" type="password" maxlength="32" autocomplete="current-password" placeholder="4+ characters" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-auth-signin" type="button" class="btn-gold rounded-xl py-2.5 font-display text-xs font-black">SIGN IN</button>
+            <button id="btn-auth-register" type="button" class="hud-btn rounded-xl py-2.5 font-display text-xs font-bold text-cyan-300">CREATE LOCAL</button>
+          </div>
+          <div id="saved-pilots-wrap" class="hidden pt-2 border-t border-slate-700/60 space-y-1.5">
+            <div class="text-[10px] font-display font-bold tracking-wider text-slate-400 uppercase">Saved Local Pilots on Device</div>
+            <div id="saved-pilots-list" class="max-h-28 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
         </div>
       </div>
 
       <!-- Logged-in Pilot Profile View -->
       <div id="auth-profile-view" class="hidden space-y-3">
         <div class="bg-slate-900/80 border border-cyan-500/35 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-              <span id="profile-username" class="font-display text-sm font-black text-white">PILOT</span>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] shrink-0"></span>
+              <span id="profile-username" class="font-display text-sm font-black text-white truncate">PILOT</span>
             </div>
-            <span id="profile-saved-badge" class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 rounded-md">AUTO-SAVED</span>
+            <span id="profile-saved-badge" class="text-[10px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/40 px-2 py-0.5 rounded-md shrink-0">AUTO-SAVED</span>
           </div>
+          <div id="profile-cloud-contact" class="hidden text-[10px] text-slate-300 bg-slate-950/60 rounded-lg px-2.5 py-1 border border-slate-800 truncate"></div>
           <div class="grid grid-cols-3 gap-2 pt-1 text-center">
             <div class="bg-slate-950/70 rounded-xl p-2 border border-slate-800">
               <div class="text-[9px] font-bold text-slate-400 uppercase">Position</div>
@@ -1212,6 +1318,39 @@
           <div class="flex items-center justify-between text-[10px] font-display font-bold bg-slate-950/70 rounded-xl px-2.5 py-1.5 border border-slate-800">
             <span id="profile-title-badge" class="text-fuchsia-300">TITLE: NONE</span>
             <span id="profile-streak-badge" class="text-amber-300">🔥 0-DAY STREAK</span>
+          </div>
+        </div>
+
+        <!-- CLOUD 2FA & RECOVERY SECURITY PANEL -->
+        <div id="profile-security-card" class="hidden bg-slate-900/85 border border-emerald-400/35 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-display text-[10px] font-black text-emerald-300 tracking-wider uppercase">🛡️ 2FA &amp; Account Recovery</div>
+            <span id="profile-mfa-badge" class="text-[9px] font-display font-black px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">2FA OFF</span>
+          </div>
+
+          <div id="mfa-controls-row" class="flex gap-2">
+            <button id="btn-mfa-enroll-start" type="button" class="hud-btn flex-1 rounded-xl py-2 font-display text-[10px] font-black text-emerald-300 border-emerald-400/50">ENABLE 2FA (APP QR)</button>
+            <button id="btn-mfa-unenroll" type="button" class="hidden hud-btn flex-1 rounded-xl py-2 font-display text-[10px] font-bold text-rose-300 border-rose-400/50">DISABLE 2FA</button>
+          </div>
+
+          <!-- Inline TOTP QR Enrollment Box -->
+          <div id="mfa-enroll-box" class="hidden bg-slate-950/90 border border-emerald-400/50 rounded-xl p-3 space-y-2 text-center">
+            <div class="text-[10px] text-slate-300">Scan with Google Authenticator, Authy, or Apple Passwords:</div>
+            <div class="flex justify-center">
+              <img id="mfa-qr-img" alt="2FA QR Code" class="w-36 h-36 rounded-xl bg-white p-1.5 shadow-lg" />
+            </div>
+            <div id="mfa-secret-text" class="text-[10px] font-mono text-cyan-300 break-all bg-slate-900 px-2 py-1 rounded select-all"></div>
+            <input id="mfa-enroll-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code to activate" class="w-full rounded-xl bg-slate-900 border border-emerald-400/60 px-3 py-1.5 text-center font-display tracking-[0.35em] text-xs text-white" />
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-mfa-enroll-confirm" type="button" class="btn-gold rounded-xl py-1.5 font-display text-[10px] font-black">ACTIVATE 2FA</button>
+              <button id="btn-mfa-enroll-cancel" type="button" class="hud-btn rounded-xl py-1.5 font-display text-[10px] font-bold text-slate-300">CANCEL</button>
+            </div>
+          </div>
+
+          <!-- Recovery Phone Update -->
+          <div class="flex gap-1.5 items-center pt-1 border-t border-slate-800">
+            <input id="profile-phone-input" type="tel" maxlength="32" placeholder="Recovery Phone (+1 555...)" class="flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button id="btn-save-recovery-phone" type="button" class="hud-btn rounded-xl px-3 py-1.5 font-display text-[10px] font-bold text-cyan-300 shrink-0">SAVE</button>
           </div>
         </div>
 
@@ -1344,11 +1483,12 @@
     <div class="glass-panel aurora-top-accent rounded-3xl max-w-2xl w-full p-4 sm:p-5 border-amber-400/45 shadow-2xl max-h-[88vh] flex flex-col gap-3">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center flex-wrap gap-2">
             <h2 class="font-display text-base sm:text-lg font-black text-amber-300 tracking-wider">🏆 GLOBAL LEADERBOARD</h2>
             <span id="lb-status-badge" class="text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-300">● LIVE</span>
+            <span id="lb-reset-countdown" title="Live leaderboard archives top 25 winners and resets every midnight US Eastern (12:00 AM EST)" class="text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-indigo-200">⏳ Resets in --:--:-- EST</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">Worldwide Pilot rankings synced via Supabase</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Resets daily at 12:00 AM EST • Top 25 winners archived automatically</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button id="btn-lb-refresh" title="Refresh Global Rankings" class="hud-btn rounded-xl px-2.5 py-1.5 font-display text-[10px] font-bold text-cyan-300 hover:text-white">↻ REFRESH</button>
@@ -1374,10 +1514,11 @@
         <button id="btn-lb-sync" class="btn-gold rounded-xl px-3.5 py-2 font-display text-[11px] font-black shrink-0">SYNC SCORE</button>
       </div>
 
-      <!-- Leaderboard Mode Switcher (All-Time Campaign vs Today's Daily Challenge) -->
-      <div class="grid grid-cols-2 gap-2">
-        <button data-lb-mode="campaign" class="lb-mode-btn hud-btn rounded-xl py-2 font-display text-[11px] font-black text-amber-300 border-amber-400/65">🏆 ALL-TIME CAMPAIGN</button>
-        <button data-lb-mode="daily" class="lb-mode-btn hud-btn rounded-xl py-2 font-display text-[11px] font-black text-slate-300">✦ TODAY'S DAILY</button>
+      <!-- Leaderboard Mode Switcher (Today's Ranks, Daily Puzzle, Past Winners Archive) -->
+      <div class="grid grid-cols-3 gap-1.5">
+        <button data-lb-mode="campaign" class="lb-mode-btn hud-btn rounded-xl py-2 font-display text-[10px] sm:text-[11px] font-black text-amber-300 border-amber-400/65">🏆 TODAY'S RANKS</button>
+        <button data-lb-mode="daily" class="lb-mode-btn hud-btn rounded-xl py-2 font-display text-[10px] sm:text-[11px] font-black text-slate-300">✦ DAILY PUZZLE</button>
+        <button data-lb-mode="archive" class="lb-mode-btn hud-btn rounded-xl py-2 font-display text-[10px] sm:text-[11px] font-black text-slate-300">📜 PAST WINNERS</button>
       </div>
 
       <!-- Sort Tabs (All-Time Campaign Mode) -->
@@ -3787,9 +3928,17 @@
     const ACCOUNTS_KEY = 'tempo_grid_3d_accounts_v1';
     const SESSION_KEY = 'tempo_grid_3d_session_v1';
 
-    // Live Global Leaderboard Backend (Supabase — publishable key only; writes validated via RPC)
+    // Live Global Leaderboard & Cloud Auth Backend (Supabase — publishable key only)
     const SUPABASE_URL = 'https://mrdvimabqeqcptsyigzn.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_JkUyI_VQlMMJHSMdy1VD_A_ud35ldxn';
+    const sbClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+
+    let cloudUser = null;        // active Supabase auth.users object when logged in via Cloud Auth
+    let pendingMfaFactorId = null;
+    let enrollingMfaFactorId = null;
+    let cloudSaveTimer = null;
 
     let accountsDB = {};
     try { accountsDB = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch (e) {}
@@ -3997,9 +4146,39 @@
         acc.daily = normalizeDailyState(dailyState);
         acc.updatedAt = Date.now();
         persistAccountsDB();
+        if (acc.isCloud) scheduleCloudProfileSave();
       } else {
         persistGuestStats();
       }
+    }
+
+    function scheduleCloudProfileSave() {
+      if (!sbClient || !cloudUser) return;
+      const acc = getCurrentAccount();
+      if (!acc || !acc.isCloud) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => { saveCloudProfileNow(); }, 900);
+    }
+
+    async function saveCloudProfileNow() {
+      if (!sbClient || !cloudUser) return;
+      const acc = getCurrentAccount();
+      if (!acc || !acc.isCloud) return;
+      try {
+        await sbClient.from('pilot_profiles').update({
+          pilot_name: acc.displayName,
+          recovery_phone: acc.recoveryPhone || '',
+          pilot_title: acc.pilotTitle || '',
+          current_level_index: Math.max(0, Math.min(LEVELS.length - 1, acc.currentLevelIndex || 0)),
+          progress: acc.progress || {},
+          deaths: acc.deaths || 0,
+          eggs: acc.eggs || {},
+          vault: normalizeVaultState(acc.vault),
+          achievements: acc.achievements || {},
+          daily: normalizeDailyState(acc.daily),
+          updated_at: new Date().toISOString()
+        }).eq('user_id', cloudUser.id);
+      } catch (e) {}
     }
 
     // Holographic Trophy Unlock Queue
@@ -4279,6 +4458,7 @@
       };
       acc.updatedAt = Date.now();
       persistAccountsDB();
+      if (acc.isCloud) scheduleCloudProfileSave();
     }
 
     function saveProgress(levelId, moves, par, eggBankedTier = null, earnedFlawless = false) {
@@ -4309,6 +4489,7 @@
         acc.activeRun = null;
         acc.updatedAt = Date.now();
         persistAccountsDB();
+        if (acc.isCloud) scheduleCloudProfileSave();
         scheduleGlobalSync();
       } else {
         try { localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
@@ -6285,13 +6466,16 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // ==================== PILOT LOGIN / PROFILE MODAL LOGIC ====================
+    // ==================== PILOT LOGIN, CLOUD AUTH, 2FA & PROFILE MODAL LOGIC ====================
     const authModal = document.getElementById('auth-modal');
     const authFormView = document.getElementById('auth-form-view');
     const authProfileView = document.getElementById('auth-profile-view');
     const authUsernameInput = document.getElementById('auth-username');
     const authPinInput = document.getElementById('auth-pin');
     const authErrorEl = document.getElementById('auth-error');
+    const authInfoEl = document.getElementById('auth-info');
+
+    let otpChannel = 'email'; // 'email' | 'phone'
 
     function showAuthError(msg) {
       if (!msg) {
@@ -6300,13 +6484,197 @@
       } else {
         authErrorEl.textContent = msg;
         authErrorEl.classList.remove('hidden');
+        authInfoEl.classList.add('hidden');
       }
+    }
+
+    function showAuthInfo(msg) {
+      if (!msg) {
+        authInfoEl.classList.add('hidden');
+        authInfoEl.textContent = '';
+      } else {
+        authInfoEl.textContent = msg;
+        authInfoEl.classList.remove('hidden');
+        authErrorEl.classList.add('hidden');
+      }
+    }
+
+    function showAuthSubView(subName) {
+      showAuthError('');
+      showAuthInfo('');
+      const views = [
+        'cloud-signin-view', 'cloud-signup-view', 'cloud-recovery-view',
+        'cloud-mfa-challenge-view', 'cloud-newpass-view', 'local-auth-view'
+      ];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== subName);
+      });
+      const isLocal = subName === 'local-auth-view';
+      const tabCloud = document.getElementById('tab-auth-cloud');
+      const tabLocal = document.getElementById('tab-auth-local');
+      tabCloud.classList.toggle('text-cyan-200', !isLocal);
+      tabCloud.classList.toggle('border-cyan-400/70', !isLocal);
+      tabCloud.classList.toggle('text-slate-400', isLocal);
+      tabLocal.classList.toggle('text-cyan-200', isLocal);
+      tabLocal.classList.toggle('border-cyan-400/70', isLocal);
+      tabLocal.classList.toggle('text-slate-400', !isLocal);
+    }
+
+    function setOtpChannel(chan) {
+      otpChannel = chan === 'phone' ? 'phone' : 'email';
+      const isPhone = otpChannel === 'phone';
+      const btnE = document.getElementById('otp-chan-email');
+      const btnP = document.getElementById('otp-chan-phone');
+      const input = document.getElementById('recovery-otp-contact');
+      btnE.className = isPhone
+        ? 'px-2 py-0.5 rounded-md font-display text-[9px] font-bold bg-slate-800 border border-slate-700 text-slate-400'
+        : 'px-2 py-0.5 rounded-md font-display text-[9px] font-bold bg-cyan-500/25 border border-cyan-400/60 text-cyan-200';
+      btnP.className = isPhone
+        ? 'px-2 py-0.5 rounded-md font-display text-[9px] font-bold bg-cyan-500/25 border border-cyan-400/60 text-cyan-200'
+        : 'px-2 py-0.5 rounded-md font-display text-[9px] font-bold bg-slate-800 border border-slate-700 text-slate-400';
+      input.type = isPhone ? 'tel' : 'email';
+      input.placeholder = isPhone ? 'Enter phone (+1 555-123-4567)' : 'Enter your registered email';
+      input.value = '';
+      document.getElementById('recovery-otp-verify-box').classList.add('hidden');
+    }
+
+    async function refreshProfileMfaUI() {
+      const secCard = document.getElementById('profile-security-card');
+      const badge = document.getElementById('profile-mfa-badge');
+      const btnEnroll = document.getElementById('btn-mfa-enroll-start');
+      const btnUnenroll = document.getElementById('btn-mfa-unenroll');
+      const enrollBox = document.getElementById('mfa-enroll-box');
+      enrollBox.classList.add('hidden');
+      if (!sbClient || !cloudUser) {
+        secCard.classList.add('hidden');
+        return;
+      }
+      secCard.classList.remove('hidden');
+      try {
+        const { data, error } = await sbClient.auth.mfa.listFactors();
+        if (error) throw error;
+        const verifiedTotp = (data?.totp || []).find(f => f.status === 'verified');
+        if (verifiedTotp) {
+          badge.className = 'text-[9px] font-display font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/60';
+          badge.textContent = '🛡️ 2FA ACTIVE';
+          btnEnroll.classList.add('hidden');
+          btnUnenroll.classList.remove('hidden');
+          btnUnenroll.dataset.factorId = verifiedTotp.id;
+        } else {
+          badge.className = 'text-[9px] font-display font-black px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+          badge.textContent = '2FA OFF';
+          btnEnroll.classList.remove('hidden');
+          btnUnenroll.classList.add('hidden');
+          btnUnenroll.dataset.factorId = '';
+        }
+      } catch (e) {
+        badge.textContent = '2FA READY';
+      }
+    }
+
+    async function hydrateCloudPilotFromSession(user, fallbackCallsign = '', fallbackPhone = '', showRecoveredMsg = false) {
+      if (!sbClient || !user) return false;
+      cloudUser = user;
+
+      // Check whether this Cloud user has verified 2FA enrolled and still needs AAL2 verification
+      try {
+        const { data: aal } = await sbClient.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal && aal.currentLevel === 'aal1' && aal.nextLevel === 'aal2') {
+          const { data: factors } = await sbClient.auth.mfa.listFactors();
+          const totp = (factors?.totp || []).find(f => f.status === 'verified');
+          if (totp) {
+            pendingMfaFactorId = totp.id;
+            authFormView.classList.remove('hidden');
+            authProfileView.classList.add('hidden');
+            document.getElementById('auth-modal-title').textContent = '2FA VERIFICATION';
+            document.getElementById('auth-modal-sub').textContent = 'Authenticator code required to unlock Cloud Pilot';
+            showAuthSubView('cloud-mfa-challenge-view');
+            document.getElementById('mfa-challenge-code').value = '';
+            authModal.classList.remove('hidden');
+            return false;
+          }
+        }
+      } catch (e) {}
+
+      // Fetch or bootstrap public.pilot_profiles row
+      let { data: prof, error } = await sbClient
+        .from('pilot_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!prof && !error) {
+        const metaName = (fallbackCallsign || user.user_metadata?.pilot_name || (user.email ? user.email.split('@')[0] : 'Pilot')).trim().slice(0, 24);
+        const safeName = metaName.length >= 2 ? metaName : `Pilot_${user.id.slice(0, 4)}`;
+        const safeKey = safeName.toLowerCase();
+        const recPhone = (fallbackPhone || user.user_metadata?.recovery_phone || user.phone || '').trim().slice(0, 32);
+        const newRow = {
+          user_id: user.id,
+          pilot_key: safeKey,
+          pilot_name: safeName,
+          recovery_phone: recPhone,
+          pilot_title: activePilotTitle || '',
+          current_level_index: state.isCustomTest ? 0 : state.levelIndex,
+          progress: progress || {},
+          deaths: careerDeaths || 0,
+          eggs: eggsCollected || {},
+          vault: normalizeVaultState(vaultState),
+          achievements: achievementsUnlocked || {},
+          daily: normalizeDailyState(dailyState),
+          sync_token: generateSyncToken()
+        };
+        const ins = await sbClient.from('pilot_profiles').insert(newRow).select('*').single();
+        if (ins.error) {
+          // If callsign collision, append 4 chars from user id
+          newRow.pilot_name = `${safeName.slice(0, 18)}_${user.id.slice(0, 4)}`;
+          newRow.pilot_key = newRow.pilot_name.toLowerCase();
+          const retry = await sbClient.from('pilot_profiles').insert(newRow).select('*').single();
+          if (retry.error) {
+            showAuthError(`Could not create cloud profile: ${retry.error.message}`);
+            return false;
+          }
+          prof = retry.data;
+        } else {
+          prof = ins.data;
+        }
+      } else if (error) {
+        showAuthError(`Cloud profile load error: ${error.message}`);
+        return false;
+      }
+
+      const key = prof.pilot_key;
+      accountsDB[key] = {
+        displayName: prof.pilot_name,
+        passHash: '',
+        isCloud: true,
+        cloudUserId: user.id,
+        email: user.email || '',
+        recoveryPhone: prof.recovery_phone || user.phone || '',
+        syncToken: prof.sync_token || generateSyncToken(),
+        currentLevelIndex: prof.current_level_index || 0,
+        progress: prof.progress || {},
+        deaths: prof.deaths || 0,
+        eggs: prof.eggs || {},
+        vault: normalizeVaultState(prof.vault),
+        achievements: prof.achievements || {},
+        pilotTitle: prof.pilot_title || '',
+        daily: normalizeDailyState(prof.daily),
+        activeRun: accountsDB[key]?.activeRun || null,
+        updatedAt: Date.now()
+      };
+      persistAccountsDB();
+      resumePilotAccount(key, !showRecoveredMsg);
+      if (showRecoveredMsg) {
+        showToast(`✅ Account recovered! Your Pilot Callsign is "${prof.pilot_name}"`, 3800);
+      }
+      return true;
     }
 
     function renderSavedPilotsList() {
       const wrap = document.getElementById('saved-pilots-wrap');
       const list = document.getElementById('saved-pilots-list');
-      const keys = Object.keys(accountsDB);
+      const keys = Object.keys(accountsDB).filter(k => !accountsDB[k].isCloud);
       if (keys.length === 0) {
         wrap.classList.add('hidden');
         return;
@@ -6320,7 +6688,7 @@
         row.type = 'button';
         row.className = 'w-full hud-btn rounded-xl px-3 py-1.5 flex items-center justify-between text-left text-xs';
         row.innerHTML = `
-          <span class="font-display font-bold text-cyan-200 truncate">${acc.displayName}</span>
+          <span class="font-display font-bold text-cyan-200 truncate">${escapeHtml(acc.displayName)}</span>
           <span class="text-[10px] text-slate-300 shrink-0 ml-2">LVL ${(acc.currentLevelIndex || 0) + 1} • <span class="text-amber-300">★${stars}</span></span>
         `;
         row.addEventListener('click', () => {
@@ -6337,14 +6705,25 @@
     function openAuthModal() {
       sfx.ui();
       showAuthError('');
+      showAuthInfo('');
       const acc = getCurrentAccount();
       if (acc) {
         savePilotState();
         const m = getActivePilotMetrics();
         const tierCfg = EGG_TIERS[m.rankTier] || EGG_TIERS.bronze;
         document.getElementById('auth-modal-title').textContent = 'PILOT PROFILE';
-        document.getElementById('auth-modal-sub').textContent = `${tierCfg.icon} ${tierCfg.label.toUpperCase()} RANK • Synced to Global Leaderboard`;
+        document.getElementById('auth-modal-sub').textContent = `${tierCfg.icon} ${tierCfg.label.toUpperCase()} RANK • ${acc.isCloud ? 'Cloud Synced' : 'Local Profile'}`;
         document.getElementById('profile-username').textContent = acc.displayName;
+        document.getElementById('profile-saved-badge').textContent = acc.isCloud ? '☁ CLOUD SYNCED' : '💾 LOCAL';
+        const contactEl = document.getElementById('profile-cloud-contact');
+        if (acc.isCloud) {
+          const phonePart = acc.recoveryPhone ? ` • 📱 ${acc.recoveryPhone}` : '';
+          contactEl.textContent = `📧 ${acc.email || 'Verified Pilot'}${phonePart}`;
+          contactEl.classList.remove('hidden');
+          document.getElementById('profile-phone-input').value = acc.recoveryPhone || '';
+        } else {
+          contactEl.classList.add('hidden');
+        }
         document.getElementById('profile-current-lvl').textContent = `LVL ${(acc.currentLevelIndex || 0) + 1}`;
         document.getElementById('profile-cleared').textContent = `${m.levelsCleared}/${LEVELS.length}`;
         document.getElementById('profile-stars').textContent = `★ ${m.stars}`;
@@ -6362,14 +6741,258 @@
         document.getElementById('profile-streak-badge').textContent = `🔥 ${dailyState.streak || 0}-DAY STREAK`;
         authFormView.classList.add('hidden');
         authProfileView.classList.remove('hidden');
+        refreshProfileMfaUI();
       } else {
         document.getElementById('auth-modal-title').textContent = 'PILOT LOGIN';
-        document.getElementById('auth-modal-sub').textContent = 'Sign in or create a pilot to keep your level position';
+        document.getElementById('auth-modal-sub').textContent = 'Cloud account with 2FA & Email/Phone recovery';
         authFormView.classList.remove('hidden');
         authProfileView.classList.add('hidden');
+        showAuthSubView('cloud-signin-view');
         renderSavedPilotsList();
       }
       authModal.classList.remove('hidden');
+    }
+
+    // Cloud Auth & 2FA Event Handlers
+    document.getElementById('tab-auth-cloud').addEventListener('click', () => { sfx.ui(); showAuthSubView('cloud-signin-view'); });
+    document.getElementById('tab-auth-local').addEventListener('click', () => { sfx.ui(); showAuthSubView('local-auth-view'); renderSavedPilotsList(); });
+    document.getElementById('btn-goto-cloud-signup').addEventListener('click', () => { sfx.ui(); showAuthSubView('cloud-signup-view'); });
+    document.getElementById('btn-back-to-signin').addEventListener('click', () => { sfx.ui(); showAuthSubView('cloud-signin-view'); });
+    document.getElementById('btn-goto-recovery').addEventListener('click', () => { sfx.ui(); showAuthSubView('cloud-recovery-view'); setOtpChannel('email'); });
+    document.getElementById('btn-goto-otp-signin').addEventListener('click', () => { sfx.ui(); showAuthSubView('cloud-recovery-view'); setOtpChannel('email'); });
+    document.getElementById('btn-recovery-back').addEventListener('click', () => { sfx.ui(); showAuthSubView('cloud-signin-view'); });
+    document.getElementById('otp-chan-email').addEventListener('click', () => { sfx.ui(); setOtpChannel('email'); });
+    document.getElementById('otp-chan-phone').addEventListener('click', () => { sfx.ui(); setOtpChannel('phone'); });
+
+    document.getElementById('btn-cloud-signin').addEventListener('click', async () => {
+      if (!sbClient) { showAuthError('Cloud Auth unavailable offline. Use Local Pilot tab.'); return; }
+      const email = document.getElementById('cloud-signin-email').value.trim();
+      const password = document.getElementById('cloud-signin-password').value;
+      if (!email || !email.includes('@')) { showAuthError('Enter a valid email address.'); return; }
+      if (password.length < 6) { showAuthError('Enter your password (6+ characters).'); return; }
+      showAuthInfo('Signing in…');
+      const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+      if (error) { showAuthError(error.message); sfx.lockout(); return; }
+      document.getElementById('cloud-signin-password').value = '';
+      const ok = await hydrateCloudPilotFromSession(data.user);
+      if (ok) {
+        sfx.anchor();
+        authModal.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-cloud-signup').addEventListener('click', async () => {
+      if (!sbClient) { showAuthError('Cloud Auth unavailable offline. Use Local Pilot tab.'); return; }
+      const callsign = document.getElementById('cloud-signup-callsign').value.trim();
+      const email = document.getElementById('cloud-signup-email').value.trim();
+      const phone = document.getElementById('cloud-signup-phone').value.trim();
+      const password = document.getElementById('cloud-signup-password').value;
+      if (callsign.length < 2 || callsign.length > 24) { showAuthError('Pilot Callsign must be 2–24 characters.'); return; }
+      if (!email || !email.includes('@')) { showAuthError('Enter a valid email address for 2FA & recovery.'); return; }
+      if (password.length < 6) { showAuthError('Password must be at least 6 characters.'); return; }
+      showAuthInfo('Creating Cloud Pilot account…');
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { data, error } = await sbClient.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: redirectTo,
+          data: { pilot_name: callsign, recovery_phone: phone }
+        }
+      });
+      if (error) { showAuthError(error.message); sfx.lockout(); return; }
+      document.getElementById('cloud-signup-password').value = '';
+      if (data.session && data.user) {
+        const ok = await hydrateCloudPilotFromSession(data.user, callsign, phone);
+        if (ok) {
+          sfx.win();
+          authModal.classList.add('hidden');
+          showToast(`☁ Cloud Pilot "${callsign}" created! Enable 2FA anytime in Profile.`, 3200);
+        }
+      } else {
+        sfx.anchor();
+        showAuthInfo(`Verification email sent to ${email}! Confirm your inbox link, then Sign In to activate "${callsign}".`);
+      }
+    });
+
+    document.getElementById('btn-send-reset-email').addEventListener('click', async () => {
+      if (!sbClient) { showAuthError('Cloud Auth unavailable offline.'); return; }
+      const email = document.getElementById('recovery-reset-email').value.trim();
+      if (!email || !email.includes('@')) { showAuthError('Enter your registered email address.'); return; }
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) { showAuthError(error.message); return; }
+      sfx.anchor();
+      showAuthInfo(`Password reset link sent to ${email}! Click the email link to set a new password.`);
+    });
+
+    document.getElementById('btn-send-otp-code').addEventListener('click', async () => {
+      if (!sbClient) { showAuthError('Cloud Auth unavailable offline.'); return; }
+      const contact = document.getElementById('recovery-otp-contact').value.trim();
+      if (!contact) { showAuthError(`Enter your registered ${otpChannel}.`); return; }
+      showAuthInfo(`Sending 6-digit code to ${contact}…`);
+      let resp;
+      if (otpChannel === 'phone') {
+        resp = await sbClient.auth.signInWithOtp({ phone: contact });
+      } else {
+        resp = await sbClient.auth.signInWithOtp({
+          email: contact,
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+      }
+      if (resp.error) {
+        const msg = otpChannel === 'phone'
+          ? `${resp.error.message} (Tip: Phone SMS requires connecting Twilio/Vonage in Supabase Auth → Providers → Phone, or switch to EMAIL code above.)`
+          : resp.error.message;
+        showAuthError(msg);
+        return;
+      }
+      sfx.anchor();
+      document.getElementById('recovery-otp-verify-box').classList.remove('hidden');
+      showAuthInfo(`6-digit verification code sent to ${contact}! Enter it below to recover your Callsign & sign in.`);
+    });
+
+    document.getElementById('btn-verify-otp-code').addEventListener('click', async () => {
+      if (!sbClient) return;
+      const contact = document.getElementById('recovery-otp-contact').value.trim();
+      const token = document.getElementById('recovery-otp-token').value.trim();
+      if (token.length < 6) { showAuthError('Enter the 6-digit verification code.'); return; }
+      showAuthInfo('Verifying code…');
+      const payload = otpChannel === 'phone'
+        ? { phone: contact, token, type: 'sms' }
+        : { email: contact, token, type: 'email' };
+      const { data, error } = await sbClient.auth.verifyOtp(payload);
+      if (error) { showAuthError(error.message); sfx.lockout(); return; }
+      document.getElementById('recovery-otp-token').value = '';
+      const ok = await hydrateCloudPilotFromSession(data.user, '', otpChannel === 'phone' ? contact : '', true);
+      if (ok) {
+        sfx.win();
+        authModal.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-mfa-verify-login').addEventListener('click', async () => {
+      if (!sbClient || !pendingMfaFactorId) return;
+      const code = document.getElementById('mfa-challenge-code').value.trim();
+      if (code.length !== 6) { showAuthError('Enter the 6-digit Authenticator code.'); return; }
+      showAuthInfo('Verifying 2FA code…');
+      const { error } = await sbClient.auth.mfa.challengeAndVerify({ factorId: pendingMfaFactorId, code });
+      if (error) { showAuthError(`Invalid 2FA code: ${error.message}`); sfx.lockout(); return; }
+      pendingMfaFactorId = null;
+      const { data: userData } = await sbClient.auth.getUser();
+      const ok = await hydrateCloudPilotFromSession(userData?.user);
+      if (ok) {
+        sfx.win();
+        authModal.classList.add('hidden');
+        showToast('🛡️ 2FA verified! Cloud Pilot unlocked.', 2600);
+      }
+    });
+
+    document.getElementById('btn-mfa-cancel-login').addEventListener('click', async () => {
+      pendingMfaFactorId = null;
+      if (sbClient) await sbClient.auth.signOut();
+      cloudUser = null;
+      showAuthSubView('cloud-signin-view');
+    });
+
+    document.getElementById('btn-save-newpass').addEventListener('click', async () => {
+      if (!sbClient) return;
+      const p1 = document.getElementById('newpass-input').value;
+      const p2 = document.getElementById('newpass-confirm').value;
+      if (p1.length < 6) { showAuthError('New password must be at least 6 characters.'); return; }
+      if (p1 !== p2) { showAuthError('Passwords do not match.'); return; }
+      const { error } = await sbClient.auth.updateUser({ password: p1 });
+      if (error) { showAuthError(error.message); return; }
+      document.getElementById('newpass-input').value = '';
+      document.getElementById('newpass-confirm').value = '';
+      sfx.win();
+      authModal.classList.add('hidden');
+      showToast('🔑 Password updated successfully!', 2800);
+    });
+
+    document.getElementById('btn-mfa-enroll-start').addEventListener('click', async () => {
+      if (!sbClient || !cloudUser) return;
+      showAuthError('');
+      showAuthInfo('Generating 2FA QR Code…');
+      // Clean up any abandoned unverified factors first
+      try {
+        const { data: existing } = await sbClient.auth.mfa.listFactors();
+        const unverified = (existing?.totp || []).filter(f => f.status !== 'verified');
+        for (const f of unverified) {
+          await sbClient.auth.mfa.unenroll({ factorId: f.id });
+        }
+      } catch (e) {}
+
+      const { data, error } = await sbClient.auth.mfa.enroll({
+        factorType: 'totp',
+        friendlyName: 'Tempo Grid 3D Authenticator'
+      });
+      if (error) { showAuthError(error.message); return; }
+      enrollingMfaFactorId = data.id;
+      document.getElementById('mfa-qr-img').src = data.totp.qr_code;
+      document.getElementById('mfa-secret-text').textContent = `Secret: ${data.totp.secret}`;
+      document.getElementById('mfa-enroll-code').value = '';
+      document.getElementById('mfa-enroll-box').classList.remove('hidden');
+      showAuthInfo('');
+    });
+
+    document.getElementById('btn-mfa-enroll-confirm').addEventListener('click', async () => {
+      if (!sbClient || !enrollingMfaFactorId) return;
+      const code = document.getElementById('mfa-enroll-code').value.trim();
+      if (code.length !== 6) { showAuthError('Enter the 6-digit code from your Authenticator app.'); return; }
+      const { error } = await sbClient.auth.mfa.challengeAndVerify({ factorId: enrollingMfaFactorId, code });
+      if (error) { showAuthError(`2FA verification failed: ${error.message}`); sfx.lockout(); return; }
+      enrollingMfaFactorId = null;
+      sfx.win();
+      showAuthInfo('🛡️ Two-Factor Authentication is now ACTIVE on your Cloud Pilot!');
+      await refreshProfileMfaUI();
+    });
+
+    document.getElementById('btn-mfa-enroll-cancel').addEventListener('click', async () => {
+      if (sbClient && enrollingMfaFactorId) {
+        try { await sbClient.auth.mfa.unenroll({ factorId: enrollingMfaFactorId }); } catch (e) {}
+      }
+      enrollingMfaFactorId = null;
+      document.getElementById('mfa-enroll-box').classList.add('hidden');
+      showAuthError('');
+    });
+
+    document.getElementById('btn-mfa-unenroll').addEventListener('click', async () => {
+      const fId = document.getElementById('btn-mfa-unenroll').dataset.factorId;
+      if (!sbClient || !fId) return;
+      const { error } = await sbClient.auth.mfa.unenroll({ factorId: fId });
+      if (error) { showAuthError(error.message); return; }
+      await sbClient.auth.refreshSession();
+      sfx.ui();
+      showAuthInfo('2FA has been disabled on your account.');
+      await refreshProfileMfaUI();
+    });
+
+    document.getElementById('btn-save-recovery-phone').addEventListener('click', async () => {
+      const acc = getCurrentAccount();
+      if (!acc || !acc.isCloud) return;
+      const phone = document.getElementById('profile-phone-input').value.trim().slice(0, 32);
+      acc.recoveryPhone = phone;
+      persistAccountsDB();
+      await saveCloudProfileNow();
+      sfx.anchor();
+      const contactEl = document.getElementById('profile-cloud-contact');
+      contactEl.textContent = `📧 ${acc.email || 'Verified Pilot'}${phone ? ` • 📱 ${phone}` : ''}`;
+      showAuthInfo(phone ? `Recovery phone saved: ${phone}` : 'Recovery phone cleared.');
+    });
+
+    if (sbClient) {
+      sbClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY' && session?.user) {
+          cloudUser = session.user;
+          authFormView.classList.remove('hidden');
+          authProfileView.classList.add('hidden');
+          document.getElementById('auth-modal-title').textContent = 'PASSWORD RECOVERY';
+          document.getElementById('auth-modal-sub').textContent = 'Choose a new password for your Cloud Pilot';
+          showAuthSubView('cloud-newpass-view');
+          authModal.classList.remove('hidden');
+        }
+      });
     }
 
     function handleAuthSignIn() {
@@ -6432,9 +7055,14 @@
     document.getElementById('btn-auth-register').addEventListener('click', handleAuthRegister);
     authPinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuthSignIn(); });
 
-    document.getElementById('btn-auth-signout').addEventListener('click', () => {
+    document.getElementById('btn-auth-signout').addEventListener('click', async () => {
       sfx.ui();
       savePilotState();
+      if (sbClient && cloudUser) {
+        await saveCloudProfileNow();
+        try { await sbClient.auth.signOut(); } catch (e) {}
+      }
+      cloudUser = null;
       currentPilot = null;
       try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
       progress = {};
@@ -6767,6 +7395,23 @@
       syncBtn.textContent = acc ? 'SYNC SCORE' : 'LOGIN TO POST';
     }
 
+    let lbCountdownInterval = null;
+    function updateMidnightEstCountdown() {
+      const el = document.getElementById('lb-reset-countdown');
+      if (!el) return;
+      const now = new Date();
+      // Next 05:00:00 UTC (= 12:00 AM EST)
+      const nextReset = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 5, 0, 0, 0));
+      if (now.getTime() >= nextReset.getTime()) {
+        nextReset.setUTCDate(nextReset.getUTCDate() + 1);
+      }
+      const diffSec = Math.max(0, Math.floor((nextReset.getTime() - now.getTime()) / 1000));
+      const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+      const ss = String(diffSec % 60).padStart(2, '0');
+      el.textContent = `⏳ Resets in ${hh}:${mm}:${ss} (12AM EST)`;
+    }
+
     function setLeaderboardModeButtons(mode) {
       document.querySelectorAll('.lb-mode-btn').forEach(btn => {
         const active = btn.dataset.lbMode === mode;
@@ -6774,10 +7419,80 @@
         btn.classList.toggle('border-amber-400/65', active && mode === 'campaign');
         btn.classList.toggle('text-fuchsia-200', active && mode === 'daily');
         btn.classList.toggle('border-fuchsia-400/70', active && mode === 'daily');
+        btn.classList.toggle('text-cyan-200', active && mode === 'archive');
+        btn.classList.toggle('border-cyan-400/70', active && mode === 'archive');
         btn.classList.toggle('text-slate-300', !active);
       });
       document.getElementById('lb-sort-row').classList.toggle('hidden', mode !== 'campaign');
       document.getElementById('lb-daily-info').classList.toggle('hidden', mode !== 'daily');
+    }
+
+    async function fetchArchiveLeaderboard() {
+      lbMode = 'archive';
+      setLeaderboardModeButtons('archive');
+      updateLeaderboardSelfCard();
+
+      const thead = document.getElementById('lb-table-head');
+      thead.innerHTML = `
+        <tr>
+          <th class="py-2.5 px-2.5 text-center w-10">#</th>
+          <th class="py-2.5 px-2.5">Date &amp; Champion</th>
+          <th class="py-2.5 px-2.5 text-right">Score</th>
+          <th class="py-2.5 px-2 text-center">Level</th>
+          <th class="py-2.5 px-2 text-center">Deaths</th>
+          <th class="py-2.5 px-2.5 text-right">Eggs</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById('lb-table-body');
+      const badge = document.getElementById('lb-status-badge');
+      badge.className = 'text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/45 text-cyan-300';
+      badge.textContent = '● LOADING…';
+
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/leaderboard_daily_archive?select=archive_date,rank_position,pilot_key,pilot_name,pilot_title,rank_tier,score,highest_level,levels_cleared,stars,deaths,eggs_total&order=archive_date.desc,rank_position.asc&limit=50`;
+        const resp = await fetch(url, { headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY } });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rows = await resp.json();
+
+        badge.className = 'text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-indigo-200';
+        badge.textContent = `📜 ARCHIVE (${rows.length})`;
+
+        if (!rows || rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Past midnight champions will be archived here automatically every day at <strong>12:00 AM EST</strong>!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(r => {
+          const rankNum = r.rank_position || 1;
+          const rankLabel = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : rankNum));
+          const tierCfg = EGG_TIERS[r.rank_tier] || EGG_TIERS.bronze;
+          const titleHtml = r.pilot_title
+            ? `<span class="text-[8px] font-display font-black px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/45">${escapeHtml(r.pilot_title)}</span>`
+            : '';
+          return `
+            <tr class="hover:bg-slate-800/45 text-slate-200">
+              <td class="py-2.5 px-2.5 text-center font-display font-black ${rankNum <= 3 ? 'text-sm' : 'text-slate-400'}">${rankLabel}</td>
+              <td class="py-2.5 px-2.5">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-[9px] font-display font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">${escapeHtml(r.archive_date)}</span>
+                  <span>${tierCfg.icon}</span>
+                  <span class="font-display font-bold truncate max-w-[120px] text-white">${escapeHtml(r.pilot_name)}</span>
+                  ${titleHtml}
+                </div>
+              </td>
+              <td class="py-2.5 px-2.5 text-right font-display font-black text-amber-300">${Number(r.score || 0).toLocaleString()}</td>
+              <td class="py-2.5 px-2 text-center font-display font-bold text-cyan-300">LVL ${r.highest_level || 1}</td>
+              <td class="py-2.5 px-2 text-center font-display font-bold ${r.deaths > 0 ? 'text-rose-400' : 'text-emerald-400'}">${r.deaths || 0}</td>
+              <td class="py-2.5 px-2.5 text-right font-display font-bold text-white">${r.eggs_total || 0}<span class="text-slate-500 text-[10px]">/50</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        badge.className = 'text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/45 text-rose-300';
+        badge.textContent = '● OFFLINE';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-rose-300">Unable to load archived winners.</td></tr>';
+      }
     }
 
     function setLeaderboardSortButtons(sortKey) {
@@ -6959,11 +7674,15 @@
     async function openLeaderboardModal(initialMode = 'campaign') {
       sfx.ui();
       leaderboardModal.classList.remove('hidden');
+      updateMidnightEstCountdown();
+      clearInterval(lbCountdownInterval);
+      lbCountdownInterval = setInterval(updateMidnightEstCountdown, 1000);
       updateLeaderboardSelfCard();
       if (getCurrentAccount()) {
         await syncPilotToGlobalLeaderboard(true);
       }
       if (initialMode === 'daily') await fetchDailyLeaderboard();
+      else if (initialMode === 'archive') await fetchArchiveLeaderboard();
       else await fetchGlobalLeaderboard(lbCurrentSort);
     }
 
@@ -6973,15 +7692,20 @@
       authModal.classList.add('hidden');
       openLeaderboardModal('campaign');
     });
-    document.getElementById('btn-close-leaderboard').addEventListener('click', () => leaderboardModal.classList.add('hidden'));
+    document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
+      leaderboardModal.classList.add('hidden');
+      clearInterval(lbCountdownInterval);
+    });
     document.getElementById('btn-lb-refresh').addEventListener('click', () => {
       sfx.ui();
       if (lbMode === 'daily') fetchDailyLeaderboard();
+      else if (lbMode === 'archive') fetchArchiveLeaderboard();
       else fetchGlobalLeaderboard(lbCurrentSort);
     });
     document.getElementById('btn-lb-play-daily').addEventListener('click', () => {
       sfx.ui();
       leaderboardModal.classList.add('hidden');
+      clearInterval(lbCountdownInterval);
       dismissSplashScreen();
       loadDailyChallenge();
     });
@@ -6989,12 +7713,14 @@
       sfx.ui();
       if (!getCurrentAccount()) {
         leaderboardModal.classList.add('hidden');
+        clearInterval(lbCountdownInterval);
         openAuthModal();
         return;
       }
       const res = await syncPilotToGlobalLeaderboard(false);
       if (res.ok) {
         if (lbMode === 'daily') await fetchDailyLeaderboard();
+        else if (lbMode === 'archive') await fetchArchiveLeaderboard();
         else await fetchGlobalLeaderboard(lbCurrentSort);
       }
     });
@@ -7002,6 +7728,7 @@
       btn.addEventListener('click', () => {
         sfx.ui();
         if (btn.dataset.lbMode === 'daily') fetchDailyLeaderboard();
+        else if (btn.dataset.lbMode === 'archive') fetchArchiveLeaderboard();
         else fetchGlobalLeaderboard(lbCurrentSort);
       });
     });
@@ -7435,17 +8162,28 @@
       renderer.render(scene, camera);
     }
 
-    window.onload = () => {
+    window.onload = async () => {
       initTextures();
       updateMusicButtonUI();
-      let savedSession = null;
-      try { savedSession = localStorage.getItem(SESSION_KEY); } catch (e) {}
-      if (savedSession && accountsDB[savedSession]) {
-        resumePilotAccount(savedSession, false);
-      } else {
-        applyPlayerSkin(vaultState.activeSkin);
-        updateAccountHeaderUI();
-        loadLevel(0, false);
+      let restoredCloud = false;
+      if (sbClient) {
+        try {
+          const { data } = await sbClient.auth.getSession();
+          if (data?.session?.user) {
+            restoredCloud = await hydrateCloudPilotFromSession(data.session.user);
+          }
+        } catch (e) {}
+      }
+      if (!restoredCloud) {
+        let savedSession = null;
+        try { savedSession = localStorage.getItem(SESSION_KEY); } catch (e) {}
+        if (savedSession && accountsDB[savedSession] && !accountsDB[savedSession].isCloud) {
+          resumePilotAccount(savedSession, false);
+        } else {
+          applyPlayerSkin(vaultState.activeSkin);
+          updateAccountHeaderUI();
+          loadLevel(0, false);
+        }
       }
       applyArenaTheme(vaultState.activeTheme, state.levelIndex);
       updateSplashUI();
