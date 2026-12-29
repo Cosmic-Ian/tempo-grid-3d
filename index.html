@@ -356,6 +356,21 @@
     #act-transmission-banner {
       transition: opacity 0.55s ease, transform 0.55s ease;
     }
+
+    #trophy-toast {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .btn-daily-prism {
+      background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 50%, #ec4899 100%);
+      border: 1px solid rgba(240, 171, 252, 0.85);
+      color: #ffffff;
+      box-shadow: 0 4px 20px rgba(139, 92, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-daily-prism:hover {
+      box-shadow: 0 0 28px rgba(232, 121, 249, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transform: translateY(-1.5px) scale(1.015);
+    }
   </style>
 </head>
 <body>
@@ -711,10 +726,16 @@
         PILOT READY
       </div>
 
-      <button id="btn-splash-play" class="btn-gold splash-cta-glow rounded-2xl px-10 py-3.5 font-display text-sm sm:text-base font-black tracking-widest transition-all flex items-center gap-2.5">
-        <span>▶</span>
-        <span id="splash-play-label">PLAY CAMPAIGN</span>
-      </button>
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button id="btn-splash-play" class="btn-gold splash-cta-glow rounded-2xl px-8 sm:px-10 py-3.5 font-display text-sm sm:text-base font-black tracking-widest transition-all flex items-center gap-2.5">
+          <span>▶</span>
+          <span id="splash-play-label">PLAY CAMPAIGN</span>
+        </button>
+        <button id="btn-splash-daily" class="btn-daily-prism rounded-2xl px-5 sm:px-6 py-3.5 font-display text-xs sm:text-sm font-black tracking-wider transition-all flex items-center gap-2">
+          <span>✦</span>
+          <span id="splash-daily-label">DAILY CHALLENGE</span>
+        </button>
+      </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2 mt-0.5">
         <button id="btn-splash-login" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-cyan-200 border-cyan-400/55 hover:text-white flex items-center gap-1.5">
@@ -723,6 +744,9 @@
         </button>
         <button id="btn-splash-leaderboard" class="hud-btn btn-hint-jewel rounded-xl px-4 py-2 font-display text-[11px] font-bold">
           🏆 LEADERBOARD
+        </button>
+        <button id="btn-splash-trophies" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-amber-200 border-amber-400/55 bg-amber-950/45 hover:text-white">
+          🎖 TROPHIES
         </button>
         <button id="btn-splash-vault" class="hud-btn rounded-xl px-4 py-2 font-display text-[11px] font-bold text-fuchsia-200 border-fuchsia-400/60 bg-fuchsia-950/55 hover:text-white">
           💎 VAULT
@@ -837,6 +861,16 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-5-9a5 5 0 0010 0V5H7v7zm0-5H4a1 1 0 00-1 1v1a4 4 0 004 4m10-6h3a1 1 0 011 1v1a4 4 0 01-4 4" />
               </svg>
             </button>
+            <button id="btn-daily" title="Daily Cosmic Challenge" class="hud-btn rounded-xl p-2 text-pink-300 hover:text-white border-fuchsia-400/45">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3z" />
+              </svg>
+            </button>
+            <button id="btn-trophies" title="Trophies & Pilot Titles (T)" class="hud-btn rounded-xl p-2 text-yellow-300 hover:text-white">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-3.5 6L7 17.5 3.5 18l3.5-6M12 15l3.5 6 1.5-3.5 3.5.5-3.5-6M17 9A5 5 0 117 9a5 5 0 0110 0z" />
+              </svg>
+            </button>
             <button id="btn-vault" title="Reward Vault — Skins & Themes (U)" class="hud-btn rounded-xl p-2 text-fuchsia-300 hover:text-white">
               <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 6-8 12L4 9l8-6zm0 0v18M4 9h16" />
@@ -888,6 +922,16 @@
       <div id="test-play-banner" class="hidden hud-interactive flex items-center justify-between bg-amber-500/20 border border-amber-400/50 rounded-xl px-3 py-1.5 text-xs text-amber-200 backdrop-blur-md">
         <span class="font-semibold">3D Custom Test Play</span>
         <button id="btn-back-to-editor" class="font-bold text-amber-300 hover:text-white underline">Return to Editor</button>
+      </div>
+
+      <!-- Daily Cosmic Challenge Banner -->
+      <div id="daily-play-banner" class="hidden hud-interactive flex items-center justify-between gap-2 bg-gradient-to-r from-fuchsia-950/90 via-indigo-950/90 to-cyan-950/90 border border-fuchsia-400/60 rounded-xl px-3 py-1.5 text-xs text-fuchsia-100 backdrop-blur-md shadow-[0_0_18px_rgba(232,121,249,0.28)]">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-display font-black text-fuchsia-300 truncate" id="daily-banner-label">✦ DAILY COSMIC</span>
+          <span id="daily-timer-readout" class="font-display text-[11px] font-black px-2 py-0.5 rounded-md bg-slate-950/75 border border-cyan-400/45 text-cyan-300">00:00.0</span>
+          <span id="daily-streak-pill" class="hidden sm:inline-block font-display text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/45 text-amber-200">🔥 0</span>
+        </div>
+        <button id="btn-exit-daily" class="font-display text-[10px] font-bold text-cyan-300 hover:text-white underline shrink-0">Campaign</button>
       </div>
 
       <!-- Stride Banner (Play Mode) -->
@@ -1012,6 +1056,7 @@
       <div class="font-display text-xs font-bold tracking-widest text-amber-400 uppercase">3D Sector Cleared</div>
       <h2 id="win-title" class="font-display text-2xl font-black text-white mt-1">LEVEL COMPLETE</h2>
       <div id="win-stars" class="flex items-center justify-center gap-2 my-4 text-3xl"></div>
+      <div id="win-flawless-banner" class="hidden rounded-xl px-3 py-2 text-xs font-display font-black border border-amber-300/75 bg-gradient-to-r from-amber-500/25 via-yellow-400/20 to-fuchsia-500/25 text-amber-200 mb-2.5 shadow-[0_0_16px_rgba(250,204,21,0.3)]"></div>
       <div id="win-egg-banner" class="hidden rounded-xl px-3 py-2 text-xs font-display font-bold border mb-3"></div>
       <div class="grid grid-cols-2 gap-3 my-4">
         <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-700/60">
@@ -1164,14 +1209,21 @@
           <div id="profile-egg-tiers" class="flex items-center justify-between text-[10px] font-display font-bold text-slate-300 bg-slate-950/70 rounded-xl px-2.5 py-1.5 border border-slate-800">
             <span>🥉 0</span><span>🥈 0</span><span>🥇 0</span><span>💎 0</span><span>💠 0</span>
           </div>
+          <div class="flex items-center justify-between text-[10px] font-display font-bold bg-slate-950/70 rounded-xl px-2.5 py-1.5 border border-slate-800">
+            <span id="profile-title-badge" class="text-fuchsia-300">TITLE: NONE</span>
+            <span id="profile-streak-badge" class="text-amber-300">🔥 0-DAY STREAK</span>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-profile-leaderboard" class="hud-btn rounded-xl py-2 font-display text-[11px] font-bold text-amber-300 hover:text-amber-100">
-            🏆 LEADERBOARD
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="btn-profile-leaderboard" class="hud-btn rounded-xl py-2 font-display text-[10px] font-bold text-amber-300 hover:text-amber-100">
+            🏆 RANKS
           </button>
-          <button id="btn-profile-vault" class="hud-btn rounded-xl py-2 font-display text-[11px] font-bold text-fuchsia-300 hover:text-white">
-            💎 REWARD VAULT
+          <button id="btn-profile-trophies" class="hud-btn rounded-xl py-2 font-display text-[10px] font-bold text-yellow-200 hover:text-white">
+            🎖 TROPHIES
+          </button>
+          <button id="btn-profile-vault" class="hud-btn rounded-xl py-2 font-display text-[10px] font-bold text-fuchsia-300 hover:text-white">
+            💎 VAULT
           </button>
         </div>
 
@@ -1193,6 +1245,50 @@
       <div id="act-banner-kicker" class="font-display text-[10px] font-extrabold tracking-[0.22em] text-cyan-300 uppercase">ACT I • TRANSMISSION</div>
       <div id="act-banner-title" class="font-display text-sm sm:text-base font-black text-white tracking-wider mt-0.5">THE AWAKENING LATTICE</div>
       <div id="act-banner-quote" class="text-[11px] italic text-slate-300 mt-0.5">"Signal locked. Learn the rhythm of the lattice."</div>
+    </div>
+  </div>
+
+  <!-- ==================== HOLOGRAPHIC TROPHY UNLOCK TOAST ==================== -->
+  <div id="trophy-toast" class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[60] opacity-0 -translate-y-4 max-w-md w-[92%]">
+    <div class="glass-panel aurora-top-accent rounded-2xl px-4 py-2.5 border-amber-300/75 shadow-[0_0_30px_rgba(250,204,21,0.38)] flex items-center gap-3">
+      <div id="trophy-toast-icon" class="text-2xl shrink-0">🏆</div>
+      <div class="min-w-0 flex-1">
+        <div class="font-display text-[9px] font-black tracking-[0.2em] text-amber-300 uppercase">TROPHY UNLOCKED</div>
+        <div id="trophy-toast-name" class="font-display text-xs sm:text-sm font-black text-white truncate">FIRST IGNITION</div>
+        <div id="trophy-toast-sub" class="text-[10px] font-semibold text-cyan-200 truncate">+15 Bonus Tokens • Title Unlocked: STRIDER</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TROPHIES & GLOBAL PILOT TITLES MODAL ==================== -->
+  <div id="trophies-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel aurora-top-accent rounded-3xl max-w-2xl w-full p-4 sm:p-5 border-amber-400/50 shadow-2xl max-h-[88vh] flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-display text-base sm:text-lg font-black text-amber-300 tracking-wider">🎖 TROPHIES &amp; PILOT TITLES</h2>
+            <span id="trophies-count-badge" class="text-[10px] font-display font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200">0 / 15</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Unlock Trophies for bonus Vault Tokens &amp; equip Global Leaderboard Titles</p>
+        </div>
+        <button id="btn-close-trophies" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Equipped Pilot Title Picker -->
+      <div class="bg-slate-900/85 border border-fuchsia-400/35 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[10px] font-display font-bold uppercase tracking-wider text-fuchsia-300">Equipped Global Pilot Title</div>
+          <div id="trophies-equipped-title" class="font-display text-xs font-black text-white px-2.5 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/45">NONE</div>
+        </div>
+        <div id="titles-picker-row" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- 15 Achievements Grid -->
+      <div id="trophies-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
     </div>
   </div>
 
@@ -1278,18 +1374,30 @@
         <button id="btn-lb-sync" class="btn-gold rounded-xl px-3.5 py-2 font-display text-[11px] font-black shrink-0">SYNC SCORE</button>
       </div>
 
-      <!-- Sort Tabs -->
-      <div class="flex flex-wrap items-center gap-1.5">
+      <!-- Leaderboard Mode Switcher (All-Time Campaign vs Today's Daily Challenge) -->
+      <div class="grid grid-cols-2 gap-2">
+        <button data-lb-mode="campaign" class="lb-mode-btn hud-btn rounded-xl py-2 font-display text-[11px] font-black text-amber-300 border-amber-400/65">🏆 ALL-TIME CAMPAIGN</button>
+        <button data-lb-mode="daily" class="lb-mode-btn hud-btn rounded-xl py-2 font-display text-[11px] font-black text-slate-300">✦ TODAY'S DAILY</button>
+      </div>
+
+      <!-- Sort Tabs (All-Time Campaign Mode) -->
+      <div id="lb-sort-row" class="flex flex-wrap items-center gap-1.5">
         <button data-lb-sort="score" class="lb-sort-btn hud-btn rounded-xl px-3 py-1.5 font-display text-[10px] font-bold text-amber-300 border-amber-400/60">TOP SCORE</button>
         <button data-lb-sort="level" class="lb-sort-btn hud-btn rounded-xl px-3 py-1.5 font-display text-[10px] font-bold text-slate-300">HIGHEST LEVEL</button>
         <button data-lb-sort="eggs" class="lb-sort-btn hud-btn rounded-xl px-3 py-1.5 font-display text-[10px] font-bold text-slate-300">MOST EGGS</button>
         <button data-lb-sort="deaths" class="lb-sort-btn hud-btn rounded-xl px-3 py-1.5 font-display text-[10px] font-bold text-slate-300">FEWEST DEATHS</button>
       </div>
 
+      <!-- Daily Info Strip (Today's Daily Mode) -->
+      <div id="lb-daily-info" class="hidden flex flex-wrap items-center justify-between gap-2 bg-fuchsia-950/45 border border-fuchsia-400/45 rounded-xl px-3 py-2 text-[11px]">
+        <div id="lb-daily-desc" class="font-display font-bold text-fuchsia-200">✦ TODAY'S COSMIC CHALLENGE (UTC)</div>
+        <button id="btn-lb-play-daily" class="btn-daily-prism rounded-lg px-3 py-1 font-display text-[10px] font-black">PLAY TODAY'S DAILY →</button>
+      </div>
+
       <!-- Leaderboard Table -->
       <div class="overflow-y-auto overflow-x-auto flex-1 rounded-2xl border border-slate-700/60 bg-slate-950/75">
         <table class="w-full text-left border-collapse text-xs">
-          <thead class="sticky top-0 bg-slate-900/95 text-[10px] font-display uppercase tracking-wider text-slate-400 border-b border-slate-700/70">
+          <thead id="lb-table-head" class="sticky top-0 bg-slate-900/95 text-[10px] font-display uppercase tracking-wider text-slate-400 border-b border-slate-700/70">
             <tr>
               <th class="py-2.5 px-2.5 text-center w-10">#</th>
               <th class="py-2.5 px-2.5">Name</th>
@@ -2243,6 +2351,193 @@
     };
     const EGG_TIER_ORDER = ['bronze', 'silver', 'gold', 'diamond', 'platinum'];
 
+    // ==================== 15 ACHIEVEMENTS & GLOBAL PILOT TITLES ====================
+    const ACHIEVEMENTS_CATALOG = [
+      { id: 'first_clear',    icon: '🚀', name: 'First Ignition',       tokens: 15,  title: 'STRIDER',          desc: 'Clear your first 3D campaign level.' },
+      { id: 'act1_master',    icon: '🔷', name: 'Lattice Awakened',     tokens: 30,  title: 'LATTICE KEEPER',   desc: 'Clear all 10 levels of Act I.' },
+      { id: 'act2_master',    icon: '🌿', name: 'Skybridge Ascendant',  tokens: 50,  title: 'SKY WALKER',       desc: 'Clear all 10 levels of Act II.' },
+      { id: 'act3_master',    icon: '⚔️', name: 'Sentinel Bane',        tokens: 75,  title: 'GHOST RUNNER',     desc: 'Clear all 10 levels of Act III.' },
+      { id: 'act4_master',    icon: '🌌', name: 'Horizon Breaker',      tokens: 100, title: 'VOID WALKER',      desc: 'Clear all 10 levels of Act IV.' },
+      { id: 'act5_master',    icon: '👑', name: 'Singularity Sovereign',tokens: 200, title: 'SINGULARITY LORD', desc: 'Conquer Level 50: The Singularity Core.' },
+      { id: 'egg_first',      icon: '🥚', name: 'Chrono Seeker',        tokens: 15,  title: '',                 desc: 'Bank your first 3D Chrono-Egg.' },
+      { id: 'egg_tier_full',  icon: '💎', name: 'Tier Perfectionist',   tokens: 75,  title: 'EGG HUNTER',       desc: 'Collect all 10 Chrono-Eggs of any tier.' },
+      { id: 'hyper_stride',   icon: '⚡', name: 'Hyper-Strider',        tokens: 25,  title: 'HYPER-STRIDER',    desc: 'Reach Stride 6 or higher in a single run.' },
+      { id: 'quantum_leap',   icon: '⇄',  name: 'Quantum Weaver',       tokens: 30,  title: 'WARP ARCHITECT',   desc: 'Teleport across 3D space via a Quantum Warp.' },
+      { id: 'flawless_first', icon: '✨', name: 'Flawless Execution',   tokens: 35,  title: 'PERFECTIONIST',    desc: 'Earn a 👑 Flawless Crown (≤Par, Egg, 0 Deaths, 0 Hints).' },
+      { id: 'flawless_ten',   icon: '🌟', name: 'Grandmaster Flow',     tokens: 100, title: 'GRANDMASTER',      desc: 'Earn 10 👑 Flawless Crowns across the campaign.' },
+      { id: 'daily_first',    icon: '✦',  name: 'Cosmic Contender',     tokens: 35,  title: 'DAILY CHAMPION',   desc: 'Complete your first Daily Cosmic Challenge.' },
+      { id: 'daily_streak_3', icon: '🔥', name: 'Unbroken Orbit',       tokens: 75,  title: 'ORBITAL LEGEND',   desc: 'Reach a 3-day Daily Challenge streak.' },
+      { id: 'vault_collector',icon: '🎨', name: 'Prismatic Collector',  tokens: 40,  title: 'PRISM ACE',        desc: 'Unlock any 3D Avatar Core or Arena Theme in the Vault.' }
+    ];
+
+    // ==================== DETERMINISTIC DAILY COSMIC CHALLENGE GENERATOR ====================
+    const DAILY_THEMES_BY_DOW = [
+      { name: 'Cosmic Gauntlet',  layers: 4, rows: 5, cols: 5, warps: true,  surge: true,  sentinel: false, bumpers: true },
+      { name: 'Anchor Drift',     layers: 3, rows: 5, cols: 5, warps: false, surge: false, sentinel: false, bumpers: false },
+      { name: 'Glass Spire',      layers: 4, rows: 4, cols: 4, warps: false, surge: false, sentinel: false, bumpers: false },
+      { name: 'Quantum Fold',     layers: 3, rows: 5, cols: 5, warps: true,  surge: false, sentinel: false, bumpers: true },
+      { name: 'Bumper Matrix',    layers: 3, rows: 5, cols: 5, warps: false, surge: false, sentinel: false, bumpers: true },
+      { name: 'Surge Ascent',     layers: 4, rows: 5, cols: 5, warps: false, surge: true,  sentinel: false, bumpers: false },
+      { name: 'Sentinel Trial',   layers: 3, rows: 5, cols: 5, warps: false, surge: false, sentinel: true,  bumpers: false }
+    ];
+
+    function getTodayUtcDateStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getYesterdayUtcDateStr(dateStr) {
+      const d = new Date(`${dateStr}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() - 1);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function hashStringSeed(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const dailyChallengeCache = {};
+    function getDailyChallengeLevel(dateStr = getTodayUtcDateStr()) {
+      if (dailyChallengeCache[dateStr]) return dailyChallengeCache[dateStr];
+      const dt = new Date(`${dateStr}T00:00:00Z`);
+      const dow = isNaN(dt.getUTCDay()) ? 0 : dt.getUTCDay();
+      const theme = DAILY_THEMES_BY_DOW[dow];
+      const rng = mulberry32(hashStringSeed(`TEMPO_GRID_3D_DAILY::${dateStr}`));
+      const { layers: L, rows: R, cols: C } = theme;
+
+      let bestCandidate = null;
+      for (let attempt = 0; attempt < 42; attempt++) {
+        const grid = Array.from({ length: L }, () =>
+          Array.from({ length: R }, () =>
+            Array.from({ length: C }, () => (rng() < 0.76 ? TILE.FLOOR : TILE.VOID))
+          )
+        );
+
+        const startCorner = Math.floor(rng() * 4);
+        const corners = [[0, 0], [0, C - 1], [R - 1, 0], [R - 1, C - 1]];
+        const [sr, sc] = corners[startCorner];
+        const [er, ec] = corners[3 - startCorner];
+        const start = [0, sr, sc];
+
+        // Carve 3 guaranteed vertical energy shafts connecting all layers
+        for (let sh = 0; sh < 3; sh++) {
+          const shr = sh === 0 ? sr : Math.floor(rng() * R);
+          const shc = sh === 0 ? sc : Math.floor(rng() * C);
+          for (let l = 0; l < L; l++) grid[l][shr][shc] = TILE.FLOOR;
+        }
+        // Ensure clean paths around start & exit
+        grid[0][sr][sc] = TILE.FLOOR;
+        grid[L - 1][er][ec] = TILE.EXIT;
+        if (sr + 1 < R) grid[0][sr + 1][sc] = TILE.FLOOR;
+        if (sr - 1 >= 0) grid[0][sr - 1][sc] = TILE.FLOOR;
+        if (sc + 1 < C) grid[0][sr][sc + 1] = TILE.FLOOR;
+        if (sc - 1 >= 0) grid[0][sr][sc - 1] = TILE.FLOOR;
+
+        const isReserved = (l, r, c) => (l === 0 && r === sr && c === sc) || (l === L - 1 && r === er && c === ec);
+        const placeTile = (ch, count, minLayer = 0) => {
+          let placed = 0;
+          for (let tries = 0; tries < 40 && placed < count; tries++) {
+            const l = minLayer + Math.floor(rng() * (L - minLayer));
+            const r = Math.floor(rng() * R);
+            const c = Math.floor(rng() * C);
+            if (!isReserved(l, r, c) && grid[l][r][c] === TILE.FLOOR) {
+              grid[l][r][c] = ch;
+              placed++;
+            }
+          }
+        };
+
+        placeTile(TILE.ANCHOR, 3, 0);
+        placeTile(TILE.CRUMBLE, 4, 0);
+        placeTile(TILE.WALL, 2, 0);
+        if (theme.bumpers) {
+          placeTile(TILE.TURN, 1, 0);
+          placeTile(TILE.TURN_CCW, 1, 1);
+        }
+        if (theme.surge) placeTile(TILE.BOOST, 2, 0);
+        if (theme.warps) {
+          placeTile(TILE.WARP, 1, 0);
+          placeTile(TILE.WARP, 1, Math.min(L - 1, 2));
+        }
+
+        let enemiesRaw = [];
+        if (theme.sentinel) {
+          const sl = Math.min(L - 1, 1);
+          const srow = Math.floor(R / 2);
+          for (let c = 1; c < C - 1; c++) {
+            if (!isReserved(sl, srow, c)) grid[sl][srow][c] = TILE.FLOOR;
+          }
+          enemiesRaw = [{ mode: 'pingpong', phase: Math.floor(rng() * 3), path: [[sl, srow, 1], [sl, srow, Math.min(C - 2, 2)], [sl, srow, C - 2]] }];
+        }
+
+        const { compiled, period } = compileEnemies(enemiesRaw);
+        const sol = solveLevel3D(grid, start[0], start[1], start[2], 1, new Set(), compiled, 0, period);
+        if (sol.solvable && sol.par >= 5 && sol.par <= 14) {
+          const eggCoord = pickEggCoordForLevel(grid, start, sol, compiled);
+          bestCandidate = {
+            id: -1,
+            dateStr,
+            name: `${theme.name} (${dateStr})`,
+            themeName: theme.name,
+            start,
+            grid,
+            enemiesRaw,
+            enemiesExp: compiled,
+            enemyPeriod: period,
+            par: sol.par,
+            eggTier: 'diamond',
+            eggCoord
+          };
+          if (sol.par >= 7 && sol.par <= 12) break;
+        }
+      }
+
+      if (!bestCandidate) {
+        // Guaranteed solvable fallback derived from an existing campaign blueprint
+        const pickIdx = (hashStringSeed(dateStr) % 15) + 10;
+        const base = LEVELS[pickIdx];
+        bestCandidate = {
+          id: -1,
+          dateStr,
+          name: `${theme.name} (${dateStr})`,
+          themeName: theme.name,
+          start: [...base.start],
+          grid: base.grid.map(layer => layer.map(row => [...row])),
+          enemiesRaw: base.enemiesRaw,
+          enemiesExp: base.enemiesExp,
+          enemyPeriod: base.enemyPeriod,
+          par: base.par,
+          eggTier: 'diamond',
+          eggCoord: base.eggCoord ? [...base.eggCoord] : null
+        };
+      }
+
+      dailyChallengeCache[dateStr] = bestCandidate;
+      return bestCandidate;
+    }
+
+    function formatRunTime(ms) {
+      const clamped = Math.max(0, Math.floor(ms || 0));
+      const mins = Math.floor(clamped / 60000);
+      const secs = Math.floor((clamped % 60000) / 1000);
+      const tenths = Math.floor((clamped % 1000) / 100);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+    }
+
     // ==================== REWARD VAULT CATALOG & 5-ACT ATMOSPHERES ====================
     const PLAYER_SKINS = [
       {
@@ -2523,6 +2818,11 @@
         const base = 523.25 * Math.pow(1.12, idx);
         [1, 1.25, 1.5, 2].forEach((m, i) =>
           this.playTone(base * m, 0.28, i === 3 ? 'sine' : 'triangle', 0.105, i * 0.055)
+        );
+      }
+      trophy() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) =>
+          this.playTone(f, 0.36, i % 2 === 0 ? 'triangle' : 'sine', 0.11, i * 0.065)
         );
       }
       ui() { this.playTone(640, 0.045, 'sine', 0.045); }
@@ -3498,13 +3798,31 @@
     let progress = {};
     try { progress = JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY) || '{}'); } catch (e) {}
 
-    let guestStats = { deaths: 0, eggs: {}, vault: null };
+    function defaultDailyState() {
+      return { clearedDates: [], bestByDate: {}, streak: 0, lastClearedDate: null };
+    }
+
+    function normalizeDailyState(d) {
+      const base = defaultDailyState();
+      if (!d || typeof d !== 'object') return base;
+      return {
+        clearedDates: Array.isArray(d.clearedDates) ? Array.from(new Set(d.clearedDates)) : [],
+        bestByDate: d.bestByDate && typeof d.bestByDate === 'object' ? d.bestByDate : {},
+        streak: Math.max(0, Math.floor(Number(d.streak) || 0)),
+        lastClearedDate: typeof d.lastClearedDate === 'string' ? d.lastClearedDate : null
+      };
+    }
+
+    let guestStats = { deaths: 0, eggs: {}, vault: null, achievements: {}, pilotTitle: '', daily: null };
     try {
       const parsedG = JSON.parse(localStorage.getItem(GUEST_STATS_KEY) || '{}');
       guestStats = {
         deaths: Number(parsedG.deaths) || 0,
         eggs: parsedG.eggs && typeof parsedG.eggs === 'object' ? parsedG.eggs : {},
-        vault: parsedG.vault && typeof parsedG.vault === 'object' ? parsedG.vault : null
+        vault: parsedG.vault && typeof parsedG.vault === 'object' ? parsedG.vault : null,
+        achievements: parsedG.achievements && typeof parsedG.achievements === 'object' ? parsedG.achievements : {},
+        pilotTitle: typeof parsedG.pilotTitle === 'string' ? parsedG.pilotTitle : '',
+        daily: parsedG.daily && typeof parsedG.daily === 'object' ? parsedG.daily : null
       };
     } catch (e) {}
 
@@ -3535,10 +3853,32 @@
     let careerDeaths = guestStats.deaths;
     let eggsCollected = { ...guestStats.eggs }; // map: levelIndex -> tierKey ('bronze'..'platinum')
     let vaultState = normalizeVaultState(guestStats.vault);
+    let achievementsUnlocked = { ...(guestStats.achievements || {}) };
+    let activePilotTitle = guestStats.pilotTitle || '';
+    let dailyState = normalizeDailyState(guestStats.daily);
+
+    function getBonusTokensTotal() {
+      let total = 0;
+      ACHIEVEMENTS_CATALOG.forEach(a => {
+        if (achievementsUnlocked[a.id]) total += a.tokens;
+      });
+      total += (dailyState.clearedDates ? dailyState.clearedDates.length : 0) * 35;
+      return total;
+    }
 
     function getAvailableTokens() {
       const m = getActivePilotMetrics();
-      return Math.max(0, m.eggTokens - (vaultState.spent || 0));
+      return Math.max(0, m.eggTokens + getBonusTokensTotal() - (vaultState.spent || 0));
+    }
+
+    function getUnlockedTitles() {
+      const titles = [];
+      ACHIEVEMENTS_CATALOG.forEach(a => {
+        if (a.title && achievementsUnlocked[a.id] && !titles.includes(a.title)) {
+          titles.push(a.title);
+        }
+      });
+      return titles;
     }
 
     function getActiveSkinConfig() {
@@ -3629,12 +3969,22 @@
       if (!acc.eggs || typeof acc.eggs !== 'object') acc.eggs = {};
       if (!acc.syncToken || String(acc.syncToken).length < 16) acc.syncToken = generateSyncToken();
       acc.vault = normalizeVaultState(acc.vault);
+      if (!acc.achievements || typeof acc.achievements !== 'object') acc.achievements = {};
+      if (typeof acc.pilotTitle !== 'string') acc.pilotTitle = '';
+      acc.daily = normalizeDailyState(acc.daily);
     }
 
     Object.values(accountsDB).forEach(ensureAccountFields);
 
     function persistGuestStats() {
-      guestStats = { deaths: careerDeaths, eggs: eggsCollected, vault: vaultState };
+      guestStats = {
+        deaths: careerDeaths,
+        eggs: eggsCollected,
+        vault: vaultState,
+        achievements: achievementsUnlocked,
+        pilotTitle: activePilotTitle,
+        daily: dailyState
+      };
       try { localStorage.setItem(GUEST_STATS_KEY, JSON.stringify(guestStats)); } catch (e) {}
     }
 
@@ -3642,11 +3992,83 @@
       const acc = getCurrentAccount();
       if (acc) {
         acc.vault = normalizeVaultState(vaultState);
+        acc.achievements = { ...achievementsUnlocked };
+        acc.pilotTitle = activePilotTitle;
+        acc.daily = normalizeDailyState(dailyState);
         acc.updatedAt = Date.now();
         persistAccountsDB();
       } else {
         persistGuestStats();
       }
+    }
+
+    // Holographic Trophy Unlock Queue
+    const trophyToastQueue = [];
+    let trophyToastBusy = false;
+    function showNextTrophyToast() {
+      if (trophyToastBusy || trophyToastQueue.length === 0) return;
+      trophyToastBusy = true;
+      const ach = trophyToastQueue.shift();
+      sfx.trophy();
+      const el = document.getElementById('trophy-toast');
+      document.getElementById('trophy-toast-icon').textContent = ach.icon;
+      document.getElementById('trophy-toast-name').textContent = ach.name.toUpperCase();
+      document.getElementById('trophy-toast-sub').textContent = ach.title
+        ? `+${ach.tokens} Bonus Tokens • Title Unlocked: [${ach.title}]`
+        : `+${ach.tokens} Bonus Vault Tokens`;
+      el.classList.remove('opacity-0', '-translate-y-4');
+      el.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-4');
+        setTimeout(() => {
+          trophyToastBusy = false;
+          showNextTrophyToast();
+        }, 450);
+      }, 3300);
+    }
+
+    function unlockAchievement(achId) {
+      if (achievementsUnlocked[achId]) return false;
+      const ach = ACHIEVEMENTS_CATALOG.find(a => a.id === achId);
+      if (!ach) return false;
+      achievementsUnlocked[achId] = { unlockedAt: Date.now() };
+      // Auto-equip first unlocked title if pilot currently has none
+      if (ach.title && !activePilotTitle) {
+        activePilotTitle = ach.title;
+      }
+      persistVaultState();
+      trophyToastQueue.push(ach);
+      showNextTrophyToast();
+      if (getCurrentAccount()) scheduleGlobalSync();
+      return true;
+    }
+
+    function checkAndAwardAchievements(ctx = {}) {
+      const m = getActivePilotMetrics();
+      const clearedAct = (startIdx) => {
+        for (let i = startIdx; i < startIdx + 10; i++) {
+          if (!progress[i] || !progress[i].completed) return false;
+        }
+        return true;
+      };
+      const flawlessCount = Object.values(progress || {}).filter(v => v && v.flawless).length;
+
+      if (m.levelsCleared >= 1) unlockAchievement('first_clear');
+      if (clearedAct(0)) unlockAchievement('act1_master');
+      if (clearedAct(10)) unlockAchievement('act2_master');
+      if (clearedAct(20)) unlockAchievement('act3_master');
+      if (clearedAct(30)) unlockAchievement('act4_master');
+      if (progress[49] && progress[49].completed) unlockAchievement('act5_master');
+      if (m.eggsTotal >= 1) unlockAchievement('egg_first');
+      if (Object.values(m.byTier).some(cnt => cnt >= 10)) unlockAchievement('egg_tier_full');
+      if (ctx.stride >= 6) unlockAchievement('hyper_stride');
+      if (ctx.warped) unlockAchievement('quantum_leap');
+      if (flawlessCount >= 1) unlockAchievement('flawless_first');
+      if (flawlessCount >= 10) unlockAchievement('flawless_ten');
+      if (dailyState.clearedDates && dailyState.clearedDates.length >= 1) unlockAchievement('daily_first');
+      if ((dailyState.streak || 0) >= 3) unlockAchievement('daily_streak_3');
+      if ((vaultState.unlockedSkins.length > 1) || (vaultState.unlockedThemes.length > 1)) unlockAchievement('vault_collector');
     }
 
     function computeMetricsFrom(progObj, eggsObj, deathsNum, fallbackLevelIdx = 0) {
@@ -3735,7 +4157,9 @@
             p_eggs_silver: m.byTier.silver,
             p_eggs_gold: m.byTier.gold,
             p_eggs_diamond: m.byTier.diamond,
-            p_eggs_platinum: m.byTier.platinum
+            p_eggs_platinum: m.byTier.platinum,
+            p_pilot_title: acc.pilotTitle || '',
+            p_daily_streak: (acc.daily && acc.daily.streak) || 0
           })
         });
         if (!resp.ok) {
@@ -3749,6 +4173,40 @@
         return { ok: true, row };
       } catch (e) {
         if (!silent) showToast('Could not reach Global Leaderboard (offline).', 2600);
+        return { ok: false, error: e.message };
+      }
+    }
+
+    async function submitDailyRunToGlobalLeaderboard(dateStr, moves, par, timeMs, eggCollected, deaths) {
+      const acc = getCurrentAccount();
+      if (!acc) return { ok: false, reason: 'guest' };
+      ensureAccountFields(acc);
+      persistAccountsDB();
+      const m = computeMetricsFrom(acc.progress, acc.eggs, acc.deaths, acc.currentLevelIndex);
+      try {
+        const resp = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_daily_challenge_run`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_PUBLISHABLE_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            p_challenge_date: dateStr,
+            p_pilot_name: acc.displayName,
+            p_sync_token: acc.syncToken,
+            p_pilot_title: acc.pilotTitle || '',
+            p_rank_tier: m.rankTier,
+            p_moves: moves,
+            p_par: par,
+            p_time_ms: Math.max(500, Math.round(timeMs)),
+            p_egg_collected: !!eggCollected,
+            p_deaths: Math.max(0, deaths || 0)
+          })
+        });
+        if (!resp.ok) return { ok: false, status: resp.status };
+        const row = await resp.json();
+        return { ok: true, row };
+      } catch (e) {
         return { ok: false, error: e.message };
       }
     }
@@ -3823,14 +4281,15 @@
       persistAccountsDB();
     }
 
-    function saveProgress(levelId, moves, par, eggBankedTier = null) {
+    function saveProgress(levelId, moves, par, eggBankedTier = null, earnedFlawless = false) {
       const stars = moves <= par ? 3 : (moves <= par + 2 ? 2 : 1);
       const prev = progress[levelId];
-      if (!prev || stars > prev.stars || moves < prev.bestMoves) {
+      if (!prev || stars > prev.stars || moves < prev.bestMoves || (earnedFlawless && !prev.flawless)) {
         progress[levelId] = {
           completed: true,
           stars: Math.max(stars, prev?.stars || 0),
-          bestMoves: prev ? Math.min(moves, prev.bestMoves) : moves
+          bestMoves: prev ? Math.min(moves, prev.bestMoves) : moves,
+          flawless: Boolean((prev && prev.flawless) || earnedFlawless)
         };
       }
       if (eggBankedTier && !eggsCollected[levelId]) {
@@ -3842,6 +4301,9 @@
         acc.progress = progress;
         acc.eggs = eggsCollected;
         acc.deaths = careerDeaths;
+        acc.achievements = { ...achievementsUnlocked };
+        acc.pilotTitle = activePilotTitle;
+        acc.daily = normalizeDailyState(dailyState);
         // Advance saved position to next level if available
         acc.currentLevelIndex = Math.min(LEVELS.length - 1, Math.max(acc.currentLevelIndex || 0, levelId + 1));
         acc.activeRun = null;
@@ -3864,6 +4326,9 @@
       careerDeaths = acc.deaths || 0;
       eggsCollected = acc.eggs ? JSON.parse(JSON.stringify(acc.eggs)) : {};
       vaultState = normalizeVaultState(acc.vault);
+      achievementsUnlocked = { ...(acc.achievements || {}) };
+      activePilotTitle = acc.pilotTitle || '';
+      dailyState = normalizeDailyState(acc.daily);
       applyPlayerSkin(vaultState.activeSkin);
       updateAccountHeaderUI();
 
@@ -3902,6 +4367,13 @@
     const state = {
       mode: 'PLAY',
       isCustomTest: false,
+      isDailyMode: false,
+      dailyLevel: null,
+      dailyDateStr: null,
+      dailyStartMs: 0,
+      dailyDeaths: 0,
+      hintsUsedThisRun: false,
+      diedThisRun: false,
       levelIndex: 0,
       grid: [],
       layers: 2,
@@ -4408,10 +4880,12 @@
       clearGroup(eggsGroup);
       state.activeEggMesh = null;
       if (state.mode !== 'PLAY' || state.isCustomTest) return;
-      const lvl = LEVELS[state.levelIndex];
+      const lvl = state.isDailyMode ? state.dailyLevel : LEVELS[state.levelIndex];
       if (!lvl || !lvl.eggCoord) return;
       if (state.eggCollectedThisRun) return;
-      const alreadyBanked = !!eggsCollected[state.levelIndex];
+      const alreadyBanked = state.isDailyMode
+        ? Boolean(dailyState.bestByDate[state.dailyDateStr] && dailyState.bestByDate[state.dailyDateStr].egg)
+        : !!eggsCollected[state.levelIndex];
       const [el, er, ec] = lvl.eggCoord;
       if (state.crumbledSet.has(`${el},${er},${ec}`)) return;
       const wp = gridToWorld3D(el, er, ec, state.layers, state.rows, state.cols);
@@ -4848,10 +5322,12 @@
 
       // Sector Chrono-Egg Pill & Compact Career Score/Eggs/Deaths Readout
       const eggPill = document.getElementById('egg-pill');
-      if (state.mode === 'PLAY' && !state.isCustomTest && LEVELS[state.levelIndex]?.eggCoord) {
-        const lvl = LEVELS[state.levelIndex];
-        const cfg = EGG_TIERS[lvl.eggTier] || EGG_TIERS.bronze;
-        const alreadyBanked = !!eggsCollected[state.levelIndex];
+      const activeEggLvl = state.isDailyMode ? state.dailyLevel : (!state.isCustomTest ? LEVELS[state.levelIndex] : null);
+      if (state.mode === 'PLAY' && activeEggLvl && activeEggLvl.eggCoord) {
+        const cfg = EGG_TIERS[activeEggLvl.eggTier] || EGG_TIERS.bronze;
+        const alreadyBanked = state.isDailyMode
+          ? Boolean(dailyState.bestByDate[state.dailyDateStr] && dailyState.bestByDate[state.dailyDateStr].egg)
+          : !!eggsCollected[state.levelIndex];
         eggPill.className = `inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-display font-bold ${cfg.pillCls}`;
         document.getElementById('egg-pill-icon').textContent = cfg.icon;
         if (alreadyBanked) {
@@ -4859,7 +5335,7 @@
         } else if (state.eggCollectedThisRun) {
           document.getElementById('egg-pill-text').textContent = 'HELD • CLEAR!';
         } else {
-          document.getElementById('egg-pill-text').textContent = `${cfg.label.toUpperCase()} +${cfg.value}`;
+          document.getElementById('egg-pill-text').textContent = state.isDailyMode ? 'DAILY EGG' : `${cfg.label.toUpperCase()} +${cfg.value}`;
         }
       } else {
         eggPill.classList.add('hidden');
@@ -4891,9 +5367,11 @@
         banner.classList.remove('hidden');
         if (!state.lockoutDeathCounted) {
           state.lockoutDeathCounted = true;
+          state.diedThisRun = true;
+          if (state.isDailyMode) state.dailyDeaths += 1;
           camState.shake = 0.12;
           sfx.lockout();
-          recordDeath('lockout');
+          if (!state.isDailyMode) recordDeath('lockout');
         }
       } else if (!hasSafeMoves && !state.won && state.enemiesExp.length > 0) {
         titleEl.textContent = 'TRAPPED BY SENTINELS';
@@ -4913,6 +5391,8 @@
       const lvl = LEVELS[index];
       state.mode = 'PLAY';
       state.isCustomTest = false;
+      state.isDailyMode = false;
+      state.dailyLevel = null;
       state.levelIndex = index;
       state.grid = lvl.grid.map(layer => layer.map(row => [...row]));
       state.enemiesExp = lvl.enemiesExp || [];
@@ -4932,8 +5412,11 @@
       state.captured = false;
       state.eggCollectedThisRun = false;
       state.lockoutDeathCounted = false;
+      state.hintsUsedThisRun = false;
+      state.diedThisRun = false;
 
       document.getElementById('test-play-banner').classList.add('hidden');
+      document.getElementById('daily-play-banner').classList.add('hidden');
       document.getElementById('stride-section').classList.remove('hidden');
       document.getElementById('play-footer').classList.remove('hidden');
       document.getElementById('editor-controls').classList.add('hidden');
@@ -4951,6 +5434,60 @@
       music.setActForLevel(index);
       showActTransmission(index);
       if (shouldPersist) savePilotState();
+    }
+
+    function loadDailyChallenge() {
+      const dateStr = getTodayUtcDateStr();
+      const lvl = getDailyChallengeLevel(dateStr);
+      state.mode = 'PLAY';
+      state.isCustomTest = false;
+      state.isDailyMode = true;
+      state.dailyLevel = lvl;
+      state.dailyDateStr = dateStr;
+      state.dailyStartMs = performance.now();
+      state.dailyDeaths = 0;
+      state.grid = lvl.grid.map(layer => layer.map(row => [...row]));
+      state.enemiesExp = lvl.enemiesExp || [];
+      state.enemyPeriod = lvl.enemyPeriod || 1;
+      state.playerL = lvl.start[0];
+      state.playerR = lvl.start[1];
+      state.playerC = lvl.start[2];
+      state.stride = 1;
+      state.moves = 0;
+      state.turn = 0;
+      state.par = lvl.par;
+      state.crumbledSet = new Set();
+      state.history = [];
+      state.trailCoords = [{ l: state.playerL, r: state.playerR, c: state.playerC }];
+      state.isAnimating = false;
+      state.won = false;
+      state.captured = false;
+      state.eggCollectedThisRun = false;
+      state.lockoutDeathCounted = false;
+      state.hintsUsedThisRun = false;
+      state.diedThisRun = false;
+
+      document.getElementById('test-play-banner').classList.add('hidden');
+      document.getElementById('daily-play-banner').classList.remove('hidden');
+      document.getElementById('daily-banner-label').textContent = `✦ DAILY • ${lvl.themeName.toUpperCase()} (${dateStr})`;
+      document.getElementById('daily-timer-readout').textContent = '00:00.0';
+      document.getElementById('daily-streak-pill').textContent = `🔥 ${dailyState.streak || 0}`;
+      document.getElementById('stride-section').classList.remove('hidden');
+      document.getElementById('play-footer').classList.remove('hidden');
+      document.getElementById('editor-controls').classList.add('hidden');
+      document.getElementById('editor-footer').classList.add('hidden');
+      document.getElementById('moves-readout').classList.remove('hidden');
+      document.getElementById('lockout-banner').classList.add('hidden');
+
+      document.getElementById('level-pill').textContent = `✦ DAILY: ${lvl.themeName.toUpperCase()}`;
+      document.getElementById('par-count').textContent = state.par;
+
+      build3DBoard();
+      resetCameraFraming();
+      applyArenaTheme(vaultState.activeTheme === 'adaptive' ? 'singularity' : vaultState.activeTheme, 35);
+      updateHUD();
+      music.setActForLevel(35);
+      showToast(`✦ Daily Cosmic Challenge (${dateStr}) — Par ${lvl.par}!`, 2600);
     }
 
     function loadCustomLevelForTest(grid, start, par) {
@@ -5076,7 +5613,7 @@
       // Check if player swept through or landed on this sector's 3D Chrono-Egg
       let grabbedEggNow = false;
       if (!state.isCustomTest && !state.captured && !state.eggCollectedThisRun) {
-        const curLvl = LEVELS[state.levelIndex];
+        const curLvl = state.isDailyMode ? state.dailyLevel : LEVELS[state.levelIndex];
         if (curLvl && curLvl.eggCoord) {
           const [el, er, ec] = curLvl.eggCoord;
           const touchedEgg = res.path.some(s => s.l === el && s.r === er && s.c === ec)
@@ -5089,7 +5626,9 @@
             spawnShockwave3D(el, er, ec, cfg.ring);
             const burstN = (curLvl.eggTier === 'platinum' || curLvl.eggTier === 'diamond') ? 32 : 20;
             spawnBurstParticles3D(el, er, ec, cfg.ring, burstN);
-            if (!eggsCollected[state.levelIndex]) {
+            if (state.isDailyMode) {
+              showToast(`💎 Daily Cosmic Egg acquired! Clear to lock it on the Daily Board!`, 2400);
+            } else if (!eggsCollected[state.levelIndex]) {
               showToast(`${cfg.icon} ${cfg.label} Egg acquired! (+${cfg.value} Tokens — clear level to bank)`, 2600);
             } else {
               showToast(`${cfg.icon} ${cfg.label} Egg collected (already banked)`, 1800);
@@ -5107,8 +5646,14 @@
         camState.shake = 0.24;
         spawnShockwave3D(res.l, res.r, res.c, 0xf43f5e);
         spawnBurstParticles3D(res.l, res.r, res.c, 0xff2a55, 24);
-        recordDeath('sentinel');
-        showToast(`◈ Intercepted by Crimson Sentinel! (☠ Death #${careerDeaths})`, 2600);
+        state.diedThisRun = true;
+        if (state.isDailyMode) {
+          state.dailyDeaths += 1;
+          showToast(`◈ Sentinel Intercept! (Daily Deaths: ${state.dailyDeaths})`, 2400);
+        } else {
+          recordDeath('sentinel');
+          showToast(`◈ Intercepted by Crimson Sentinel! (☠ Death #${careerDeaths})`, 2600);
+        }
       } else if (!grabbedEggNow && res.hitAnchor && !res.won) {
         sfx.anchor();
         spawnShockwave3D(res.l, res.r, res.c, 0xfacc15);
@@ -5127,9 +5672,13 @@
         spawnShockwave3D(res.l, res.r, res.c, 0x38bdf8);
       }
 
+      if (!state.isCustomTest && !state.captured) {
+        checkAndAwardAchievements({ stride: state.stride, warped: !!res.warped });
+      }
+
       build3DBoard();
       updateHUD();
-      savePilotState();
+      if (!state.isDailyMode) savePilotState();
 
       if (state.won) {
         sfx.win();
@@ -5216,7 +5765,9 @@
     function restartLevel() {
       if (state.mode !== 'PLAY' || state.isAnimating) return;
       sfx.ui();
-      if (state.isCustomTest) {
+      if (state.isDailyMode) {
+        loadDailyChallenge();
+      } else if (state.isCustomTest) {
         loadCustomLevelForTest(state.editorGrid, state.editorStart, state.par);
       } else {
         loadLevel(state.levelIndex);
@@ -5226,6 +5777,7 @@
     function triggerHint() {
       if (state.mode !== 'PLAY' || state.isAnimating || state.won || state.captured) return;
       sfx.ui();
+      state.hintsUsedThisRun = true;
       const sol = solveLevel3D(
         state.grid, state.playerL, state.playerR, state.playerC,
         state.stride, state.crumbledSet, state.enemiesExp, state.turn, state.enemyPeriod
@@ -5252,38 +5804,94 @@
     function handleWin() {
       const parNum = typeof state.par === 'number' ? state.par : state.moves;
       const stars = state.moves <= parNum ? 3 : (state.moves <= parNum + 2 ? 2 : 1);
-      const lvl = !state.isCustomTest ? LEVELS[state.levelIndex] : null;
-      const hadEggBefore = lvl ? !!eggsCollected[state.levelIndex] : false;
-      const newlyBankedEgg = Boolean(lvl && state.eggCollectedThisRun && !hadEggBefore);
-
-      if (!state.isCustomTest) {
-        saveProgress(state.levelIndex, state.moves, parNum, newlyBankedEgg ? lvl.eggTier : null);
-      }
-
-      updateHUD();
-
-      document.getElementById('win-title').textContent = state.isCustomTest
-        ? 'CUSTOM 3D CLEARED!'
-        : `LEVEL ${state.levelIndex + 1} CLEARED`;
-      document.getElementById('win-moves').textContent = state.moves;
-      document.getElementById('win-par').textContent = state.par;
-
+      const flawlessBanner = document.getElementById('win-flawless-banner');
       const eggBanner = document.getElementById('win-egg-banner');
-      if (lvl && lvl.eggCoord) {
-        const cfg = EGG_TIERS[lvl.eggTier] || EGG_TIERS.bronze;
+
+      if (state.isDailyMode && state.dailyLevel) {
+        const elapsedMs = Math.max(500, Math.round(performance.now() - state.dailyStartMs));
+        const dateStr = state.dailyDateStr;
+        const firstToday = !dailyState.clearedDates.includes(dateStr);
+        if (firstToday) {
+          dailyState.clearedDates.push(dateStr);
+          const yesterday = getYesterdayUtcDateStr(dateStr);
+          dailyState.streak = dailyState.lastClearedDate === yesterday ? (dailyState.streak || 0) + 1 : 1;
+          dailyState.lastClearedDate = dateStr;
+        }
+        const prevBest = dailyState.bestByDate[dateStr];
+        if (!prevBest || state.moves < prevBest.moves || (state.moves === prevBest.moves && elapsedMs < prevBest.timeMs)) {
+          dailyState.bestByDate[dateStr] = {
+            moves: state.moves,
+            timeMs: elapsedMs,
+            egg: Boolean((prevBest && prevBest.egg) || state.eggCollectedThisRun),
+            deaths: prevBest ? Math.min(prevBest.deaths, state.dailyDeaths) : state.dailyDeaths
+          };
+        } else if (state.eggCollectedThisRun && !prevBest.egg) {
+          prevBest.egg = true;
+        }
+        persistVaultState();
+        checkAndAwardAchievements({});
+        submitDailyRunToGlobalLeaderboard(dateStr, state.moves, parNum, elapsedMs, state.eggCollectedThisRun, state.dailyDeaths);
+        if (getCurrentAccount()) scheduleGlobalSync();
+        updateHUD();
+        updateSplashUI();
+
+        document.getElementById('win-title').textContent = `✦ DAILY CLEARED!`;
+        document.getElementById('win-moves').textContent = state.moves;
+        document.getElementById('win-par').textContent = state.par;
+
+        flawlessBanner.classList.remove('hidden');
+        flawlessBanner.textContent = `⏱ ${formatRunTime(elapsedMs)} • 🔥 ${dailyState.streak}-DAY STREAK${firstToday ? ' • +35 BONUS TOKENS!' : ''}`;
+
         eggBanner.classList.remove('hidden');
-        if (newlyBankedEgg) {
-          eggBanner.className = `rounded-xl px-3 py-2 text-xs font-display font-bold border mb-3 ${cfg.pillCls}`;
-          eggBanner.textContent = `${cfg.icon} ${cfg.label.toUpperCase()} EGG BANKED! +${cfg.value} TOKENS`;
-        } else if (hadEggBefore) {
-          eggBanner.className = 'rounded-xl px-3 py-1.5 text-[11px] font-display font-bold border mb-3 bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
-          eggBanner.textContent = `${cfg.icon} ${cfg.label} Egg already banked on this sector ✓`;
+        if (state.eggCollectedThisRun) {
+          eggBanner.className = 'rounded-xl px-3 py-2 text-xs font-display font-bold border mb-3 bg-cyan-950/85 border-cyan-400/60 text-cyan-200';
+          eggBanner.textContent = '💎 DAILY COSMIC EGG LOCKED ON LEADERBOARD!';
         } else {
           eggBanner.className = 'rounded-xl px-3 py-1.5 text-[11px] font-display font-semibold border mb-3 bg-slate-900/75 border-slate-700/70 text-slate-400';
-          eggBanner.textContent = `${cfg.icon} ${cfg.label} Egg (+${cfg.value} Tokens) still available on replay`;
+          eggBanner.textContent = '💎 Replay to also capture the Daily Cosmic Egg';
         }
       } else {
-        eggBanner.classList.add('hidden');
+        const lvl = !state.isCustomTest ? LEVELS[state.levelIndex] : null;
+        const hadEggBefore = lvl ? !!eggsCollected[state.levelIndex] : false;
+        const newlyBankedEgg = Boolean(lvl && state.eggCollectedThisRun && !hadEggBefore);
+        const hasEggAfter = hadEggBefore || newlyBankedEgg;
+        const earnedFlawless = Boolean(lvl && state.moves <= parNum && hasEggAfter && !state.diedThisRun && !state.hintsUsedThisRun);
+
+        if (!state.isCustomTest) {
+          saveProgress(state.levelIndex, state.moves, parNum, newlyBankedEgg ? lvl.eggTier : null, earnedFlawless);
+          checkAndAwardAchievements({});
+        }
+        updateHUD();
+
+        document.getElementById('win-title').textContent = state.isCustomTest
+          ? 'CUSTOM 3D CLEARED!'
+          : `LEVEL ${state.levelIndex + 1} CLEARED`;
+        document.getElementById('win-moves').textContent = state.moves;
+        document.getElementById('win-par').textContent = state.par;
+
+        if (earnedFlawless) {
+          flawlessBanner.classList.remove('hidden');
+          flawlessBanner.textContent = '👑 FLAWLESS MASTERY! (≤ Par • Egg • 0 Deaths • 0 Hints)';
+        } else {
+          flawlessBanner.classList.add('hidden');
+        }
+
+        if (lvl && lvl.eggCoord) {
+          const cfg = EGG_TIERS[lvl.eggTier] || EGG_TIERS.bronze;
+          eggBanner.classList.remove('hidden');
+          if (newlyBankedEgg) {
+            eggBanner.className = `rounded-xl px-3 py-2 text-xs font-display font-bold border mb-3 ${cfg.pillCls}`;
+            eggBanner.textContent = `${cfg.icon} ${cfg.label.toUpperCase()} EGG BANKED! +${cfg.value} TOKENS`;
+          } else if (hadEggBefore) {
+            eggBanner.className = 'rounded-xl px-3 py-1.5 text-[11px] font-display font-bold border mb-3 bg-emerald-950/60 border-emerald-500/40 text-emerald-300';
+            eggBanner.textContent = `${cfg.icon} ${cfg.label} Egg already banked on this sector ✓`;
+          } else {
+            eggBanner.className = 'rounded-xl px-3 py-1.5 text-[11px] font-display font-semibold border mb-3 bg-slate-900/75 border-slate-700/70 text-slate-400';
+            eggBanner.textContent = `${cfg.icon} ${cfg.label} Egg (+${cfg.value} Tokens) still available on replay`;
+          }
+        } else {
+          eggBanner.classList.add('hidden');
+        }
       }
 
       const starsEl = document.getElementById('win-stars');
@@ -5296,7 +5904,8 @@
       }
 
       const btnNext = document.getElementById('btn-win-next');
-      if (state.isCustomTest) btnNext.textContent = 'BACK TO EDITOR';
+      if (state.isDailyMode) btnNext.textContent = '🏆 DAILY RANKS';
+      else if (state.isCustomTest) btnNext.textContent = 'BACK TO EDITOR';
       else if (state.levelIndex >= LEVELS.length - 1) btnNext.textContent = 'ALL LEVELS';
       else btnNext.textContent = 'NEXT LEVEL →';
 
@@ -5365,10 +5974,11 @@
         const lvlColor = idx >= 40 ? 'text-amber-300' : (idx >= 30 ? 'text-fuchsia-300' : (idx >= 20 ? 'text-rose-300' : (idx >= 10 ? 'text-emerald-300' : 'text-cyan-300')));
         const eggCfg = EGG_TIERS[lvl.eggTier] || EGG_TIERS.bronze;
         const eggHtml = `<span title="${eggCfg.label} Egg (+${eggCfg.value} Tokens)${hasEgg ? ' — Banked' : ' — Uncollected'}" class="ml-1 ${hasEgg ? 'opacity-100 drop-shadow-[0_0_6px_rgba(250,204,21,0.75)]' : 'opacity-25 grayscale'}">${eggCfg.icon}</span>`;
+        const crownHtml = p && p.flawless ? '<span title="Flawless Mastery Crown" class="ml-1 text-amber-300 drop-shadow-[0_0_6px_rgba(250,204,21,0.9)]">👑</span>' : '';
         btn.innerHTML = `
           <div class="flex items-center justify-between w-full">
             <span class="font-display text-xs font-black ${lvlColor}">LVL ${idx + 1}${badgeBig}${badgeEnemy}</span>
-            <span class="text-xs flex items-center">${starsHtml}${eggHtml}</span>
+            <span class="text-xs flex items-center">${starsHtml}${eggHtml}${crownHtml}</span>
           </div>
           <div class="text-xs font-bold text-white mt-1 truncate">${lvl.name}</div>
           <div class="text-[10px] text-slate-400 mt-0.5">${C}×${R}×${L} • Par ${lvl.par}</div>
@@ -5637,6 +6247,10 @@
         if (e.key === 'Escape') document.getElementById('vault-modal').classList.add('hidden');
         return;
       }
+      if (!document.getElementById('trophies-modal').classList.contains('hidden')) {
+        if (e.key === 'Escape') document.getElementById('trophies-modal').classList.add('hidden');
+        return;
+      }
 
       const splashEl = document.getElementById('splash-screen');
       if (splashEl && !splashEl.classList.contains('hidden')) {
@@ -5648,6 +6262,7 @@
       const k = e.key.toLowerCase();
       if (k === 'l') { e.preventDefault(); openLeaderboardModal(); return; }
       if (k === 'u') { e.preventDefault(); openVaultModal(); return; }
+      if (k === 't') { e.preventDefault(); openTrophiesModal(); return; }
       if (k === 'v') { e.preventDefault(); sfx.ui(); resetCameraFraming(); return; }
       if (k === 'x') { e.preventDefault(); cycleXRayMode(); return; }
       if (k === 'm') { e.preventDefault(); toggleMusicUI(); return; }
@@ -5743,6 +6358,8 @@
           <span>💎 ${m.byTier.diamond}</span>
           <span>💠 ${m.byTier.platinum}</span>
         `;
+        document.getElementById('profile-title-badge').textContent = activePilotTitle ? `TITLE: [${activePilotTitle}]` : 'TITLE: NONE';
+        document.getElementById('profile-streak-badge').textContent = `🔥 ${dailyState.streak || 0}-DAY STREAK`;
         authFormView.classList.add('hidden');
         authProfileView.classList.remove('hidden');
       } else {
@@ -5789,6 +6406,9 @@
         deaths: careerDeaths,
         eggs: JSON.parse(JSON.stringify(eggsCollected)),
         vault: normalizeVaultState(vaultState),
+        achievements: { ...achievementsUnlocked },
+        pilotTitle: activePilotTitle,
+        daily: normalizeDailyState(dailyState),
         activeRun: null,
         createdAt: Date.now(),
         updatedAt: Date.now()
@@ -5822,6 +6442,9 @@
       careerDeaths = guestStats.deaths || 0;
       eggsCollected = { ...(guestStats.eggs || {}) };
       vaultState = normalizeVaultState(guestStats.vault);
+      achievementsUnlocked = { ...(guestStats.achievements || {}) };
+      activePilotTitle = guestStats.pilotTitle || '';
+      dailyState = normalizeDailyState(guestStats.daily);
       applyPlayerSkin(vaultState.activeSkin);
       updateAccountHeaderUI();
       authModal.classList.add('hidden');
@@ -5842,6 +6465,9 @@
         deaths: acc.deaths || 0,
         eggs: acc.eggs || {},
         vault: normalizeVaultState(acc.vault),
+        achievements: acc.achievements || {},
+        pilotTitle: acc.pilotTitle || '',
+        daily: normalizeDailyState(acc.daily),
         activeRun: acc.activeRun
       });
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5866,6 +6492,9 @@
         if (typeof parsed.deaths === 'number') acc.deaths = Math.max(0, parsed.deaths);
         if (parsed.eggs && typeof parsed.eggs === 'object') acc.eggs = parsed.eggs;
         if (parsed.vault && typeof parsed.vault === 'object') acc.vault = normalizeVaultState(parsed.vault);
+        if (parsed.achievements && typeof parsed.achievements === 'object') acc.achievements = parsed.achievements;
+        if (typeof parsed.pilotTitle === 'string') acc.pilotTitle = parsed.pilotTitle;
+        if (parsed.daily && typeof parsed.daily === 'object') acc.daily = normalizeDailyState(parsed.daily);
         if (parsed.syncToken && String(parsed.syncToken).length >= 16) acc.syncToken = parsed.syncToken;
         acc.activeRun = parsed.activeRun || null;
         acc.updatedAt = Date.now();
@@ -5888,7 +6517,7 @@
 
       document.getElementById('vault-token-badge').textContent = `${avail.toLocaleString()} TOKENS`;
       document.getElementById('vault-available-tokens').textContent = avail.toLocaleString();
-      document.getElementById('vault-career-tokens').textContent = m.eggTokens.toLocaleString();
+      document.getElementById('vault-career-tokens').textContent = (m.eggTokens + getBonusTokensTotal()).toLocaleString();
       document.getElementById('vault-egg-counts').innerHTML = `
         <span>🥉${m.byTier.bronze}</span>
         <span>🥈${m.byTier.silver}</span>
@@ -5983,6 +6612,7 @@
         applyArenaTheme(item.id, state.levelIndex);
       }
       persistVaultState();
+      checkAndAwardAchievements({});
       renderVaultModal();
     }
 
@@ -6007,9 +6637,109 @@
       });
     });
 
+    // ==================== TROPHIES & GLOBAL PILOT TITLES MODAL CONTROLLER ====================
+    const trophiesModal = document.getElementById('trophies-modal');
+
+    function equipPilotTitle(titleStr) {
+      sfx.anchor();
+      activePilotTitle = titleStr || '';
+      persistVaultState();
+      if (getCurrentAccount()) scheduleGlobalSync();
+      updateSplashUI();
+      renderTrophiesModal();
+      showToast(activePilotTitle ? `🎖 Equipped Global Title: [${activePilotTitle}]` : 'Pilot Title cleared.', 2000);
+    }
+
+    function renderTrophiesModal() {
+      const unlockedCount = ACHIEVEMENTS_CATALOG.filter(a => !!achievementsUnlocked[a.id]).length;
+      document.getElementById('trophies-count-badge').textContent = `${unlockedCount} / ${ACHIEVEMENTS_CATALOG.length}`;
+      document.getElementById('trophies-equipped-title').textContent = activePilotTitle ? `[${activePilotTitle}]` : 'NONE';
+
+      const picker = document.getElementById('titles-picker-row');
+      picker.innerHTML = '';
+      const unlockedTitles = getUnlockedTitles();
+
+      const noneBtn = document.createElement('button');
+      noneBtn.type = 'button';
+      noneBtn.className = `px-2.5 py-1 rounded-lg font-display text-[10px] font-bold border transition-all ${
+        !activePilotTitle ? 'bg-fuchsia-500/30 border-fuchsia-300 text-white' : 'bg-slate-950/70 border-slate-700 text-slate-400 hover:text-white'
+      }`;
+      noneBtn.textContent = 'NONE';
+      noneBtn.addEventListener('click', () => equipPilotTitle(''));
+      picker.appendChild(noneBtn);
+
+      if (unlockedTitles.length === 0) {
+        const hint = document.createElement('span');
+        hint.className = 'text-[11px] text-slate-400 self-center ml-1';
+        hint.textContent = 'Unlock Trophies below to earn Global Leaderboard Titles!';
+        picker.appendChild(hint);
+      } else {
+        unlockedTitles.forEach(t => {
+          const isEq = activePilotTitle === t;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `px-2.5 py-1 rounded-lg font-display text-[10px] font-black border transition-all ${
+            isEq
+              ? 'bg-gradient-to-r from-amber-500/35 to-fuchsia-500/35 border-amber-300 text-amber-100 shadow-[0_0_12px_rgba(250,204,21,0.35)]'
+              : 'bg-slate-950/75 border-fuchsia-500/40 text-fuchsia-200 hover:border-amber-300 hover:text-white'
+          }`;
+          b.textContent = `${isEq ? '✓ ' : ''}[${t}]`;
+          b.addEventListener('click', () => equipPilotTitle(t));
+          picker.appendChild(b);
+        });
+      }
+
+      const grid = document.getElementById('trophies-grid');
+      grid.innerHTML = '';
+      ACHIEVEMENTS_CATALOG.forEach(ach => {
+        const unlocked = !!achievementsUnlocked[ach.id];
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3 border flex items-start gap-3 ${
+          unlocked
+            ? 'bg-gradient-to-br from-amber-950/45 via-slate-900/85 to-fuchsia-950/45 border-amber-400/60 shadow-[0_0_16px_rgba(250,204,21,0.16)]'
+            : 'bg-slate-900/70 border-slate-800 opacity-75'
+        }`;
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 border ${
+            unlocked ? 'bg-amber-500/20 border-amber-300/60' : 'bg-slate-950/80 border-slate-700 grayscale opacity-60'
+          }">${ach.icon}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-display text-xs font-black ${unlocked ? 'text-white' : 'text-slate-300'} truncate">${ach.name}</span>
+              <span class="text-[9px] font-display font-black px-1.5 py-0.5 rounded shrink-0 ${
+                unlocked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/45' : 'bg-slate-800 text-slate-400'
+              }">${unlocked ? '✓ UNLOCKED' : `+${ach.tokens} TOKENS`}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-snug mt-0.5">${ach.desc}</p>
+            <div class="flex items-center gap-2 mt-1.5 text-[9px] font-display font-bold">
+              <span class="text-amber-300">+${ach.tokens} Vault Tokens</span>
+              ${ach.title ? `<span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200">TITLE: [${ach.title}]</span>` : ''}
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openTrophiesModal() {
+      sfx.ui();
+      checkAndAwardAchievements({});
+      trophiesModal.classList.remove('hidden');
+      renderTrophiesModal();
+    }
+
+    document.getElementById('btn-trophies').addEventListener('click', openTrophiesModal);
+    document.getElementById('btn-splash-trophies').addEventListener('click', openTrophiesModal);
+    document.getElementById('btn-profile-trophies').addEventListener('click', () => {
+      authModal.classList.add('hidden');
+      openTrophiesModal();
+    });
+    document.getElementById('btn-close-trophies').addEventListener('click', () => trophiesModal.classList.add('hidden'));
+
     // ==================== GLOBAL LEADERBOARD MODAL CONTROLLER ====================
     const leaderboardModal = document.getElementById('leaderboard-modal');
     let lbCurrentSort = 'score';
+    let lbMode = 'campaign'; // 'campaign' | 'daily'
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -6031,9 +6761,23 @@
 
       tierEl.className = `text-[10px] px-2 py-0.5 rounded-md font-display font-bold border ${tierCfg.pillCls}`;
       tierEl.textContent = `${tierCfg.icon} ${tierCfg.label.toUpperCase()}`;
-      nameEl.textContent = acc ? acc.displayName : 'GUEST PILOT (LOCAL)';
-      statsEl.textContent = `Score: ${m.score.toLocaleString()} • LVL ${m.highestLevel} • Deaths: ${m.deaths} • Eggs: ${m.eggsTotal}/50 (${m.eggTokens} Tokens)`;
+      const titleSuffix = activePilotTitle ? ` [${activePilotTitle}]` : '';
+      nameEl.textContent = (acc ? acc.displayName : 'GUEST PILOT (LOCAL)') + titleSuffix;
+      statsEl.textContent = `Score: ${m.score.toLocaleString()} • LVL ${m.highestLevel} • Deaths: ${m.deaths} • Eggs: ${m.eggsTotal}/50 • 🔥 ${dailyState.streak || 0} Streak`;
       syncBtn.textContent = acc ? 'SYNC SCORE' : 'LOGIN TO POST';
+    }
+
+    function setLeaderboardModeButtons(mode) {
+      document.querySelectorAll('.lb-mode-btn').forEach(btn => {
+        const active = btn.dataset.lbMode === mode;
+        btn.classList.toggle('text-amber-300', active && mode === 'campaign');
+        btn.classList.toggle('border-amber-400/65', active && mode === 'campaign');
+        btn.classList.toggle('text-fuchsia-200', active && mode === 'daily');
+        btn.classList.toggle('border-fuchsia-400/70', active && mode === 'daily');
+        btn.classList.toggle('text-slate-300', !active);
+      });
+      document.getElementById('lb-sort-row').classList.toggle('hidden', mode !== 'campaign');
+      document.getElementById('lb-daily-info').classList.toggle('hidden', mode !== 'daily');
     }
 
     function setLeaderboardSortButtons(sortKey) {
@@ -6045,10 +6789,97 @@
       });
     }
 
+    async function fetchDailyLeaderboard() {
+      lbMode = 'daily';
+      setLeaderboardModeButtons('daily');
+      updateLeaderboardSelfCard();
+
+      const dateStr = getTodayUtcDateStr();
+      const dailyLvl = getDailyChallengeLevel(dateStr);
+      document.getElementById('lb-daily-desc').textContent = `✦ ${dailyLvl.themeName.toUpperCase()} • ${dateStr} (UTC) • Par ${dailyLvl.par}`;
+
+      const thead = document.getElementById('lb-table-head');
+      thead.innerHTML = `
+        <tr>
+          <th class="py-2.5 px-2.5 text-center w-10">#</th>
+          <th class="py-2.5 px-2.5">Name &amp; Title</th>
+          <th class="py-2.5 px-2 text-center">Moves</th>
+          <th class="py-2.5 px-2 text-center">Time</th>
+          <th class="py-2.5 px-2 text-center">Egg</th>
+          <th class="py-2.5 px-2.5 text-right">Deaths</th>
+        </tr>
+      `;
+
+      const tbody = document.getElementById('lb-table-body');
+      const badge = document.getElementById('lb-status-badge');
+      badge.className = 'text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/45 text-cyan-300';
+      badge.textContent = '● LOADING…';
+
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/daily_challenge_runs?select=pilot_key,pilot_name,pilot_title,rank_tier,moves,par,time_ms,egg_collected,deaths&challenge_date=eq.${dateStr}&order=moves.asc,time_ms.asc,egg_collected.desc&limit=100`;
+        const resp = await fetch(url, { headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY } });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rows = await resp.json();
+
+        badge.className = 'text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-200';
+        badge.textContent = `✦ DAILY (${rows.length})`;
+
+        if (!rows || rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">No Pilots have conquered today\'s Daily Cosmic Challenge yet — click <strong>PLAY TODAY\'S DAILY</strong> to claim #1!</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r, i) => {
+          const isMe = currentPilot && r.pilot_key === currentPilot;
+          const rankNum = i + 1;
+          const rankLabel = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : rankNum));
+          const tierCfg = EGG_TIERS[r.rank_tier] || EGG_TIERS.bronze;
+          const titleHtml = r.pilot_title
+            ? `<span class="text-[8px] font-display font-black px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/45">${escapeHtml(r.pilot_title)}</span>`
+            : '';
+          return `
+            <tr class="${isMe ? 'bg-cyan-500/15 text-white' : 'hover:bg-slate-800/45 text-slate-200'}">
+              <td class="py-2.5 px-2.5 text-center font-display font-black ${rankNum <= 3 ? 'text-sm' : 'text-slate-400'}">${rankLabel}</td>
+              <td class="py-2.5 px-2.5">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span title="${tierCfg.label} Rank">${tierCfg.icon}</span>
+                  <span class="font-display font-bold truncate max-w-[130px] ${isMe ? 'text-cyan-200' : 'text-white'}">${escapeHtml(r.pilot_name)}</span>
+                  ${titleHtml}
+                  ${isMe ? '<span class="text-[8px] font-display font-bold px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-300 border border-cyan-400/40">YOU</span>' : ''}
+                </div>
+              </td>
+              <td class="py-2.5 px-2 text-center font-display font-black ${r.moves <= r.par ? 'text-emerald-300' : 'text-amber-300'}">${r.moves}<span class="text-[9px] text-slate-500">/${r.par}</span></td>
+              <td class="py-2.5 px-2 text-center font-display font-bold text-cyan-300">${formatRunTime(r.time_ms)}</td>
+              <td class="py-2.5 px-2 text-center">${r.egg_collected ? '💎' : '<span class="text-slate-600">—</span>'}</td>
+              <td class="py-2.5 px-2.5 text-right font-display font-bold ${r.deaths > 0 ? 'text-rose-400' : 'text-emerald-400'}">${r.deaths || 0}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        badge.className = 'text-[9px] font-display font-bold px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/45 text-rose-300';
+        badge.textContent = '● OFFLINE';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-rose-300">Unable to reach Daily Leaderboard. Check your connection and tap Refresh.</td></tr>';
+      }
+    }
+
     async function fetchGlobalLeaderboard(sortKey = lbCurrentSort) {
+      lbMode = 'campaign';
       lbCurrentSort = sortKey;
+      setLeaderboardModeButtons('campaign');
       setLeaderboardSortButtons(sortKey);
       updateLeaderboardSelfCard();
+
+      const thead = document.getElementById('lb-table-head');
+      thead.innerHTML = `
+        <tr>
+          <th class="py-2.5 px-2.5 text-center w-10">#</th>
+          <th class="py-2.5 px-2.5">Name &amp; Title</th>
+          <th class="py-2.5 px-2.5 text-right">Score</th>
+          <th class="py-2.5 px-2 text-center">Level</th>
+          <th class="py-2.5 px-2 text-center">Deaths</th>
+          <th class="py-2.5 px-2.5 text-right">Eggs Acquired</th>
+        </tr>
+      `;
 
       const tbody = document.getElementById('lb-table-body');
       const badge = document.getElementById('lb-status-badge');
@@ -6064,7 +6895,7 @@
       const orderParam = orderMap[sortKey] || orderMap.score;
 
       try {
-        const url = `${SUPABASE_URL}/rest/v1/leaderboard_entries?select=pilot_key,pilot_name,score,highest_level,levels_cleared,stars,deaths,eggs_bronze,eggs_silver,eggs_gold,eggs_diamond,eggs_platinum,eggs_total,egg_tokens,rank_tier,updated_at&order=${orderParam}&limit=100`;
+        const url = `${SUPABASE_URL}/rest/v1/leaderboard_entries?select=pilot_key,pilot_name,pilot_title,daily_streak,score,highest_level,levels_cleared,stars,deaths,eggs_bronze,eggs_silver,eggs_gold,eggs_diamond,eggs_platinum,eggs_total,egg_tokens,rank_tier,updated_at&order=${orderParam}&limit=100`;
         const resp = await fetch(url, {
           headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY }
         });
@@ -6091,17 +6922,22 @@
           if (r.eggs_diamond) breakdown.push(`💎${r.eggs_diamond}`);
           if (r.eggs_platinum) breakdown.push(`💠${r.eggs_platinum}`);
           const breakdownStr = breakdown.length ? breakdown.join(' ') : '—';
+          const titleHtml = r.pilot_title
+            ? `<span class="text-[8px] font-display font-black px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 border border-fuchsia-400/45">${escapeHtml(r.pilot_title)}</span>`
+            : '';
+          const streakHtml = r.daily_streak > 0 ? ` • 🔥${r.daily_streak}` : '';
 
           return `
             <tr class="${isMe ? 'bg-cyan-500/15 text-white' : 'hover:bg-slate-800/45 text-slate-200'}">
               <td class="py-2.5 px-2.5 text-center font-display font-black ${rankNum <= 3 ? 'text-sm' : 'text-slate-400'}">${rankLabel}</td>
               <td class="py-2.5 px-2.5">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center flex-wrap gap-1.5">
                   <span title="${tierCfg.label} Rank">${tierCfg.icon}</span>
-                  <span class="font-display font-bold truncate max-w-[140px] ${isMe ? 'text-cyan-200' : 'text-white'}">${escapeHtml(r.pilot_name)}</span>
+                  <span class="font-display font-bold truncate max-w-[130px] ${isMe ? 'text-cyan-200' : 'text-white'}">${escapeHtml(r.pilot_name)}</span>
+                  ${titleHtml}
                   ${isMe ? '<span class="text-[8px] font-display font-bold px-1.5 py-0.5 rounded bg-cyan-400/20 text-cyan-300 border border-cyan-400/40">YOU</span>' : ''}
                 </div>
-                <div class="text-[9px] text-slate-400">★ ${r.stars || 0}/150 • ${r.levels_cleared || 0}/50 cleared</div>
+                <div class="text-[9px] text-slate-400">★ ${r.stars || 0}/150 • ${r.levels_cleared || 0}/50 cleared${streakHtml}</div>
               </td>
               <td class="py-2.5 px-2.5 text-right font-display font-black text-amber-300">${Number(r.score || 0).toLocaleString()}</td>
               <td class="py-2.5 px-2 text-center font-display font-bold text-cyan-300">LVL ${r.highest_level || 1}</td>
@@ -6120,24 +6956,35 @@
       }
     }
 
-    async function openLeaderboardModal() {
+    async function openLeaderboardModal(initialMode = 'campaign') {
       sfx.ui();
       leaderboardModal.classList.remove('hidden');
       updateLeaderboardSelfCard();
       if (getCurrentAccount()) {
         await syncPilotToGlobalLeaderboard(true);
       }
-      await fetchGlobalLeaderboard(lbCurrentSort);
+      if (initialMode === 'daily') await fetchDailyLeaderboard();
+      else await fetchGlobalLeaderboard(lbCurrentSort);
     }
 
-    document.getElementById('btn-leaderboard').addEventListener('click', openLeaderboardModal);
-    document.getElementById('btn-splash-leaderboard').addEventListener('click', openLeaderboardModal);
+    document.getElementById('btn-leaderboard').addEventListener('click', () => openLeaderboardModal('campaign'));
+    document.getElementById('btn-splash-leaderboard').addEventListener('click', () => openLeaderboardModal('campaign'));
     document.getElementById('btn-profile-leaderboard').addEventListener('click', () => {
       authModal.classList.add('hidden');
-      openLeaderboardModal();
+      openLeaderboardModal('campaign');
     });
     document.getElementById('btn-close-leaderboard').addEventListener('click', () => leaderboardModal.classList.add('hidden'));
-    document.getElementById('btn-lb-refresh').addEventListener('click', () => { sfx.ui(); fetchGlobalLeaderboard(lbCurrentSort); });
+    document.getElementById('btn-lb-refresh').addEventListener('click', () => {
+      sfx.ui();
+      if (lbMode === 'daily') fetchDailyLeaderboard();
+      else fetchGlobalLeaderboard(lbCurrentSort);
+    });
+    document.getElementById('btn-lb-play-daily').addEventListener('click', () => {
+      sfx.ui();
+      leaderboardModal.classList.add('hidden');
+      dismissSplashScreen();
+      loadDailyChallenge();
+    });
     document.getElementById('btn-lb-sync').addEventListener('click', async () => {
       sfx.ui();
       if (!getCurrentAccount()) {
@@ -6146,7 +6993,17 @@
         return;
       }
       const res = await syncPilotToGlobalLeaderboard(false);
-      if (res.ok) await fetchGlobalLeaderboard(lbCurrentSort);
+      if (res.ok) {
+        if (lbMode === 'daily') await fetchDailyLeaderboard();
+        else await fetchGlobalLeaderboard(lbCurrentSort);
+      }
+    });
+    document.querySelectorAll('.lb-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfx.ui();
+        if (btn.dataset.lbMode === 'daily') fetchDailyLeaderboard();
+        else fetchGlobalLeaderboard(lbCurrentSort);
+      });
     });
     document.querySelectorAll('.lb-sort-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -6165,11 +7022,19 @@
       const loginDot = document.getElementById('splash-login-dot');
       const loginLabel = document.getElementById('splash-login-label');
 
+      const dailyBtnLbl = document.getElementById('splash-daily-label');
+      if (dailyBtnLbl) {
+        const today = getTodayUtcDateStr();
+        const clearedToday = dailyState.clearedDates && dailyState.clearedDates.includes(today);
+        dailyBtnLbl.textContent = clearedToday ? `DAILY ✓ (🔥${dailyState.streak || 1})` : `DAILY CHALLENGE`;
+      }
+
       if (acc) {
         const lvlNum = (acc.currentLevelIndex || 0) + 1;
         const m = getActivePilotMetrics();
         const tierCfg = EGG_TIERS[m.rankTier] || EGG_TIERS.bronze;
-        statusEl.textContent = `${tierCfg.icon} ${acc.displayName.toUpperCase()} • LVL ${lvlNum} • PTS ${m.score.toLocaleString()} • 🥚 ${m.eggsTotal}/50 • ☠ ${m.deaths}`;
+        const titleTag = activePilotTitle ? `[${activePilotTitle}] ` : '';
+        statusEl.textContent = `${tierCfg.icon} ${titleTag}${acc.displayName.toUpperCase()} • LVL ${lvlNum} • PTS ${m.score.toLocaleString()} • 🥚 ${m.eggsTotal}/50 • ☠ ${m.deaths}`;
         statusEl.classList.remove('hidden');
         playLabel.textContent = `RESUME LEVEL ${lvlNum}`;
         loginDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
@@ -6215,6 +7080,18 @@
     }
 
     document.getElementById('btn-splash-play').addEventListener('click', dismissSplashScreen);
+    document.getElementById('btn-splash-daily').addEventListener('click', () => {
+      dismissSplashScreen();
+      loadDailyChallenge();
+    });
+    document.getElementById('btn-daily').addEventListener('click', () => {
+      sfx.ui();
+      loadDailyChallenge();
+    });
+    document.getElementById('btn-exit-daily').addEventListener('click', () => {
+      sfx.ui();
+      loadLevel(state.levelIndex);
+    });
     document.getElementById('btn-splash-login').addEventListener('click', openAuthModal);
     document.getElementById('btn-splash-levels').addEventListener('click', openLevelsModal);
     document.getElementById('btn-splash-help').addEventListener('click', () => { sfx.ui(); document.getElementById('help-modal').classList.remove('hidden'); });
@@ -6274,7 +7151,8 @@
     });
     document.getElementById('btn-win-next').addEventListener('click', () => {
       document.getElementById('win-modal').classList.add('hidden');
-      if (state.isCustomTest) openEditor(true);
+      if (state.isDailyMode) openLeaderboardModal('daily');
+      else if (state.isCustomTest) openEditor(true);
       else if (state.levelIndex < LEVELS.length - 1) loadLevel(state.levelIndex + 1);
       else openLevelsModal();
     });
@@ -6363,6 +7241,12 @@
       const t = clock.getElapsedTime();
 
       updateCameraTransform(dt);
+
+      // Live Daily Cosmic Challenge Timer
+      if (state.mode === 'PLAY' && state.isDailyMode && !state.won && !state.captured) {
+        const timerEl = document.getElementById('daily-timer-readout');
+        if (timerEl) timerEl.textContent = formatRunTime(performance.now() - state.dailyStartMs);
+      }
 
       // Player Crystal & Gyroscope Rings
       playerCrystal.rotation.y = t * 1.5;

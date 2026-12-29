@@ -34,6 +34,8 @@ Navigate stacked 3D voxel layers to reach the golden Exit portal:
 ## Features
 
 - **5-Tier 3D Chrono-Eggs**: Every sector hides a collectible 3D Egg (**Bronze 10**, **Silver 25**, **Gold 50**, **Diamond 100**, **Platinum 250** Tokens). Sweep through or land on it and clear the level to bank its tokens and unlock Prestige Rank tiers.
+- **Daily Cosmic Challenge**: A deterministic UTC date-seeded, 3D BFS-verified puzzle shared worldwide every 24 hours—with live run timer, Daily Streaks (`🔥`), `+35` Daily Bonus Tokens, Daily Cosmic Egg, and a dedicated **Today's Daily** tab on the Global Leaderboard.
+- **15 Trophies, Flawless Mastery Crowns & Global Pilot Titles**: Unlock 15 achievements for bonus Vault Tokens and 14 equippable Global Pilot Titles (`[STRIDER]`, `[VOID WALKER]`, `[DAILY CHAMPION]`, `[SINGULARITY LORD]`, etc.) displayed beside your name on the live Global Leaderboard, plus gleaming **👑 Flawless Crowns** on perfected campaign levels.
 - **Reward Vault (3D Avatar Cores & Arena Themes)**: Spend banked Egg Tokens on 6 custom 3D Player Skins (*Cyan Pulse*, *Solar Flare*, *Emerald Nexus*, *Crimson Nova*, *Void Prism*, *Platinum Sovereign*) and 5 cosmic Arena Themes (*Act Adaptive*, *Obsidian Gold*, *Aurora Frost*, *Crimson Eclipse*, *Celestial Singularity*) without ever reducing your Leaderboard Score.
 - **5-Act Atmospheric Identity & Transmissions**: Dynamic Act-synced 3D arena lighting, starfield, and halo rings with cinematic Act Transmission lore banners and 3D crystal particle bursts.
 - **Global Online Leaderboard**: Powered by Supabase Postgres with Row-Level Security and server-verified scoring. Records **Name**, **Score**, **Level**, **Deaths**, and **Eggs Acquired** (sortable by Score, Level, Eggs, or Fewest Deaths).
@@ -55,6 +57,7 @@ Navigate stacked 3D voxel layers to reach the golden Exit portal:
   - `R`: Restart level
   - `H`: Show optimal 3D BFS hint
   - `L`: Open Global Leaderboard
+  - `T`: Open Trophies & Pilot Titles
   - `U`: Open Reward Vault (Skins & Themes)
   - `M`: Toggle procedural background music
 
