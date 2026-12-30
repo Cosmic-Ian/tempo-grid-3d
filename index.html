@@ -834,7 +834,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 4.5 9-4.5" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5L12 21l9-4.5" />
         </svg>
-        <span id="xray-label" class="font-display text-[7px] font-bold mt-0.5">SMART</span>
+        <span id="xray-label" class="font-display text-[7px] font-bold mt-0.5">ALL</span>
       </button>
       <button id="btn-reset-cam" title="Reset 3D Camera (V)" class="hud-btn w-10 h-10 rounded-xl flex flex-col items-center justify-center text-slate-300 hover:text-cyan-300">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -4520,7 +4520,7 @@
       return true;
     }
 
-    const XRAY_MODES = ['SMART', 'ALL', 'FOCUS'];
+    const XRAY_MODES = ['ALL', 'SMART', 'FOCUS'];
 
     const state = {
       mode: 'PLAY',
@@ -4558,7 +4558,7 @@
       legalMoves: {},
       enemiesExp: [],
       enemyPeriod: 1,
-      xrayModeIdx: 0, // 0=SMART (dim upper layers), 1=ALL (solid), 2=FOCUS (isolate player layer)
+      xrayModeIdx: 0, // 0=ALL (solid), 1=SMART (dim upper layers), 2=FOCUS (isolate player layer)
 
       // 3D Live References
       tileEntries: {}, // "l,r,c" -> { group, type, l, materials: [] }
