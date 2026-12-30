@@ -29,6 +29,28 @@
       user-select: none;
     }
 
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .ios-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+
+    .modal-height-cap {
+      max-height: 85vh;
+      max-height: 85dvh;
+    }
+
+    .modal-height-cap-lg {
+      max-height: 90vh;
+      max-height: 90dvh;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -1118,60 +1140,103 @@
   </div>
 
   <!-- ==================== HOW TO PLAY 3D MODAL ==================== -->
-  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-md w-full p-5 border-cyan-500/40 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-display text-base font-black text-cyan-200 tracking-wider">HOW TO PLAY TEMPO GRID 3D</h2>
-        <button id="btn-close-help" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+  <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel aurora-top-accent rounded-3xl max-w-md w-full p-4 sm:p-5 border-cyan-500/40 shadow-2xl modal-height-cap flex flex-col">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-700/60 shrink-0">
+        <div>
+          <h2 class="font-display text-base font-black text-cyan-200 tracking-wider">HOW TO PLAY</h2>
+          <p class="text-[11px] text-slate-400">Quick 3D guide — scroll to view all</p>
+        </div>
+        <button id="btn-close-help" type="button" aria-label="Close instructions" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
-      <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
-        <p><strong class="text-white">6-Direction 3D Movement:</strong> Move North, South, East, West (<span class="text-cyan-300 font-semibold">cyan targets</span>) or climb <strong class="text-emerald-300">UP / DOWN</strong> through stacked energy-rail shafts (<span class="text-emerald-300 font-semibold">emerald targets</span>).</p>
-        <p><strong class="text-white">Accelerating Tempo:</strong> Your Stride starts at <strong>1</strong> and grows by <strong>+1</strong> after every move (1 → 2 → 3 → 4…). Stride 2 leaps across 2 floors at once; Stride 3 leaps 3 floors!</p>
-        <p><strong class="text-amber-300">⚓ Anchors:</strong> Land on a golden Anchor pad to reset your Stride back to <strong>1</strong> so you can step cleanly between single layers.</p>
-        <p><strong class="text-purple-300">❖ Cracked Glass:</strong> Shatters into falling 3D shards the moment you leave it, severing horizontal and vertical routes through that cell.</p>
-        <p><strong class="text-yellow-300">↱/↰ Turn Bumpers:</strong> Passing through horizontally mid-stride rotates your path <strong>90° clockwise (yellow)</strong> or <strong>90° counter-clockwise (orange)</strong>. Cannot land directly on bumpers or pass vertically through them.</p>
-        <p><strong class="text-fuchsia-300">⇄ Dual Quantum Warp Pads (W &amp; X):</strong> Paired violet (<strong>W</strong>) and cyber-teal (<strong>X</strong>) portals linked across 3D space. Passing through mid-stride does nothing, while <strong>landing</strong> on one instantly teleports you to its matching twin!</p>
-        <p><strong class="text-sky-300">⚡ Surge Pads (Levels 41–50):</strong> Hyper-charged pads that boost your Stride by <strong>+2</strong> instead of +1 (e.g. 1 → 3 → 5!), enabling massive 5-story vertical rocket launches across 6×6×6 Hyper-Cubes.</p>
-        <p><strong class="text-rose-400">◈ Crimson Sentinels (Levels 21–50):</strong> Patrol drones that advance 1 step along their crimson rail after every move. You cannot pass through a Sentinel's current cell, and landing on its pulsing red <strong class="text-rose-300">next-turn cell</strong> triggers an intercept!</p>
-        <p><strong class="text-amber-300">🥚 5-Tier Chrono-Eggs &amp; Global Leaderboard:</strong> Each sector hides a floating 3D Egg (<strong>🥉 Bronze 10</strong>, <strong>🥈 Silver 25</strong>, <strong>🥇 Gold 50</strong>, <strong>💎 Diamond 100</strong>, <strong>💠 Platinum 250</strong> Tokens). Pass through or land on it and clear the level to bank its tokens! Avoid <strong>Deaths</strong> (Sentinel intercepts &amp; lockouts cost −25 pts) and climb the live <strong>🏆 Global Leaderboard</strong>.</p>
-        <p><strong class="text-cyan-300">Adaptive Soundtrack &amp; Login:</strong> Press <kbd class="px-1 bg-slate-800 rounded">M</kbd> (or the music note button) to toggle adaptive 5-Act background synth music. Click <strong>LOGIN</strong> to save &amp; auto-resume your exact level and sync your score globally.</p>
-        <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-700/60 text-[11px] space-y-1">
-          <div><span class="text-cyan-300 font-bold">Mouse / Touch:</span> Drag anywhere to orbit 360° • Scroll to zoom • Click glowing 3D targets to move.</div>
-          <div><span class="text-cyan-300 font-bold">Keyboard:</span> <kbd class="px-1 bg-slate-800 rounded">WASD</kbd>/<kbd class="px-1 bg-slate-800 rounded">Arrows</kbd> move relative to camera • <kbd class="px-1 bg-slate-800 rounded">E</kbd>/<kbd class="px-1 bg-slate-800 rounded">Space</kbd> Up • <kbd class="px-1 bg-slate-800 rounded">Q</kbd>/<kbd class="px-1 bg-slate-800 rounded">Shift</kbd> Down • <kbd class="px-1 bg-slate-800 rounded">X</kbd> Layer X-Ray • <kbd class="px-1 bg-slate-800 rounded">V</kbd> Reset View • <kbd class="px-1 bg-slate-800 rounded">Z</kbd> Undo • <kbd class="px-1 bg-slate-800 rounded">R</kbd> Restart • <kbd class="px-1 bg-slate-800 rounded">H</kbd> Hint.</div>
+
+      <div id="help-scroll-body" class="ios-scroll min-h-0 flex-1 py-3 pr-1 space-y-2.5 text-xs text-slate-200 leading-relaxed">
+        <!-- Goal -->
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-cyan-500/30">
+          <div class="font-display text-[11px] font-black text-amber-300 tracking-wider mb-1">🎯 GOAL</div>
+          <p class="text-slate-200">Reach the glowing <strong class="text-amber-300">Gold Goal</strong> tile in as few moves as possible.</p>
+        </div>
+
+        <!-- Core Rules -->
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/70 space-y-1.5">
+          <div class="font-display text-[11px] font-black text-cyan-300 tracking-wider">⚡ 2 SIMPLE RULES</div>
+          <div><strong class="text-white">1. Stride grows +1 every move:</strong> 1 → 2 → 3 → 4… Bigger Stride leaps farther across tiles and floors.</div>
+          <div><strong class="text-white">2. Move in 3D:</strong> Tap glowing <span class="text-cyan-300 font-semibold">cyan</span> pads to move flat, or <span class="text-emerald-300 font-semibold">green</span> pads (and <strong>UP / DN</strong>) to jump floors.</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/70 space-y-1.5">
+          <div class="font-display text-[11px] font-black text-emerald-300 tracking-wider">📱 CONTROLS</div>
+          <div><strong class="text-cyan-200">iPhone / Touch:</strong> Tap a glowing tile to move • Drag to spin 3D view • Pinch to zoom.</div>
+          <div><strong class="text-cyan-200">Keyboard:</strong> <kbd class="px-1 bg-slate-800 rounded">WASD</kbd>/Arrows move • <kbd class="px-1 bg-slate-800 rounded">E</kbd>/<kbd class="px-1 bg-slate-800 rounded">Q</kbd> Up/Down • <kbd class="px-1 bg-slate-800 rounded">Z</kbd> Undo • <kbd class="px-1 bg-slate-800 rounded">R</kbd> Restart • <kbd class="px-1 bg-slate-800 rounded">H</kbd> Hint.</div>
+        </div>
+
+        <!-- Special Tiles -->
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-slate-700/70 space-y-1.5">
+          <div class="font-display text-[11px] font-black text-fuchsia-300 tracking-wider">🧩 SPECIAL TILES</div>
+          <div class="grid grid-cols-1 gap-1.5 text-[11.5px]">
+            <div><strong class="text-amber-300">⚓ Anchor:</strong> Resets Stride back to 1.</div>
+            <div><strong class="text-purple-300">❖ Cracked Glass:</strong> Breaks after you leave it.</div>
+            <div><strong class="text-yellow-300">↱/↰ Bumpers:</strong> Turns your move 90° mid-stride.</div>
+            <div><strong class="text-fuchsia-300">⇄ Warps (W / X):</strong> Land on one to teleport to its twin.</div>
+            <div><strong class="text-sky-300">⚡ Surge Pad:</strong> Boosts Stride by +2 instead of +1.</div>
+            <div><strong class="text-rose-400">◈ Sentinel:</strong> Patrols each turn — stay off its pulsing red tile!</div>
+          </div>
+        </div>
+
+        <!-- Eggs & Rewards -->
+        <div class="bg-slate-900/80 rounded-2xl p-3 border border-amber-500/30 space-y-1">
+          <div class="font-display text-[11px] font-black text-amber-300 tracking-wider">🥚 EGGS, VAULT &amp; RANKS</div>
+          <div>Grab the floating <strong>3D Egg</strong> (🥉 🥈 🥇 💎 💠) and clear the level to bank tokens for skins in the <strong>💎 Vault</strong> and climb the <strong>🏆 Leaderboard</strong>!</div>
         </div>
       </div>
-      <button id="btn-help-ok" class="btn-gold w-full rounded-xl py-2.5 font-display text-xs font-black">GOT IT</button>
+
+      <div class="pt-3 border-t border-slate-700/60 shrink-0">
+        <button id="btn-help-ok" type="button" class="btn-gold w-full rounded-xl py-2.5 font-display text-xs font-black">GOT IT</button>
+      </div>
     </div>
   </div>
 
   <!-- ==================== PILOT LOGIN & PROFILE MODAL ==================== -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-panel aurora-top-accent rounded-3xl max-w-sm w-full p-5 border-cyan-500/45 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="glass-panel aurora-top-accent rounded-3xl max-w-sm w-full p-5 border-cyan-500/45 shadow-2xl modal-height-cap-lg flex flex-col">
+      <div class="flex items-center justify-between pb-3 shrink-0">
         <div>
           <h2 id="auth-modal-title" class="font-display text-base font-black text-cyan-200 tracking-wider">PILOT LOGIN</h2>
           <p id="auth-modal-sub" class="text-[11px] text-slate-400">Save &amp; resume your exact 3D level position</p>
         </div>
-        <button id="btn-close-auth" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
+        <button id="btn-close-auth" type="button" class="hud-btn rounded-xl p-1.5 text-slate-300 hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
+      <div class="ios-scroll min-h-0 flex-1 pr-0.5 space-y-4">
       <!-- Login / Register Form View -->
       <div id="auth-form-view" class="space-y-3">
         <div>
           <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Pilot Callsign (Username)</label>
-          <input id="auth-username" type="text" maxlength="20" autocomplete="username" placeholder="e.g. Commander" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <input id="auth-username" type="text" maxlength="20" autocomplete="username" placeholder="e.g. Commander" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
         </div>
         <div>
           <label class="block text-[10px] font-display font-bold uppercase tracking-wider text-slate-400 mb-1">Access PIN / Password</label>
-          <input id="auth-pin" type="password" maxlength="32" autocomplete="current-password" placeholder="4+ characters" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <div class="relative">
+            <input id="auth-pin" type="password" maxlength="32" autocomplete="current-password" placeholder="4+ characters" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 pl-3 pr-11 py-2 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button id="btn-toggle-auth-pin" type="button" aria-label="Show password" aria-pressed="false" title="Show password" class="absolute inset-y-0 right-0 px-3 flex items-center justify-center text-slate-400 hover:text-cyan-300 focus:outline-none">
+              <svg id="icon-pin-show" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <svg id="icon-pin-hide" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+              </svg>
+            </button>
+          </div>
         </div>
         <div id="auth-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-950/60 border border-rose-500/40 rounded-xl px-3 py-2"></div>
         <div class="grid grid-cols-2 gap-2 pt-1">
@@ -1251,6 +1316,7 @@
           <button id="btn-auth-signout" class="hud-btn flex-1 rounded-xl py-2.5 font-display text-xs font-bold text-rose-300">SIGN OUT</button>
           <button id="btn-auth-continue" class="btn-gold flex-1 rounded-xl py-2.5 font-display text-xs font-black">CONTINUE</button>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -6388,7 +6454,29 @@
     const authProfileView = document.getElementById('auth-profile-view');
     const authUsernameInput = document.getElementById('auth-username');
     const authPinInput = document.getElementById('auth-pin');
+    const authPinToggleBtn = document.getElementById('btn-toggle-auth-pin');
+    const iconPinShow = document.getElementById('icon-pin-show');
+    const iconPinHide = document.getElementById('icon-pin-hide');
     const authErrorEl = document.getElementById('auth-error');
+
+    function setAuthPinVisibility(visible) {
+      authPinInput.type = visible ? 'text' : 'password';
+      if (iconPinShow) iconPinShow.classList.toggle('hidden', visible);
+      if (iconPinHide) iconPinHide.classList.toggle('hidden', !visible);
+      if (authPinToggleBtn) {
+        authPinToggleBtn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+        authPinToggleBtn.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+        authPinToggleBtn.title = visible ? 'Hide password' : 'Show password';
+      }
+    }
+
+    if (authPinToggleBtn) {
+      authPinToggleBtn.addEventListener('click', () => {
+        sfx.ui();
+        setAuthPinVisibility(authPinInput.type === 'password');
+        authPinInput.focus();
+      });
+    }
 
     function showAuthError(msg) {
       if (!msg) {
@@ -6434,6 +6522,7 @@
     function openAuthModal() {
       sfx.ui();
       showAuthError('');
+      setAuthPinVisibility(false);
       const acc = getCurrentAccount();
       if (acc) {
         savePilotState();
@@ -6482,6 +6571,7 @@
 
       sfx.anchor();
       authPinInput.value = '';
+      setAuthPinVisibility(false);
       authModal.classList.add('hidden');
       resumePilotAccount(key, true);
     }
@@ -6519,13 +6609,14 @@
       syncPilotToGlobalLeaderboard(true);
       sfx.win();
       authPinInput.value = '';
+      setAuthPinVisibility(false);
       authModal.classList.add('hidden');
       showToast(`Pilot "${rawName}" created! Synced to Global Leaderboard.`, 2800);
     }
 
     document.getElementById('btn-account').addEventListener('click', openAuthModal);
-    document.getElementById('btn-close-auth').addEventListener('click', () => authModal.classList.add('hidden'));
-    document.getElementById('btn-auth-continue').addEventListener('click', () => authModal.classList.add('hidden'));
+    document.getElementById('btn-close-auth').addEventListener('click', () => { setAuthPinVisibility(false); authModal.classList.add('hidden'); });
+    document.getElementById('btn-auth-continue').addEventListener('click', () => { setAuthPinVisibility(false); authModal.classList.add('hidden'); });
     document.getElementById('btn-auth-signin').addEventListener('click', handleAuthSignIn);
     document.getElementById('btn-auth-register').addEventListener('click', handleAuthRegister);
     authPinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAuthSignIn(); });
@@ -7556,7 +7647,15 @@
     });
     document.getElementById('btn-splash-login').addEventListener('click', openAuthModal);
     document.getElementById('btn-splash-levels').addEventListener('click', openLevelsModal);
-    document.getElementById('btn-splash-help').addEventListener('click', () => { sfx.ui(); document.getElementById('help-modal').classList.remove('hidden'); });
+    function openHelpModal() {
+      sfx.ui();
+      const modal = document.getElementById('help-modal');
+      const body = document.getElementById('help-scroll-body');
+      modal.classList.remove('hidden');
+      if (body) body.scrollTop = 0;
+    }
+
+    document.getElementById('btn-splash-help').addEventListener('click', openHelpModal);
     document.getElementById('btn-splash-music').addEventListener('click', toggleMusicUI);
     document.getElementById('btn-logo-home').addEventListener('click', showSplashScreen);
 
@@ -7574,9 +7673,12 @@
     document.getElementById('btn-levels').addEventListener('click', openLevelsModal);
     document.getElementById('btn-close-levels').addEventListener('click', () => document.getElementById('levels-modal').classList.add('hidden'));
 
-    document.getElementById('btn-help').addEventListener('click', () => { sfx.ui(); document.getElementById('help-modal').classList.remove('hidden'); });
+    document.getElementById('btn-help').addEventListener('click', openHelpModal);
     document.getElementById('btn-close-help').addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden'));
     document.getElementById('btn-help-ok').addEventListener('click', () => document.getElementById('help-modal').classList.add('hidden'));
+    document.getElementById('help-modal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.add('hidden');
+    });
 
     function updateMusicButtonUI() {
       document.getElementById('icon-music-on').classList.toggle('hidden', !music.enabled);
